@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091821"><meta name="description" content="Operate Sik at Flamingo Land in a touch-first ride operator game.">
+<title>Ride Sim • Sik</title>
+<link rel="stylesheet" href="style.css"><script src="engine.js" defer></script><script src="ui.js" defer></script>
+</head>
+<body>
+<main>
+<header><div class="badge" aria-hidden="true">↗</div><div><span class="eyebrow">FLAMINGO LAND • MALTON</span><h1>Sik</h1><p>Ride Sim <span class="dot">•</span> Unofficial</p></div><button id="help" class="quiet">How to play</button></header>
+<section class="yard" aria-label="Ride map">
+ <div class="yardbar"><div><small class="eyebrow">LIVE TRACK</small><strong>Sik circuit</strong></div><span id="rideStatus" class="status">Operating</span></div>
+ <svg viewBox="0 0 560 286" class="map" role="img" aria-label="Map showing the two trains and five track sections">
+  <defs>
+   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#89aeb9" opacity=".12"/></pattern>
+   <pattern id="pier" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#455653" opacity=".75"/></pattern>
+   <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#122c36"/><stop offset="1" stop-color="#0a1c26"/></linearGradient>
+  </defs>
+  <rect width="560" height="286" rx="8" fill="url(#sea)"/><rect width="560" height="286" fill="url(#grid)"/>
+  <path d="M0 248H165L180 213H397L430 239H560V286H0Z" fill="#324941"/><path d="M0 248H165L180 213H397L430 239H560V286H0Z" fill="url(#pier)"/>
+  <path d="M27 237H151M32 230H135M413 213h86m-70 8h105M380 28h69m-43 7h68M45 76h68m-43 7h54M96 162h97m-80 7h37" class="ripples"/>
+  <path d="M119 223H230M230 223L362 73C371 59 398 54 422 67M422 67C463 90 476 153 456 177C435 201 393 165 413 141C439 112 484 173 451 211C420 249 355 225 343 185C335 153 363 122 395 126C417 130 424 152 406 169M406 169C382 193 321 146 307 116C292 84 251 74 231 98C205 131 260 153 276 117C291 83 234 53 204 76C173 101 207 140 179 159C143 184 93 94 62 130M62 130C25 173 58 226 96 236C111 241 101 223 119 223" class="trackBase"/>
+  <g fill="none" stroke-linecap="round">
+   <path id="route0" class="rail" d="M119 223H230"/><path id="route1" class="rail" d="M230 223L362 73C371 59 398 54 422 67"/>
+   <path id="route2" class="rail" d="M422 67C463 90 476 153 456 177C435 201 393 165 413 141C439 112 484 173 451 211C420 249 355 225 343 185C335 153 363 122 395 126C417 130 424 152 406 169"/>
+   <path id="route3" class="rail" d="M406 169C382 193 321 146 307 116C292 84 251 74 231 98C205 131 260 153 276 117C291 83 234 53 204 76C173 101 207 140 179 159C143 184 93 94 62 130"/>
+   <path id="route4" class="rail" d="M62 130C25 173 58 226 96 236C111 241 101 223 119 223"/>
+  </g>
+  <path d="M123 205H220V232H123Z" fill="#21444a" stroke="#78a8a4"/><path d="M135 202h75" stroke="#8bccae" stroke-width="3" stroke-dasharray="4 4"/>
+  <g class="maplabels"><text x="134" y="195">STATION</text><text x="295" y="147">CABLE LIFT</text><text x="167" y="47">HEARTLINE ROLLS</text><text x="403" y="40">LOOP &amp; COBRA ROLL</text><text x="31" y="263">BRAKE RUN</text></g>
+  <g id="train0" class="train first"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
+  <g id="train1" class="train second"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
+ </svg>
+ <p class="factline">875 m track · 33 m high · 87 km/h · 10 inversions</p><div id="blocks" class="blocks" aria-label="Track section status"></div>
+</section>
+<section class="console" aria-label="Operator controls">
+ <div class="figures">
+  <div><small>Riders served</small><strong id="served">0 / 72</strong></div><div><small>In queue</small><strong id="queue">36</strong></div><div><small>Seats filled</small><strong id="seats">0 / 24</strong></div>
+ </div>
+ <div class="objective"><progress id="goal" aria-label="Shift goal" max="72" value="0"></progress><div><span id="goalLabel">Shift goal: serve 72 riders</span><span id="clock">00:00</span></div></div>
+ <div class="whatnext" role="status"><span class="eyebrow">NEXT ACTION</span><strong id="hint">Get the empty train ready for boarding.</strong></div>
+ <button id="mainAction" class="primary">Release restraints</button>
+ <div class="controls">
+  <button id="gates" class="quiet" aria-pressed="false">Gates <span>Closed</span></button>
+  <button id="bars" class="quiet" aria-pressed="true">Restraints <span>Locked</span></button>
+  <button id="emergency" class="quiet danger" aria-pressed="false">Stop ride</button>
+ </div>
+ <div class="history"><span class="eyebrow">OPERATOR LOG</span><ul id="log"></ul></div>
+ <footer><span id="best">Best shift: 0 riders</span><button id="restart" class="quiet">New shift</button></footer>
+</section>
+</main>
+<dialog id="modePicker"><span class="eyebrow">NEW SHIFT</span><h2>Choose your shift</h2><p>Starting a new shift replaces the current run. Your best scores stay saved.</p><div class="modeButtons"><button id="practice" class="primary">Practice · no time limit</button><button id="peak" class="quiet">Peak shift · 2½ minutes</button></div><form method="dialog"><button class="quiet">Cancel</button></form></dialog>
+<dialog id="guide"><span class="eyebrow">QUICK GUIDE</span><h2>Operate Sik</h2><ol><li>Release restraints and let returning riders step off.</li><li>Open the gates so the queue can board.</li><li>Close the gates, lock restraints, then dispatch when the track is clear.</li></ol><p>The highlighted button shows what to do next. Each track section holds one train, so a train waits if the next section is occupied. Riders count toward the shift goal when they get off.</p><p>Stop ride freezes the simulation. Sik is a real Flamingo Land coaster. The diagram, timings, section boundaries, and controls are simplified for the game. No affiliation with the park.</p><form method="dialog"><button class="primary">Back to controls</button></form></dialog>
+</body></html>
