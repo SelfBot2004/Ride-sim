@@ -2,3 +2,5 @@
 body{font-size:16px}.eyebrow,.block,.block b{font-size:12px}.figures small,.controls span{font-size:13px}.block{white-space:normal;line-height:1.2}.whatnext strong{font-size:15px}
 
 .factline{font-size:.74rem;margin:7px 0 0;color:#b9d2dc}.modeButtons{display:grid;gap:8px;margin:14px 0}.modeButtons button{width:100%}.map{max-height:min(47vh,350px)}
+
+[hidden]{display:none!important}.headActions{display:grid;gap:5px;margin-left:auto}.headActions button,.camera button{padding:7px 9px;font-size:12px;min-height:40px}#ride3d{display:block;width:100%;height:clamp(222px,41vh,350px);border-radius:8px;touch-action:none;cursor:grab}.camera{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:4px}

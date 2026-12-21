@@ -16,3 +16,26 @@ for(const mode of ['practice','peak']){
  console.log(mode,s.riders,'riders served; interlocks and save round-trip passed.');
 }
 assert.equal(g.restore('{"trains":[null,null]}'),null);
+
+const mumbo=g.forRide('mumbo'), view=require('./app/src/main/assets/mumbo');
+assert.equal(mumbo.blocks.length,view.paths.length);
+const tip=view.sections[2].slice(0,3);
+assert(tip[0][1]>tip[1][1]&&tip[1][1]>tip[2][1]);
+assert(Math.max(...view.sections.flat().map(p=>p[1]))>=29);
+for(const [i,path] of view.paths.entries()){
+ assert(path.length>0); const end=view.sampled(path,1), start=view.sampled(view.paths[(i+1)%view.paths.length],0);
+ assert.deepEqual(end.p,start.p);
+ for(let j=0;j<=20;j++)assert(Object.values(view.sampled(path,j/20)).flat().every(Number.isFinite));
+}
+for(const mode of ['practice','peak']){
+ const s=mumbo.create(mode);
+ for(let i=0;i<7000&&s.riders<mumbo.goal&&!s.ended;i++){
+  const a=mumbo.next(s)[0];if(a)assert(mumbo.act(s,a));mumbo.tick(s,.025);
+  assert.equal(new Set(s.trains.map(t=>t.b)).size,s.trains.length);
+  assert(s.trains.every(t=>t.load<=4));
+ }
+ assert(s.riders>=mumbo.goal,mode+': '+s.riders+' riders');
+ assert.deepEqual(mumbo.restore(JSON.stringify(s)),s);
+ assert.equal(mumbo.restore('not json'),null);
+ console.log('Mumbo Jumbo',mode,s.riders,'riders served');
+}

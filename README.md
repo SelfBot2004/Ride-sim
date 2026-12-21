@@ -1,6 +1,6 @@
 # Ride Sim: Flamingo Land
 
-An unofficial offline Android coaster-operation game. Version 0.1.0 features **Sik** at Flamingo Land. No accounts, network permission, copied graphics, or official controls. The station UI, artwork, section boundaries and ride timing are game abstractions, not instructions for a real ride.
+An unofficial offline Android coaster-operation game. Version 0.2.0 features **Sik** and **Mumbo Jumbo**. Mumbo Jumbo adds an orbitable 3D reconstruction with separately saved shifts. No accounts, network permission, or official controls. The station UI, artwork, section boundaries and ride timing are game abstractions, not instructions for a real ride.
 
 Sik features a cable lift, 10 inversions, a 33 m height, 875 m of track, and a top speed of 87 km/h. The park describes the loop, cobra roll, corkscrew and heartline rolls. The park operations executive describes the cable lift and 24-rider train in a public interview.
 
@@ -9,8 +9,17 @@ Sik features a cable lift, 10 inversions, a 33 m height, 875 m of track, and a t
 
 Choose Practice to learn the controls or the 150-second Peak Shift. Board, dispatch, and unload riders to reach the shift goal. Trains wait for the next section. Progress and the best rider count stay on the phone.
 
+## Mumbo Jumbo
+- [Flamingo Land ride page](https://www.flamingoland.co.uk/theme-park/thrill-rides/mumbojumbo/): 112° beyond vertical and two inversions. The page also contains a conflicting ride spec block; do not use that block to calibrate this ride.
+- [S&S El Loco product](https://www.s-s.com/coaster-pages/el-loco-coaster): four-seat format and track family. Standard drawings are not the as-built Flamingo Land plan.
+- [On-ride reference footage](https://www.youtube.com/watch?v=O0brgAXwi5k), used as reference only.
+- The horizontal track is based on [OpenStreetMap](https://www.openstreetmap.org/way/1524985445), © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The complete source trace, versions and IDs are in [mumbo-osm-plan.json](docs/mumbo-osm-plan.json). Elevation, banking, scenery, section boundaries and game pacing are authored estimates.
+- Reusable orange support tubes use a simplified flange profile from Jorge Camacho’s [Modular Industrial Pipes 01](https://polyhaven.com/a/modular_industrial_pipes_01), CC0. Reduced to six radial faces with no imported textures. The remaining rails, forms and cars are original to the game.
+
+The broader roster, including Little Monsters and the historical coasters, is tracked in [ride references](docs/ride-references.md); only Sik and Mumbo Jumbo are playable.
+
 ## Build and tests
 
 - `node test.js`
 - Android: JDK 17, Android SDK 35, Gradle 8.9; `gradle :app:assembleDebug`.
-- GitHub Actions packages the debug-signed APK. No private signing keys are used. For an existing Android installation, only install an update with a compatible signing identity. This first build is not a Play Store release.
+- GitHub Actions packages the debug-signed APK. No private signing keys are used. For an existing Android installation, only install an update with a compatible signing identity. This is not a Play Store release.

@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#091821"><meta name="description" content="Operate Sik at Flamingo Land in a touch-first ride operator game.">
-<title>Ride Sim • Sik</title>
-<link rel="stylesheet" href="style.css"><script src="engine.js" defer></script><script src="ui.js" defer></script>
+<meta name="theme-color" content="#091821"><meta name="description" content="Operate Flamingo Land coasters in a touch-first ride operator game.">
+<title>Ride Sim • Flamingo Land</title>
+<link rel="stylesheet" href="style.css"><script src="engine.js" defer></script><script src="mumbo.js" defer></script><script src="ui.js" defer></script>
 </head>
 <body>
 <main>
-<header><div class="badge" aria-hidden="true">↗</div><div><span class="eyebrow">FLAMINGO LAND • MALTON</span><h1>Sik</h1><p>Ride Sim <span class="dot">•</span> Unofficial</p></div><button id="help" class="quiet">How to play</button></header>
+<header><div class="badge" aria-hidden="true">↗</div><div><span class="eyebrow">FLAMINGO LAND • MALTON</span><h1 id="rideTitle">Sik</h1><p>Ride Sim <span class="dot">•</span> Unofficial</p></div><div class="headActions"><button id="rides" class="quiet">Choose ride</button><button id="help" class="quiet">How to play</button></div></header>
 <section class="yard" aria-label="Ride map">
- <div class="yardbar"><div><small class="eyebrow">LIVE TRACK</small><strong>Sik circuit</strong></div><span id="rideStatus" class="status">Operating</span></div>
- <svg viewBox="0 0 560 286" class="map" role="img" aria-label="Map showing the two trains and five track sections">
+ <div class="yardbar"><div><small class="eyebrow">LIVE TRACK</small><strong id="rideLabel">Sik circuit</strong></div><span id="rideStatus" class="status">Operating</span></div>
+ <svg id="sikView" viewBox="0 0 560 286" class="map" role="img" aria-label="Map showing the two trains and five track sections">
   <defs>
    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#89aeb9" opacity=".12"/></pattern>
    <pattern id="pier" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#455653" opacity=".75"/></pattern>
@@ -32,7 +32,8 @@
   <g id="train0" class="train first"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
   <g id="train1" class="train second"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
  </svg>
- <p class="factline">875 m track · 33 m high · 87 km/h · 10 inversions</p><div id="blocks" class="blocks" aria-label="Track section status"></div>
+ <div id="mumboView" hidden><canvas id="ride3d" tabindex="0" role="img" aria-label="Interactive 3D reconstruction of Mumbo Jumbo. Drag or use arrow keys to orbit."></canvas><div class="camera"><span>Drag to orbit · © OpenStreetMap contributors</span><button id="cameraReset" class="quiet">Reset camera</button></div></div>
+ <p class="factline" id="rideFacts">875 m track · 33 m high · 87 km/h · 10 inversions</p><p class="factline" id="mapNote">Schematic · not to scale</p><div id="blocks" class="blocks" aria-label="Track section status"></div>
 </section>
 <section class="console" aria-label="Operator controls">
  <div class="figures">
@@ -51,5 +52,6 @@
 </section>
 </main>
 <dialog id="modePicker"><span class="eyebrow">NEW SHIFT</span><h2>Choose your shift</h2><p>Starting a new shift replaces the current run. Your best scores stay saved.</p><div class="modeButtons"><button id="practice" class="primary">Practice · no time limit</button><button id="peak" class="quiet">Peak shift · 2½ minutes</button></div><form method="dialog"><button class="quiet">Cancel</button></form></dialog>
-<dialog id="guide"><span class="eyebrow">QUICK GUIDE</span><h2>Operate Sik</h2><ol><li>Release restraints and let returning riders step off.</li><li>Open the gates so the queue can board.</li><li>Close the gates, lock restraints, then dispatch when the track is clear.</li></ol><p>The highlighted button shows what to do next. Each track section holds one train, so a train waits if the next section is occupied. Riders count toward the shift goal when they get off.</p><p>Stop ride freezes the simulation. Sik is a real Flamingo Land coaster. The diagram, timings, section boundaries, and controls are simplified for the game. No affiliation with the park.</p><form method="dialog"><button class="primary">Back to controls</button></form></dialog>
+<dialog id="ridePicker"><span class="eyebrow">FLAMINGO LAND</span><h2>Choose your ride</h2><p>Each ride keeps its own shift and best score.</p><div class="modeButtons"><button id="selectSik" class="quiet">Sik · 2D operator map</button><button id="selectMumbo" class="primary">Mumbo Jumbo · 3D operator view</button></div><form method="dialog"><button class="quiet">Back</button></form></dialog>
+<dialog id="guide"><span class="eyebrow">QUICK GUIDE</span><h2>Operate the coaster</h2><ol><li>Release restraints and let returning riders step off.</li><li>Open the gates so the queue can board.</li><li>Close the gates, lock restraints, then dispatch when the track is clear.</li></ol><p>The highlighted button shows what to do next. Each track section holds one train, so a train waits if the next section is occupied. Riders count toward the shift goal when they get off.</p><p>Stop ride freezes the simulation. The coasters are real Flamingo Land rides. Track geometry and timings are approximated, and the sections and controls are simplified for the game. No affiliation with the park.</p><form method="dialog"><button class="primary">Back to controls</button></form></dialog>
 </body></html>
