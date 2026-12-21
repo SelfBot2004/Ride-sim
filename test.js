@@ -39,3 +39,32 @@ for(const mode of ['practice','peak']){
  assert.equal(mumbo.restore('not json'),null);
  console.log('Mumbo Jumbo',mode,s.riders,'riders served');
 }
+
+const operator=mumbo.create('operator');
+assert.equal(mumbo.duration(operator),210);
+assert(!mumbo.act(operator,'dispatch'));
+assert.equal(operator.prevented,1);
+let sawReseat=false,sawExitWait=false,lastRiders=0;
+for(let i=0;i<9000&&!operator.ended;i++){
+ const station=mumbo.station(operator);
+ const [action]=mumbo.next(operator);
+ if(station?.returning&&!operator.locked&&!operator.exitOpen){
+  const riders=operator.riders;
+  mumbo.tick(operator,.1);assert.equal(operator.riders,riders);
+  sawExitWait=true;
+  if(operator.ended)break;
+ }
+ if(action){
+  if(action==='dispatch')assert.equal(mumbo.permit(operator),'');
+  assert(mumbo.act(operator,action),action+JSON.stringify(operator));
+ }else if(station&&!station.returning&&station.load&&operator.locked&&!operator.gate&&operator.checked!==(1<<station.load)-1){
+  if(operator.issue>=0)sawReseat=true;
+  for(let j=0;j<station.load;j++)if(!(operator.checked&(1<<j)))mumbo.act(operator,'seat:'+j);
+ }
+ mumbo.tick(operator,.025);
+ assert(operator.riders>=lastRiders);lastRiders=operator.riders;
+ if(i%100===0)assert.deepEqual(mumbo.restore(JSON.stringify(operator)),operator);
+}
+assert(sawExitWait&&sawReseat);
+assert(operator.ended&&operator.riders>=mumbo.goal);
+console.log('Operator shift:',operator.riders,'riders; exit gate, seat faults, dispatch hold and restore passed');

@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<header><div class="badge" aria-hidden="true">↗</div><div><span class="eyebrow">FLAMINGO LAND • MALTON</span><h1 id="rideTitle">Sik</h1><p>Ride Sim <span class="dot">•</span> Unofficial</p></div><div class="headActions"><button id="rides" class="quiet">Choose ride</button><button id="help" class="quiet">How to play</button></div></header>
+<header><div class="badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M5 17V11m6 6V8m7 9V6M3 12c7 0 6-8 12-8 4 0 5 4 6 7"/></svg></div><div><span class="eyebrow">FLAMINGO LAND • MALTON</span><h1 id="rideTitle">Sik</h1><p>Ride Sim <span class="dot">•</span> Unofficial</p></div><div class="headActions"><button id="rides" class="quiet">Choose ride</button><button id="help" class="quiet">How to play</button></div></header>
 <section class="yard" aria-label="Ride map">
  <div class="yardbar"><div><small class="eyebrow">LIVE TRACK</small><strong id="rideLabel">Sik circuit</strong></div><span id="rideStatus" class="status">Operating</span></div>
  <svg id="sikView" viewBox="0 0 560 286" class="map" role="img" aria-label="Map showing the two trains and five track sections">
@@ -32,26 +32,32 @@
   <g id="train0" class="train first"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
   <g id="train1" class="train second"><rect x="-15" y="-8" width="30" height="16" rx="5"/><path d="M-5 -5V5M4 -5V5"/><circle cx="10" r="2.7"/></g>
  </svg>
- <div id="mumboView" hidden><canvas id="ride3d" tabindex="0" role="img" aria-label="Interactive 3D reconstruction of Mumbo Jumbo. Drag or use arrow keys to orbit."></canvas><div class="camera"><span>Drag to orbit · © OpenStreetMap contributors</span><button id="cameraReset" class="quiet">Reset camera</button></div></div>
- <p class="factline" id="rideFacts">875 m track · 33 m high · 87 km/h · 10 inversions</p><p class="factline" id="mapNote">Schematic · not to scale</p><div id="blocks" class="blocks" aria-label="Track section status"></div>
+ <div id="mumboView" hidden><canvas id="ride3d" tabindex="0" role="img" aria-label="Interactive 3D reconstruction of Mumbo Jumbo. Drag or use arrow keys to orbit."></canvas><div class="camera"><span>Drag to orbit · © OpenStreetMap contributors</span><button id="cameraReset" class="quiet">Reset camera</button><button id="stationCam" class="quiet" aria-pressed="false">Station view</button></div></div>
+ <p class="factline" id="rideFacts">875 m track · 33 m high · 87 km/h · 10 inversions</p><p class="factline" id="mapNote">Schematic · not to scale</p>
 </section>
 <section class="console" aria-label="Operator controls">
  <div class="figures">
   <div><small>Riders served</small><strong id="served">0 / 72</strong></div><div><small>In queue</small><strong id="queue">36</strong></div><div><small>Seats filled</small><strong id="seats">0 / 24</strong></div>
  </div>
  <div class="objective"><progress id="goal" aria-label="Shift goal" max="72" value="0"></progress><div><span id="goalLabel">Shift goal: serve 72 riders</span><span id="clock">00:00</span></div></div>
- <div class="whatnext" role="status"><span class="eyebrow">NEXT ACTION</span><strong id="hint">Get the empty train ready for boarding.</strong></div>
- <button id="mainAction" class="primary">Release restraints</button>
- <div class="controls">
-  <button id="gates" class="quiet" aria-pressed="false">Gates <span>Closed</span></button>
-  <button id="bars" class="quiet" aria-pressed="true">Restraints <span>Locked</span></button>
-  <button id="emergency" class="quiet danger" aria-pressed="false">Stop ride</button>
- </div>
+
+ <details class="trackDetails"><summary>Track sections</summary><div id="blocks" class="blocks" aria-label="Track section status"></div></details>
  <div class="history"><span class="eyebrow">OPERATOR LOG</span><ul id="log"></ul></div>
  <footer><span id="best">Best shift: 0 riders</span><button id="restart" class="quiet">New shift</button></footer>
 </section>
+<section class="desk" aria-label="Ride control desk">
+ <div class="deskStatus"><span class="eyebrow" id="deskLabel">OPERATOR DESK</span><strong id="hint" role="status">Release restraints to begin loading.</strong></div>
+ <div id="seatPanel" class="seatPanel" hidden><strong>Seat checks</strong><div id="seatChecks" class="seatChecks"></div><p id="seatHint"></p></div>
+ <div class="deskControls">
+  <button id="gates" class="quiet" aria-pressed="false">Entry <span>Closed</span></button>
+  <button id="exit" class="quiet" aria-pressed="false" hidden>Exit <span>Closed</span></button>
+  <button id="bars" class="quiet" aria-pressed="true">Restraints <span>Locked</span></button>
+  <button id="emergency" class="quiet danger" aria-pressed="false">Stop ride</button>
+ </div>
+ <button id="mainAction" class="primary" aria-describedby="hint">Release restraints</button>
+</section>
 </main>
-<dialog id="modePicker"><span class="eyebrow">NEW SHIFT</span><h2>Choose your shift</h2><p>Starting a new shift replaces the current run. Your best scores stay saved.</p><div class="modeButtons"><button id="practice" class="primary">Practice · no time limit</button><button id="peak" class="quiet">Peak shift · 2½ minutes</button></div><form method="dialog"><button class="quiet">Cancel</button></form></dialog>
+<dialog id="modePicker"><span class="eyebrow">NEW SHIFT</span><h2>Choose your shift</h2><p>Starting a new shift replaces the current run. Your best scores stay saved.</p><div class="modeButtons"><button id="practice" class="primary">Practice · no time limit</button><button id="peak" class="quiet">Peak shift · 2½ minutes</button><button id="operator" class="quiet">Operator shift · manual checks</button></div><form method="dialog"><button class="quiet">Cancel</button></form></dialog>
 <dialog id="ridePicker"><span class="eyebrow">FLAMINGO LAND</span><h2>Choose your ride</h2><p>Each ride keeps its own shift and best score.</p><div class="modeButtons"><button id="selectSik" class="quiet">Sik · 2D operator map</button><button id="selectMumbo" class="primary">Mumbo Jumbo · 3D operator view</button></div><form method="dialog"><button class="quiet">Back</button></form></dialog>
-<dialog id="guide"><span class="eyebrow">QUICK GUIDE</span><h2>Operate the coaster</h2><ol><li>Release restraints and let returning riders step off.</li><li>Open the gates so the queue can board.</li><li>Close the gates, lock restraints, then dispatch when the track is clear.</li></ol><p>The highlighted button shows what to do next. Each track section holds one train, so a train waits if the next section is occupied. Riders count toward the shift goal when they get off.</p><p>Stop ride freezes the simulation. The coasters are real Flamingo Land rides. Track geometry and timings are approximated, and the sections and controls are simplified for the game. No affiliation with the park.</p><form method="dialog"><button class="primary">Back to controls</button></form></dialog>
+<dialog id="guide"><span class="eyebrow">QUICK GUIDE</span><h2>Operate the coaster</h2><ol><li>Release restraints and let returning riders step off.</li><li>Open the gates so the queue can board.</li><li>Close the gates, lock restraints, then dispatch when the track is clear.</li></ol><p>Practice shows the next action. In Operator Shift at Mumbo Jumbo, use separate entry and exit gates, lock restraints, check every occupied seat, and use the dedicated Dispatch button. An amber seat needs a recheck after the rider is reseated. These are game rules, not real operating instructions. Each track section holds one train, so a train waits if the next section is occupied. Riders count toward the shift goal when they get off.</p><p>Stop ride freezes the simulation. The coasters are real Flamingo Land rides. Track geometry and timings are approximated, and the sections and controls are simplified for the game. No affiliation with the park.</p><form method="dialog"><button class="primary">Back to controls</button></form></dialog>
 </body></html>
