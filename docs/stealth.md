@@ -35,3 +35,11 @@ Enhanced 3D now renders the surrounding lake, the island and nearby lagoons in t
 
 * Basemap geometry: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The projected geometry is distributed as `tools/stealth-skyline-map.mjs`; source features include [lake relation 17439700](https://www.openstreetmap.org/relation/17439700), plus lagoon ways [619417402](https://www.openstreetmap.org/way/619417402) and [623080345](https://www.openstreetmap.org/way/623080345).
 * Visual context: [Thorpe Park resort map](https://www.thorpepark.com/plan-your-visit/resort-information/map/) and [official Stealth POV](https://www.youtube.com/watch?v=zL3ouDsYR3c). No reference photos or videos ship in the preview.
+
+## 0.5.3 Aerial reference pass
+
+**Queue view** in Enhanced 3D shows the rail-lined queue layout. Its looping footprint is a visual interpretation of the sharper historic aerial, not a reconstruction of the park's current routing or a change to boarding logic. The 2025 satellite was used for the heavier wooded edge, open tower footing, paved forecourt, connecting public paths and Tidal Wave splashdown setting. The oblique drone view was used for building masses and relationships; small dimensions, finishes and heights are approximate. Stealth track samples, train movement and operator rules remain untouched. No photography ships in the build.
+
+* Historical reference: [Surrey Air Survey](https://wiki.openstreetmap.org/wiki/Surrey_Air_Survey), c. 2007–08. Cartographic Engineering Ltd Surrey County Air Survey, [ODbL 1.0 / DBCL 1.0](https://grant.dev.openstreetmap.org/surrey-aerial/README_IMPORTANT_LICENSE_INFO.txt). The model coordinates are simplified scenery approximations rather than survey precision.
+* Present-day visual context: [ArcGIS World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), Vantor GeoEye-1 capture dated 17 August 2025.
+* Vertical/context check: [2021 oblique aerial photographs](https://shrewdies.com/blog/bombaycrypto/aerial-shots-of-thorpe-park-uk). The [2024 park update](https://www.thorpepark.com/blog/glowing-transformation-thorpe-park-s-winter-glow-up/) supersedes old paint and theming details.

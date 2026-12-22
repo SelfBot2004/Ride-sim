@@ -6,6 +6,7 @@ import {
  PCFSoftShadowMap, ACESFilmicToneMapping, DoubleSide, FrontSide, EquirectangularReflectionMapping
 } from 'three';
 import {lake,island,inlet,lagoon} from './stealth-skyline-map.mjs';
+import {archiveQueue,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
 // Blender X/east, Y/north, Z/up -> WebGL X, Y/up, -Z. Keep observed route motion independent of rendering.
 const V=(x=0,y=0,z=0)=>new Vector3(x,y,z), fromB=([x,y,z])=>V(x,z,-y);
 const MAT=(color,roughness=.78,metalness=0)=>new MeshStandardMaterial({color,roughness,metalness});
@@ -109,12 +110,6 @@ function yard(scene){
  const ground=mesh(scene,gg,new MeshStandardMaterial({color:'#f3eac8',roughness:1,map:tex,vertexColors:true}),V(72,-.31,-3),null,0,false);ground.rotation.x=-Math.PI/2;
  const asphalt=texture(73);asphalt.repeat.set(45,16);
  const paving=new MeshStandardMaterial({color:'#989285',roughness:.96,map:asphalt});
- // This limited landscape dressing follows space reservations and reference photos; planting is approximate.
- flatPolygon(scene,[[39,-3],[56,-9],[80,-11],[95,-11],[109,-4],[123,-2],[126,4],[111,11],[88,8],[68,5],[42,4]],-.05,paving);
- flatPolygon(scene,[[70,20],[110,25],[125,16],[130,10],[124,4],[106,8],[80,11]],-.042,MAT('#8b896e'));
- flatPolygon(scene,[[-19,15],[38,17],[68,19],[78,25],[41,29],[11,23],[-23,23]],-.075,MAT('#778254'));
- // Wear stripes break up large flat pads without changing the plan footprints.
- for(let i=0;i<11;i++)mesh(scene,B(),MAT('#999486'),V(69+i*3.3,-.044,3.5+i*.13),V(3.22,.005,1.5),-.04,false);
  const tyre=MAT('#292d32',.86), rib=MAT('#34383b',.82), signpost=MAT('#344b52',.75,.15);
  mesh(scene,new TorusGeometry(2.64,.46,14,64,Math.PI),tyre,V(52,.45,-5.9),V(1,1.05,.96),-.27);
  const cuts=new InstancedMesh(B(),rib,36);
@@ -131,10 +126,10 @@ function yard(scene){
  leaves.computeVertexNormals();
  const timber=MAT('#5d4e38');const green=MAT('#aeb77d');
  const treeSites=[];let rnd=2141;const rand=()=>((rnd=(1664525*rnd+1013904223)>>>0)/4294967296);
- for(let i=0;i<128;i++){
-  const x=-46+rand()*251,z=i%5===0?21+rand()*21:-18.8-rand()*13.0;
+ for(let i=0;i<44;i++){
+  const x=-38+rand()*196,z=i%3===0?28+rand()*22:-22-rand()*13;
   // Leave the ride perimeter, maintenance tracks and station sight line clear.
-  if(z>0&&x>107)continue;
+  if(z<0&&x>-9&&x<156||z>0&&x>39)continue;
   treeSites.push([x,z,2.4+rand()*4.3,rand()]);
  }
  const trunks=new InstancedMesh(trunk,timber,treeSites.length),canopy=new InstancedMesh(leaves,green,treeSites.length*4);
@@ -145,8 +140,76 @@ function yard(scene){
  }
  // Scenery is instanced and bounded. Shadow maps prioritize the ride, not the whole horizon.
  trunks.receiveShadow=true;canopy.receiveShadow=true;scene.add(trunks,canopy);
- const bushes=new InstancedMesh(leaves,MAT('#64884d'),48);
- for(let i=0;i<48;i++){const x=13+i*2.05+(rand()-.5)*2.1,z=i%2===0?-16.3-rand()*4.3:16.9+rand()*4.1;obj.position.set(x,.44+rand()*.34,z);obj.scale.set(.68+rand()*.7,.46+rand()*.43,.55+rand()*.73);obj.rotation.set(0,i,0);obj.updateMatrix();bushes.setMatrixAt(i,obj.matrix)}scene.add(bushes);
+ return placement(scene,paving,rand,obj);
+}
+function placement(scene,paving,rand,obj){
+ const group=new Group();group.name='Aerial-grounded Stealth grounds';scene.add(group);
+ const grassTexture=texture(271);grassTexture.repeat.set(.45,.45);
+ flatPolygon(group,queueLand,-.13,new MeshStandardMaterial({color:'#6f7d43',roughness:1,map:grassTexture}));
+ flatPolygon(group,plaza,-.084,paving);flatPolygon(group,publicPath,-.099,paving);
+ // Set below the rim but above mapped lake surfaces. A theme-park pool, not another lake.
+ const rim=pool.map(([x,z])=>[165+(x-165)*1.035,78+(z-78)*1.032]);
+ flatPolygon(group,rim,-.069,MAT('#95ad9e',.78));
+ flatPolygon(group,pool,-.056,MAT('#569da7',.43,.06));
+ // The apron and the two original path corridors use continuous, joined strips.
+ const strip=(line,half,y,mat)=>{
+  const off=line.map(([x,z],i)=>{
+   const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;
+   return [dz/len*half,-dx/len*half];
+  });
+  flatPolygon(group,[...line.map(([x,z],i)=>[x+off[i][0],z+off[i][1]]),...line.map(([x,z],i)=>[x-off[i][0],z-off[i][1]]).reverse()],y,mat);
+ };
+ strip(towerEdge,1.22,-.09,paving);
+ const queueSurface=MAT('#8e897f',.94),rail=MAT('#254842',.72,.12);
+ const parts=[];
+ for(const path of archiveQueue){
+  strip(path,.69,-.047,queueSurface);
+  for(let i=1;i<path.length;i++){
+   const [x,z]=path[i-1],[u,v]=path[i],dx=u-x,dz=v-z,len=Math.hypot(dx,dz);
+   if(len<.025)continue;
+   for(const sign of [-1,1]){
+    const ox=dz/len*.69*sign,oz=-dx/len*.69*sign,a=-Math.atan2(dz,dx);
+    // Yaw rotates +X toward -Z in the Three.js frame.
+    for(const h of [.51,.98])parts.push([x+dx*.5+ox,h,z+dz*.5+oz,len+.03,.048,.047,a]);
+    const cnt=Math.ceil(len/2.25);
+    for(let j=0;j<cnt;j++)parts.push([x+dx*j/cnt+ox,.47,z+dz*j/cnt+oz,.066,1.04,.066,0]);
+   }
+  }
+ }
+ const rails=new InstancedMesh(B(),rail,parts.length);
+ parts.forEach(([x,y,z,w,h,d,rot],i)=>{obj.position.set(x,y,z);obj.rotation.set(0,rot,0);obj.scale.set(w,h,d);obj.updateMatrix();rails.setMatrixAt(i,obj.matrix)});
+ group.add(rails);
+ // Photo-observed dark-roof service shed, olive planting island and round pavilion.
+ const shed=MAT('#636e70'),roof=MAT('#4f5f65');
+ mesh(group,B(),shed,V(13.4,1.56,-23.4),V(16,3.2,9.7),-.08,false);
+ const top=mesh(group,B(),roof,V(13.4,3.38,-23.4),V(17,.28,10.7),-.08,false);top.rotation.x=.08;
+ mesh(group,new CylinderGeometry(10.1,10.1,3,22),MAT('#667975'),V(51,1.48,44.4),null,0,false);
+ mesh(group,new CylinderGeometry(8.2,10.5,1.25,22),MAT('#4d5c5c'),V(51,3.45,44.4),null,0,false);
+ const treeAvoid=(x,z)=>{
+  for(const line of archiveQueue)for(let i=1;i<line.length;i++){
+   const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+   if(Math.hypot(x-a-t*dx,z-b-t*dz)<2.25)return true;
+  }
+  return false;
+ };
+ const grove=[];
+ for(let n=0;n<226;n++){
+  const x=-12+rand()*174,z=-25-rand()*23+2.1*Math.sin(x*.073);
+  if(treeAvoid(x,z)||(x<27&&x>-2&&z>-31)||(x>119&&z>-30))continue;
+  grove.push([x,z,4.1+rand()*5.1,rand()]);
+ }
+ const foliage=new InstancedMesh(new SphereGeometry(1,8,5),MAT('#9aa76f'),grove.length*2);
+ const trunks=new InstancedMesh(new CylinderGeometry(.11,.22,1,5),MAT('#655540'),grove.length);
+ const shades=['#546d46','#49603e','#5b7849','#798650','#3e5b45'];
+ grove.forEach(([x,z,h,r],i)=>{
+  obj.position.set(x,h*.24-.08,z);obj.rotation.set(0,0,0);obj.scale.set(h*.21,h*.52,h*.21);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);
+  for(let j=0;j<2;j++){
+   obj.position.set(x+(j-.5)*h*.45,h*(.62+j*.055),z+(r-.5)*h*.31);obj.rotation.set(r*.18,r*4,j*.32);obj.scale.set(h*.37,h*.35,h*.32);obj.updateMatrix();
+   foliage.setMatrixAt(i*2+j,obj.matrix);foliage.setColorAt(i*2+j,new Color(shades[(i+j)%shades.length]));
+  }
+ });
+ group.add(trunks,foliage);
+ return {queuePaths:archiveQueue.length,queueRailPieces:parts.length,woodlandTrees:grove.length,splashPool:true};
 }
 function skyline(scene){
  const group=new Group();group.name='Lakeside backdrop';scene.add(group);
@@ -233,22 +296,23 @@ function attach(canvas,onFail){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;onFail?.('WebGL context lost');},{once:true});
  const input=(dx,dy)=>{theta+=dx;tilt=Math.max(.12,Math.min(1.18,tilt+dy));dirty=true};
  canvas.addEventListener('pointerdown',e=>{drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(drag?.[0]!==e.pointerId||['launch','ride'].includes(focus))return;input((e.clientX-drag[1])*.010,(e.clientY-drag[2])*.006);drag=[e.pointerId,e.clientX,e.clientY]});
+ canvas.addEventListener('pointermove',e=>{if(drag?.[0]!==e.pointerId||['launch','ride','queue'].includes(focus))return;input((e.clientX-drag[1])*.010,(e.clientY-drag[2])*.006);drag=[e.pointerId,e.clientX,e.clientY]});
  canvas.addEventListener('lostpointercapture',()=>{drag=null});
- canvas.addEventListener('keydown',e=>{const map={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]};if(!['launch','ride'].includes(focus)&&map[e.key]){e.preventDefault();input(...map[e.key])}});
+ canvas.addEventListener('keydown',e=>{const map={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]};if(!['launch','ride','queue'].includes(focus)&&map[e.key]){e.preventDefault();input(...map[e.key])}});
  function change(n){focus=n;theta=n==='station'?.87:.64;tilt=n==='station'?.38:.52;dirty=true}
  function syncCamera(w,h,t,times){
   camera.up.set(0,1,0);
   if(focus==='ride'){
    const {eye,f,u}=window.StealthView.frontSeat(t,times,seatSide);
    camera.position.copy(fromB(eye));camera.up.copy(fromB(u));camera.lookAt(camera.position.clone().add(fromB(f)));
-  }else if(focus==='launch'){camera.position.set(108.5,4.78,-11.12);camera.lookAt(16,11.6,-11)}
+  }else if(focus==='queue'){camera.position.set(86,41,-51);camera.lookAt(86,1,-18)}
+  else if(focus==='launch'){camera.position.set(108.5,4.78,-11.12);camera.lookAt(16,11.6,-11)}
   else{
    const [x,y,z,R]=focus==='station'?[111,2.9,-3.9,29]:[73,17,-1,130];
    camera.position.set(x+R*Math.cos(theta)*Math.cos(tilt),y+R*Math.sin(tilt),z+R*Math.sin(theta)*Math.cos(tilt));
    camera.lookAt(x,y,z);
   }
-  const fov=focus==='ride'?65:focus==='launch'?49:focus==='station'?55:52;
+  const fov=focus==='ride'?65:focus==='queue'?53:focus==='launch'?49:focus==='station'?55:52;
   const ar=w/h,near=focus==='ride'?.05:.12;
   if(camera.fov!==fov||camera.aspect!==ar||camera.near!==near){camera.fov=fov;camera.aspect=ar;camera.near=near;camera.updateProjectionMatrix();}
  }
@@ -289,7 +353,7 @@ function attach(canvas,onFail){
   sun.shadow.mapSize.set(SHADOW,SHADOW);sun.shadow.bias=-.00135;sun.shadow.normalBias=.21;
   scene.add(sun,sun.target);
   const [site,lead,trailer]=await Promise.all([model(pack.site,false),model(pack.Lead,true),model(pack.Trailer,true)]);
-  scene.add(site);yard(scene);scenery=skyline(scene);
+  scene.add(site);scenery={...yard(scene),...skyline(scene)};
   train=[lead,...Array.from({length:4},()=>trailer.clone())];
   for(const g of train)scene.add(g);
   const bulb=new SphereGeometry(.113,12,7);
@@ -308,6 +372,6 @@ function attach(canvas,onFail){
   }
   ready=true;dirty=true;return true;
  })().catch(e=>{stopped=true;renderer?.dispose();onFail?.(e.message);return false});
- return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
+ return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),queue:()=>change('queue'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
 }
 window.StealthWorld={attach};

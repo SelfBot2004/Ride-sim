@@ -15,6 +15,8 @@ function dataMode(){
  $('stealthQuality').disabled=worldFailed||gfx==='loading';
  $('stealthQuality').textContent=gfx==='3d'?'Use compatibility view':'Enable 3D';
  const seated=gfx==='3d'&&cameraMode==='ride';
+ $('stealthQueueCam').disabled=gfx!=='3d';
+ $('stealthQueueCam').setAttribute('aria-pressed',gfx==='3d'&&cameraMode==='queue');
  $('stealthRideCam').disabled=gfx!=='3d';
  $('stealthRideCam').setAttribute('aria-pressed',seated);
  $('stealthRideCam').textContent=seated?'Exit front seat':'Front seat';
@@ -33,7 +35,7 @@ function enableWorld(){
 $('stealthQuality').onclick=()=>{
  worldWanted=gfx!=='3d';
  try{localStorage.setItem('stealth-renderer-v1',worldWanted?'3d':'classic')}catch{}
- if(worldWanted)enableWorld();else{gfx='classic';if(cameraMode==='ride')stealthCamera('reset');else{dataMode();visual()}}
+ if(worldWanted)enableWorld();else{gfx='classic';if(['queue','ride'].includes(cameraMode))stealthCamera('reset');else{dataMode();visual()}}
 };
 
 let ride,game,state,best=0,prior=0,refresh=0,action=null,deltas=[],routes=[],seatBtns=[];
@@ -117,10 +119,11 @@ $('rides').onclick=()=>{$('ridePicker').showModal()};
 $('selectSik').onclick=()=>{$('ridePicker').close();useRide('sik')};
 $('selectStealth').onclick=()=>{$('ridePicker').close();useRide('stealth')};
 function stealthCamera(n){
- if(n==='ride'&&gfx!=='3d')return;
+ if(['queue','ride'].includes(n)&&gfx!=='3d')return;
  cameraMode=n;$('stealthStationCam').setAttribute('aria-pressed',n==='station');$('stealthLaunchCam').setAttribute('aria-pressed',n==='launch');
  (stealth[n]||stealth.reset)();if(gfx==='3d')world[n]();dataMode();paint();visual()
 }
+$('stealthQueueCam').onclick=()=>stealthCamera(cameraMode==='queue'?'reset':'queue');
 $('stealthRideCam').onclick=()=>stealthCamera(cameraMode==='ride'?'reset':'ride');
 $('stealthSwapSeat').onclick=()=>{if(gfx!=='3d'||cameraMode!=='ride')return;rideSeat*=-1;world.seat(rideSeat);$('stealthSwapSeat').textContent=rideSeat<0?'Left seat':'Right seat';$('stealthSwapSeat').setAttribute('aria-pressed',rideSeat<0);visual()};
 $('stealthReset').onclick=()=>stealthCamera('reset');
