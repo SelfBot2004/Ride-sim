@@ -6,7 +6,7 @@ import {
  PCFSoftShadowMap, ACESFilmicToneMapping, DoubleSide, FrontSide, EquirectangularReflectionMapping
 } from 'three';
 import {lake,island,inlet,lagoon} from './stealth-skyline-map.mjs';
-import {archiveQueue,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
+import {queueWalk,queueShots,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
 // Blender X/east, Y/north, Z/up -> WebGL X, Y/up, -Z. Keep observed route motion independent of rendering.
 const V=(x=0,y=0,z=0)=>new Vector3(x,y,z), fromB=([x,y,z])=>V(x,z,-y);
 const MAT=(color,roughness=.78,metalness=0)=>new MeshStandardMaterial({color,roughness,metalness});
@@ -111,13 +111,15 @@ function yard(scene){
  const asphalt=texture(73);asphalt.repeat.set(45,16);
  const paving=new MeshStandardMaterial({color:'#989285',roughness:.96,map:asphalt});
  const tyre=MAT('#292d32',.86), rib=MAT('#34383b',.82), signpost=MAT('#344b52',.75,.15);
- mesh(scene,new TorusGeometry(2.64,.46,14,64,Math.PI),tyre,V(52,.45,-5.9),V(1,1.05,.96),-.27);
+ mesh(scene,new TorusGeometry(2.64,.46,14,64,Math.PI),tyre,V(52,.30,-5.9),V(1,1.05,.96),0);
  const cuts=new InstancedMesh(B(),rib,36);
  const obj=new Object3D();
- for(let k=0;k<36;k++){const a=k*Math.PI/35;obj.position.set(52+Math.cos(a)*2.73,.45+Math.sin(a)*2.78,-5.88);obj.scale.set(.064,.43,.53);obj.rotation.set(0,-.27,a-Math.PI/2);obj.updateMatrix();cuts.setMatrixAt(k,obj.matrix)}
+ for(let k=0;k<36;k++){const a=k*Math.PI/35;obj.position.set(52+Math.cos(a)*2.89,.30+Math.sin(a)*3.0,-5.9);obj.scale.set(.063,.16,.48);obj.rotation.set(0,0,a-Math.PI/2);obj.updateMatrix();cuts.setMatrixAt(k,obj.matrix)}
  cuts.castShadow=true;scene.add(cuts);
- billboard(scene,'STEALTH','AMITY SPEEDWAY',V(52,4.09,-5.86),[4.95,1.52],-.27);
- for(const x of [49.8,54.25])mesh(scene,B(),signpost,V(x,1.91,-5.7),V(.12,3.63,.13),0,true);
+ billboard(scene,'STEALTH','AMITY SPEEDWAY',V(52,4.27,-5.86),[4.95,1.52],0);
+ billboard(scene,'0–80','MPH',V(55.7,4.46,-5.87),[2.24,1.18],0);
+ billboard(scene,'AMITY','SPEEDWAY',V(51.89,5.26,-5.91),[2.4,.58],0);
+ for(const x of [49.8,54.25])mesh(scene,B(),signpost,V(x,2.3,-6.15),V(.12,4.66,.13),0,true);
  // Striped trim and a readable photo kiosk sign in its referenced footprint.
  billboard(scene,'RIDE PHOTOS','AMITY SPEEDWAY',V(120.85,3.19,3.08),[4.5,1.20],0);
  const trunk=new CylinderGeometry(.10,.20,2.8,7),leaves=new IcosahedronGeometry(1,2);
@@ -142,74 +144,150 @@ function yard(scene){
  trunks.receiveShadow=true;canopy.receiveShadow=true;scene.add(trunks,canopy);
  return placement(scene,paving,rand,obj);
 }
+function queueBrick(){
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#938074';ctx.fillRect(0,0,256,256);
+ let seed=1828;const r=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ for(let y=0;y<12;y++)for(let x=-1;x<6;x++){
+  const hue=16+r()*13,s=24+r()*13,l=39+r()*14;
+  ctx.fillStyle=`hsl(${hue},${s}%,${l}%)`;
+  ctx.fillRect(x*42.67+(y%2)*21.33+1,y*21.33+1,40.67,19.33);
+ }
+ for(let i=0;i<600;i++){ctx.fillStyle=r()>.5?'#ffecd119':'#33251f19';ctx.fillRect(r()*256,r()*256,1+r()*2,1+r()*2);}
+ const tx=new CanvasTexture(c);tx.colorSpace=SRGBColorSpace;tx.wrapS=tx.wrapT=RepeatWrapping;tx.anisotropy=4;
+ return new MeshStandardMaterial({map:tx,roughness:.97,side:DoubleSide});
+}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const groundY=(x,z)=>-.055+clamp01((z+41)/23)*.78*clamp01((x-52)/10)-.11*clamp01((x-113)/15);
+const queueY=(x,z)=>groundY(x,z)+.038;
 function placement(scene,paving,rand,obj){
- const group=new Group();group.name='Aerial-grounded Stealth grounds';scene.add(group);
- const grassTexture=texture(271);grassTexture.repeat.set(.45,.45);
- flatPolygon(group,queueLand,-.13,new MeshStandardMaterial({color:'#6f7d43',roughness:1,map:grassTexture}));
- flatPolygon(group,plaza,-.084,paving);flatPolygon(group,publicPath,-.099,paving);
- // Set below the rim but above mapped lake surfaces. A theme-park pool, not another lake.
+ const group=new Group();group.name='Walkthrough-based Stealth grounds';scene.add(group);
+ const brick=queueBrick(),oldUV=brick.map;
+ const brickPlaza=brick.clone();brickPlaza.map=oldUV.clone();brickPlaza.map.repeat.set(.84,.84);brickPlaza.map.needsUpdate=true;
+ flatPolygon(group,plaza,-.084,brickPlaza).receiveShadow=true;
+ flatPolygon(group,publicPath,-.099,brickPlaza).receiveShadow=true;
  const rim=pool.map(([x,z])=>[165+(x-165)*1.035,78+(z-78)*1.032]);
  flatPolygon(group,rim,-.069,MAT('#95ad9e',.78));
  flatPolygon(group,pool,-.056,MAT('#569da7',.43,.06));
- // The apron and the two original path corridors use continuous, joined strips.
- const strip=(line,half,y,mat)=>{
-  const off=line.map(([x,z],i)=>{
-   const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;
-   return [dz/len*half,-dx/len*half];
-  });
-  flatPolygon(group,[...line.map(([x,z],i)=>[x+off[i][0],z+off[i][1]]),...line.map(([x,z],i)=>[x-off[i][0],z-off[i][1]]).reverse()],y,mat);
+ const corners=pts=>{const shape=new Shape();pts.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();return new ShapeGeometry(shape)};
+ // Fine subdivision lets the terrain carry the same changing grade as the brick walk.
+ const grd=corners(queueLand),gp=grd.getAttribute('position'),gi=grd.index,verts=[],uvs=[];
+ const emit=(a,b,c,depth)=>{
+  if(depth>0){const half=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5];const d=half(a,b),e=half(b,c),f=half(c,a);emit(a,d,f,depth-1);emit(d,b,e,depth-1);emit(f,e,c,depth-1);emit(d,e,f,depth-1);return}
+  for(const [x,z] of [a,b,c]){verts.push(x,groundY(x,z),z);uvs.push(x*.35,z*.35)}
  };
- strip(towerEdge,1.22,-.09,paving);
- const queueSurface=MAT('#8e897f',.94),rail=MAT('#254842',.72,.12);
- const parts=[];
- for(const path of archiveQueue){
-  strip(path,.69,-.047,queueSurface);
-  for(let i=1;i<path.length;i++){
-   const [x,z]=path[i-1],[u,v]=path[i],dx=u-x,dz=v-z,len=Math.hypot(dx,dz);
-   if(len<.025)continue;
-   for(const sign of [-1,1]){
-    const ox=dz/len*.69*sign,oz=-dx/len*.69*sign,a=-Math.atan2(dz,dx);
-    // Yaw rotates +X toward -Z in the Three.js frame.
-    for(const h of [.51,.98])parts.push([x+dx*.5+ox,h,z+dz*.5+oz,len+.03,.048,.047,a]);
-    const cnt=Math.ceil(len/2.25);
-    for(let j=0;j<cnt;j++)parts.push([x+dx*j/cnt+ox,.47,z+dz*j/cnt+oz,.066,1.04,.066,0]);
+ for(let i=0;i<gi.count;i+=3){const ids=[gi.getX(i),gi.getX(i+1),gi.getX(i+2)];emit(...ids.map(j=>[gp.getX(j),-gp.getY(j)]),4)}grd.dispose();
+ const geom=(p,u)=>{const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new BufferAttribute(new Float32Array(u),2));g.computeVertexNormals();return g;};
+ const grassTexture=texture(271);
+ const grass=new MeshStandardMaterial({color:'#839456',map:grassTexture,roughness:1,side:DoubleSide});
+ mesh(group,geom(verts,uvs),grass,V(),null,0,false).receiveShadow=true;
+ const walkwayPoints=queueWalk.map((p,i)=>{const a=queueWalk[Math.max(0,i-1)],b=queueWalk[Math.min(queueWalk.length-1,i+1)],x=b[0]-a[0],z=b[1]-a[1],len=Math.hypot(x,z)||1;
+  return {l:[p[0]+z*.7/len,p[1]-x*.7/len],r:[p[0]-z*.7/len,p[1]+x*.7/len]};
+ });
+ const pp=[],pu=[];
+ function brickTri(a,b,c){
+  for(const [x,z] of [a,b,c]){pp.push(x,queueY(x,z),z);pu.push(x*.84,z*.84);}
+ }
+ const beams=[],metal=[],fenceV=[],fenceU=[];
+ function beam(arr,x,z,y,u,v,k,w,h){
+  const dx=u-x,dz=v-z,dy=k-y,len=Math.hypot(dx,dz,dy);
+  if(len>.015)arr.push([x+dx*.5,y+dy*.5,z+dz*.5,dx,dy,dz,len,w,h]);
+ }
+ const plank=MAT('#463b34',.94),steel=MAT('#303737',.69,.18);
+ for(let i=1;i<queueWalk.length;i++){
+  const [x,z]=queueWalk[i-1],[u,v]=queueWalk[i],dx=u-x,dz=v-z,L=Math.hypot(dx,dz);
+  const cnt=Math.max(1,Math.ceil(L/1.9));
+  const a=walkwayPoints[i-1],b=walkwayPoints[i];
+  const get=(key,t)=>[a[key][0]+(b[key][0]-a[key][0])*t,a[key][1]+(b[key][1]-a[key][1])*t];
+  for(let j=0;j<cnt;j++){
+   const t=j/cnt,T=(j+1)/cnt,l=get('l',t),r=get('r',t),ll=get('l',T),rr=get('r',T);
+   brickTri(l,r,ll);brickTri(r,rr,ll);
+   if(i<5)continue; // Open tyre threshold and the under-track crossing.
+   for(const side of ['l','r']){
+    const [px,pz]=get(side,t),[qx,qz]=get(side,T),pxY=queueY(px,pz),qxY=queueY(qx,qz);
+    const fixed=(side==='r'&&i>=6&&i<=8)||(side==='r'&&i>=queueWalk.length-5);
+    const H=fixed?2.16:1.03,k=Math.hypot(qx-px,qz-pz);
+    const target=fixed?metal:beams;
+    beam(target,px,pz,pxY-.04,px,pz,pxY+H,.09,.09);
+    if(j===cnt-1)beam(target,qx,qz,qxY-.04,qx,qz,qxY+H,.09,.09);
+    for(const h of (fixed?[.15,H]:[.45,.99]))beam(target,px,pz,pxY+h,qx,qz,qxY+h,.075,fixed?.055:.09);
+    if(!fixed&&(i+j)%3===0)beam(beams,px,pz,pxY+.18,qx,qz,qxY+.94,.045,.054);
+    if(fixed||((i+j)%3!==0&&i>8)){
+     const pts=[[px,pxY+.13,pz,0,0],[qx,qxY+.13,qz,k*12,0],[px,pxY+H-.035,pz,0,(H-.165)*12],[qx,qxY+H-.035,qz,k*12,(H-.165)*12]];
+     for(const id of [0,1,2,1,3,2]){const q=pts[id];fenceV.push(...q.slice(0,3));fenceU.push(...q.slice(3));}
+    }
    }
   }
  }
- const rails=new InstancedMesh(B(),rail,parts.length);
- parts.forEach(([x,y,z,w,h,d,rot],i)=>{obj.position.set(x,y,z);obj.rotation.set(0,rot,0);obj.scale.set(w,h,d);obj.updateMatrix();rails.setMatrixAt(i,obj.matrix)});
- group.add(rails);
- // Photo-observed dark-roof service shed, olive planting island and round pavilion.
- const shed=MAT('#636e70'),roof=MAT('#4f5f65');
- mesh(group,B(),shed,V(13.4,1.56,-23.4),V(16,3.2,9.7),-.08,false);
- const top=mesh(group,B(),roof,V(13.4,3.38,-23.4),V(17,.28,10.7),-.08,false);top.rotation.x=.08;
+ mesh(group,geom(pp,pu),brick,V(),null,0,false).receiveShadow=true;
+ const tex=document.createElement('canvas');tex.width=tex.height=32;const ctx=tex.getContext('2d');ctx.fillStyle='#5c6463';ctx.fillRect(0,0,3,32);ctx.fillRect(0,0,32,3);
+ const grid=new CanvasTexture(tex);grid.colorSpace=SRGBColorSpace;grid.wrapS=grid.wrapT=RepeatWrapping;grid.anisotropy=4;
+ mesh(group,geom(fenceV,fenceU),new MeshStandardMaterial({map:grid,alphaTest:.36,side:DoubleSide,roughness:.84}),V(),null,0,false);
+ const box=B(),axis=new Vector3(1,0,0);
+ function assemble(arr,mat){
+  if(!arr.length)return;
+  const batch=new InstancedMesh(box,mat,arr.length);
+  arr.forEach(([x,y,z,dx,dy,dz,L,w,h],i)=>{
+   obj.position.set(x,y,z);obj.quaternion.setFromUnitVectors(axis,V(dx,dy,dz).normalize());obj.scale.set(L+.012,w,h);obj.updateMatrix();batch.setMatrixAt(i,obj.matrix);
+  });group.add(batch);
+ }
+ // Ground-level return leads to a stair at the station boundary. Visual only.
+ const [stairsX,stairsZ]=queueWalk.at(-1);const step=13,y0=queueY(stairsX,stairsZ),topY=2.36,len=3.5;
+ const steps=new InstancedMesh(box,MAT('#726d65',.92),step);
+ for(let i=1;i<=step;i++){
+  const y=y0+(topY-y0)*i/step, x=stairsX-(i-.5)*len/step;
+  obj.position.set(x,(y+y0)*.5,stairsZ);obj.rotation.set(0,0,0);obj.scale.set(len/step+.015,y-y0,1.48);obj.updateMatrix();steps.setMatrixAt(i-1,obj.matrix);
+ }
+ group.add(steps);
+ for(const s of [-.74,.74]){
+  const z=stairsZ+s;
+  beam(metal,stairsX,z,y0+1.02,stairsX-len,z,topY+1.02,.061,.061);
+  for(let i=0;i<=4;i++){const t=i/4,x=stairsX-t*len,y=y0+(topY-y0)*t;beam(metal,x,z,y,x,z,y+1.02,.077,.077)}
+ }
+ assemble(beams,plank);assemble(metal,steel);
+ // Small references from the walkthrough, kept clear of the open brick walkway.
+ for(const [x,z] of [[69.9,-18.6],[72.4,-24.7],[109.5,-19.7]])mesh(group,B(),MAT('#287eaf',.66),V(x,groundY(x,z)+.45,z),V(.46,.86,.43),0,false);
+ const kiosk=MAT('#a44235',.85),kroof=MAT('#984037',.84);
+ mesh(group,B(),kiosk,V(61,1.15,10.2),V(3.5,2.45,2.45),.12,false);
+ mesh(group,new CylinderGeometry(.45,2.34,.72,4,1),kroof,V(61,2.72,10.2),V(1,1,.79),Math.PI*.25+.12,false);
+ mesh(group,B(),MAT('#493833'),V(61.12,1.52,8.98),V(1.72,.81,.04),.12,false);
+ for(const [x,z,r] of [[70,9.1,1.75],[82,9.7,1.6]]){mesh(group,new CylinderGeometry(r,r,.31,15),MAT('#dfd2b1'),V(x,.08,z),null,0,false);mesh(group,new CylinderGeometry(r*.78,r*.78,.034,15),MAT('#824d3d'),V(x,.25,z),null,0,false);}
+ // Paved service bend near the tower, away from the public queue.
+ const servicePos=[],serviceUV=[];
+ for(let i=1;i<towerEdge.length;i++){
+  const [x,z]=towerEdge[i-1],[u,v]=towerEdge[i],d=Math.hypot(u-x,v-z),a=(v-z)*1.12/d,b=(x-u)*1.12/d;
+  for(const [X,Z] of [[x+a,z+b],[x-a,z-b],[u+a,v+b],[x-a,z-b],[u-a,v-b],[u+a,v+b]]){servicePos.push(X,-.075,Z);serviceUV.push(X,Z)}
+ }
+ mesh(group,geom(servicePos,serviceUV),brickPlaza,V(),null,0,false);
+ mesh(group,B(),MAT('#636e70'),V(13.4,1.56,-23.4),V(16,3.2,9.7),-.08,false);
+ const top=mesh(group,B(),MAT('#4f5f65'),V(13.4,3.38,-23.4),V(17,.28,10.7),-.08,false);top.rotation.x=.08;
  mesh(group,new CylinderGeometry(10.1,10.1,3,22),MAT('#667975'),V(51,1.48,44.4),null,0,false);
  mesh(group,new CylinderGeometry(8.2,10.5,1.25,22),MAT('#4d5c5c'),V(51,3.45,44.4),null,0,false);
- const treeAvoid=(x,z)=>{
-  for(const line of archiveQueue)for(let i=1;i<line.length;i++){
-   const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
-   if(Math.hypot(x-a-t*dx,z-b-t*dz)<2.25)return true;
+ const near=(x,z)=>{
+  for(let i=1;i<queueWalk.length;i++){
+   const [a,b]=queueWalk[i-1],[c,d]=queueWalk[i],dx=c-a,dz=d-b,t=clamp01(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz));
+   if(Math.hypot(x-a-t*dx,z-b-t*dz)<2.3)return true;
   }
   return false;
  };
+ const pointIn=(p,x,z)=>p.reduce((v,[a,b],i)=>{const [c,d]=p[(i+1)%p.length];return (b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a?!v:v},false);
+ const isWet=(x,z)=>((pointIn(lake,x,z)&&!pointIn(island,x,z))||pointIn(inlet,x,z)||pointIn(lagoon,x,z))&&!pointIn(queueLand,x,z);
  const grove=[];
- for(let n=0;n<226;n++){
+ for(let n=0;n<250;n++){
   const x=-12+rand()*174,z=-25-rand()*23+2.1*Math.sin(x*.073);
-  if(treeAvoid(x,z)||(x<27&&x>-2&&z>-31)||(x>119&&z>-30))continue;
-  grove.push([x,z,4.1+rand()*5.1,rand()]);
+  if(near(x,z)||isWet(x,z)||(x<27&&x>-2&&z>-31)||(x>119&&z>-30))continue;
+  grove.push([x,z,4.1+rand()*5.1,rand(),x>=52&&x<=125&&z>-44?groundY(x,z):-.22]);
  }
  const foliage=new InstancedMesh(new SphereGeometry(1,8,5),MAT('#9aa76f'),grove.length*2);
  const trunks=new InstancedMesh(new CylinderGeometry(.11,.22,1,5),MAT('#655540'),grove.length);
  const shades=['#546d46','#49603e','#5b7849','#798650','#3e5b45'];
- grove.forEach(([x,z,h,r],i)=>{
-  obj.position.set(x,h*.24-.08,z);obj.rotation.set(0,0,0);obj.scale.set(h*.21,h*.52,h*.21);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);
-  for(let j=0;j<2;j++){
-   obj.position.set(x+(j-.5)*h*.45,h*(.62+j*.055),z+(r-.5)*h*.31);obj.rotation.set(r*.18,r*4,j*.32);obj.scale.set(h*.37,h*.35,h*.32);obj.updateMatrix();
-   foliage.setMatrixAt(i*2+j,obj.matrix);foliage.setColorAt(i*2+j,new Color(shades[(i+j)%shades.length]));
-  }
+ grove.forEach(([x,z,h,r,g],i)=>{
+  obj.position.set(x,g+h*.24,z);obj.rotation.set(0,0,0);obj.scale.set(h*.21,h*.52,h*.21);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);
+  for(let j=0;j<2;j++){obj.position.set(x+(j-.5)*h*.45,g+h*(.62+j*.055),z+(r-.5)*h*.31);obj.rotation.set(r*.18,r*4,j*.32);obj.scale.set(h*.37,h*.35,h*.32);obj.updateMatrix();foliage.setMatrixAt(i*2+j,obj.matrix);foliage.setColorAt(i*2+j,new Color(shades[(i+j)%shades.length]));}
  });
  group.add(trunks,foliage);
- return {queuePaths:archiveQueue.length,queueRailPieces:parts.length,woodlandTrees:grove.length,splashPool:true};
+ return {queuePaths:1,queueRailPieces:beams.length+metal.length,woodlandTrees:grove.length,splashPool:true,stairSteps:step,viewpoints:5};
 }
 function skyline(scene){
  const group=new Group();group.name='Lakeside backdrop';scene.add(group);
@@ -291,7 +369,7 @@ function skyline(scene){
 let handle;
 function attach(canvas,onFail){
  if(handle)return handle;
- let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',seatSide=1,theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0,scenery=null;
+ let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',seatSide=1,theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0,scenery=null,queueShot=0;
  const up=V(0,1,0),basis=new Matrix4();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;onFail?.('WebGL context lost');},{once:true});
  const input=(dx,dy)=>{theta+=dx;tilt=Math.max(.12,Math.min(1.18,tilt+dy));dirty=true};
@@ -305,14 +383,14 @@ function attach(canvas,onFail){
   if(focus==='ride'){
    const {eye,f,u}=window.StealthView.frontSeat(t,times,seatSide);
    camera.position.copy(fromB(eye));camera.up.copy(fromB(u));camera.lookAt(camera.position.clone().add(fromB(f)));
-  }else if(focus==='queue'){camera.position.set(86,41,-51);camera.lookAt(86,1,-18)}
+  }else if(focus==='queue'){const [eye,look]=queueShots[queueShot];camera.position.set(...eye);camera.lookAt(...look)}
   else if(focus==='launch'){camera.position.set(108.5,4.78,-11.12);camera.lookAt(16,11.6,-11)}
   else{
    const [x,y,z,R]=focus==='station'?[111,2.9,-3.9,29]:[73,17,-1,130];
    camera.position.set(x+R*Math.cos(theta)*Math.cos(tilt),y+R*Math.sin(tilt),z+R*Math.sin(theta)*Math.cos(tilt));
    camera.lookAt(x,y,z);
   }
-  const fov=focus==='ride'?65:focus==='queue'?53:focus==='launch'?49:focus==='station'?55:52;
+  const fov=focus==='ride'?65:focus==='queue'?(queueShot===0?53:66):focus==='launch'?49:focus==='station'?55:52;
   const ar=w/h,near=focus==='ride'?.05:.12;
   if(camera.fov!==fov||camera.aspect!==ar||camera.near!==near){camera.fov=fov;camera.aspect=ar;camera.near=near;camera.updateProjectionMatrix();}
  }
@@ -372,6 +450,6 @@ function attach(canvas,onFail){
   }
   ready=true;dirty=true;return true;
  })().catch(e=>{stopped=true;renderer?.dispose();onFail?.(e.message);return false});
- return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),queue:()=>change('queue'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
+ return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),queue:()=>change('queue'),queueAngle:i=>{queueShot=Math.max(0,Math.min(queueShots.length-1,i|0));dirty=true},ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,queueShot,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
 }
 window.StealthWorld={attach};

@@ -7,7 +7,8 @@ const rideInfo={
 };
 const model=MumboView.attach($('ride3d'));
 const stealth=StealthView.attach($('stealth3d'));
-let world=null,gfx='classic',worldFailed=false,worldWanted=true,cameraMode='reset',rideSeat=1;
+let world=null,gfx='classic',worldFailed=false,worldWanted=true,cameraMode='reset',rideSeat=1,queueAngle=0;
+const queueLabels=['Overview','Tyre entrance','Launch-side corridor','Wooded turns','Station approach'];
 try{worldWanted=localStorage.getItem('stealth-renderer-v1')!=='classic'}catch{}
 function dataMode(){
  $('stealthScene').toggleAttribute('hidden',gfx!=='3d');
@@ -17,6 +18,8 @@ function dataMode(){
  const seated=gfx==='3d'&&cameraMode==='ride';
  $('stealthQueueCam').disabled=gfx!=='3d';
  $('stealthQueueCam').setAttribute('aria-pressed',gfx==='3d'&&cameraMode==='queue');
+ $('stealthQueueCue').hidden=!(gfx==='3d'&&cameraMode==='queue');
+ $('stealthQueueLabel').textContent=queueLabels[queueAngle];
  $('stealthRideCam').disabled=gfx!=='3d';
  $('stealthRideCam').setAttribute('aria-pressed',seated);
  $('stealthRideCam').textContent=seated?'Exit front seat':'Front seat';
@@ -120,9 +123,11 @@ $('selectSik').onclick=()=>{$('ridePicker').close();useRide('sik')};
 $('selectStealth').onclick=()=>{$('ridePicker').close();useRide('stealth')};
 function stealthCamera(n){
  if(['queue','ride'].includes(n)&&gfx!=='3d')return;
+ if(n==='queue'){queueAngle=0;world.queueAngle(0)}
  cameraMode=n;$('stealthStationCam').setAttribute('aria-pressed',n==='station');$('stealthLaunchCam').setAttribute('aria-pressed',n==='launch');
  (stealth[n]||stealth.reset)();if(gfx==='3d')world[n]();dataMode();paint();visual()
 }
+$('stealthQueueNext').onclick=()=>{if(gfx!=='3d'||cameraMode!=='queue')return;queueAngle=(queueAngle+1)%queueLabels.length;world.queueAngle(queueAngle);dataMode();visual()};
 $('stealthQueueCam').onclick=()=>stealthCamera(cameraMode==='queue'?'reset':'queue');
 $('stealthRideCam').onclick=()=>stealthCamera(cameraMode==='ride'?'reset':'ride');
 $('stealthSwapSeat').onclick=()=>{if(gfx!=='3d'||cameraMode!=='ride')return;rideSeat*=-1;world.seat(rideSeat);$('stealthSwapSeat').textContent=rideSeat<0?'Left seat':'Right seat';$('stealthSwapSeat').setAttribute('aria-pressed',rideSeat<0);visual()};
