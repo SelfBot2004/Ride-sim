@@ -2,6 +2,8 @@
 const StealthView=(()=>{
  const data=typeof module==='undefined'?StealthData:require('./stealth-data');
  const {samples,length,start,travel,duration,station:site}=data;
+ const detail=typeof module==='undefined'?StealthDetail:require('./stealth-detail');
+ const COUNTDOWN=.9;
  const wrap=d=>((d%length)+length)%length;
  const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
  function at(d){
@@ -17,8 +19,16 @@ const StealthView=(()=>{
   const i=Math.min(travel.length-1,Math.max(0,seconds/duration*(travel.length-1)));
   const j=Math.floor(i);return travel[j]+(travel[Math.min(j+1,travel.length-1)]-travel[j])*(i-j);
  }
+ function signal(s){
+  const t=s.trains.find(t=>t.b===1);
+  if(s.stop)return {label:'Launch held',red:0,green:false,phase:'held'};
+  if(!t)return {label:'Launch idle',red:0,green:false,phase:'idle'};
+  if(t.p<COUNTDOWN)return {label:'Launch countdown',red:Math.min(5,1+Math.floor(t.p/COUNTDOWN*5)),green:false,phase:'countdown'};
+  return {label:'Train launching',red:0,green:true,phase:'go'};
+ }
  function pose(t,times,car=0){
-  const elapsed=t.b>0?times.slice(0,t.b).reduce((a,b)=>a+b,0)+t.p:0;
+  const adjusted=t.b===1?Math.max(0,(t.p-COUNTDOWN)/(times[1]-COUNTDOWN))*times[1]:t.p;
+  const elapsed=t.b>0?times.slice(0,t.b).reduce((a,b)=>a+b,0)+adjusted:0;
   const total=times.reduce((a,b)=>a+b,0);
   const active=start+distAt(elapsed/total*duration)-car*3.18;
   const {p,u,r}=at(active);
@@ -33,7 +43,8 @@ const StealthView=(()=>{
   let view='orbit', yaw=.49,pitch=.62,drag=null,dirty=true,pr=null,scale=1,dw=0,dh=0,last=0,sig='';
   function reset(){view='orbit';yaw=.49;pitch=.62;dirty=true}
   function station(){view='station';yaw=.48;pitch=.65;dirty=true}
-  const steer=(a,b)=>{yaw+=a;pitch=Math.max(.16,Math.min(1.28,pitch+b));dirty=true};
+  function launch(){view='launch';yaw=0;pitch=0;dirty=true}
+  const steer=(a,b)=>{yaw+=a;pitch=view==='launch'?Math.max(-.36,Math.min(.54,pitch+b)):Math.max(.16,Math.min(1.28,pitch+b));dirty=true};
   canvas.addEventListener('pointerdown',e=>{drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener('pointermove',e=>{if(drag?.[0]!==e.pointerId)return;steer((e.clientX-drag[1])*.009,(e.clientY-drag[2])*.007);drag=[e.pointerId,e.clientX,e.clientY]});
   canvas.addEventListener('lostpointercapture',()=>{drag=null});
@@ -45,11 +56,18 @@ const StealthView=(()=>{
    op.setTransform(dpr,0,0,dpr,0,0);
    const g=op.createLinearGradient(0,0,0,h);g.addColorStop(0,'#233950');g.addColorStop(1,'#10242f');op.fillStyle=g;op.fillRect(0,0,w,h);
    const y=Math.cos(yaw), ys=Math.sin(yaw), p=Math.cos(pitch),ps=Math.sin(pitch);
-   const orbit=view==='orbit';scale=orbit?Math.min(w/179,h/94):Math.min(w/60,h/38);
+   const orbit=view==='orbit', fp=view==='launch';scale=orbit?Math.min(w/179,h/94):Math.min(w/60,h/38);
    const X=orbit?76:111,Y=orbit?-2:4,Z=orbit?23:4;
-   pr=([x,yy,z])=>{const dx=x-X,dy=yy-Y,dz=z-Z;const xx=y*dx-ys*dy,far=ys*dx+y*dy;return [w*.50+xx*scale,h*.54+(-dz*p+far*ps)*scale,-far*p-dz*ps]};
-   const plane=(pts,z,c,stroke)=>rgba(op,pts.map(([x,y])=>pr([x,y,z])),c,stroke);
-   plane([[-17,-32],[178,-32],[178,24],[-17,24]],-.25,'#2e423e','#436152');
+   const eye=[108.60,11.05,4.81],focal=Math.min(w,h)*.94;
+   const heading=Math.PI+yaw*.6,look=.10-pitch*.72;
+   const f=[Math.cos(heading)*Math.cos(look),Math.sin(heading)*Math.cos(look),Math.sin(look)];
+   const right=[Math.sin(heading),-Math.cos(heading),0], up=[-Math.cos(heading)*Math.sin(look),-Math.sin(heading)*Math.sin(look),Math.cos(look)];
+   pr=fp?([x,y,z])=>{
+    const q=[x-eye[0],y-eye[1],z-eye[2]], dep=dot(q,f);
+    const inv=focal/Math.max(dep,.5);return [w*.52+dot(q,right)*inv,h*.52-dot(q,up)*inv,-dep,dep>.48];
+   }:([x,yy,z])=>{const dx=x-X,dy=yy-Y,dz=z-Z;const xx=y*dx-ys*dy,far=ys*dx+y*dy;return [w*.50+xx*scale,h*.54+(-dz*p+far*ps)*scale,-far*p-dz*ps,true]};
+   const plane=(pts,z,c,stroke)=>{const pp=pts.map(([x,y])=>pr([x,y,z]));if(pp.every(v=>v[3]))rgba(op,pp,c,stroke)};
+   if(fp){op.fillStyle='#2e423e';op.fillRect(0,h*.59,w,h*.41)}else plane([[-17,-32],[178,-32],[178,24],[-17,24]],-.25,'#2e423e','#436152');
    plane(site.plaza,0,'#4c5252','#5b6056');
    const faces=[];
    function building(pts,z,roof,c1,c2){
@@ -57,11 +75,13 @@ const StealthView=(()=>{
     for(let i=0;i<pts.length;i++){let j=(i+1)%pts.length;const face=[low[i],low[j],up[j],up[i]];faces.push([face,i%2?c1:c2])}
     faces.push([up,'#777467']);
    }
-   building(site.operatorCabin,0,3.3,'#906c54','#6b554e');building(site.photoShop,0,3,'#9a7655','#815f4b');
+   building(site.photoShop,0,3,'#9a7655','#815f4b');
    const jobs=[];
-   function seg(a,b,c,l){let x=pr(a),y=pr(b);jobs.push({a:x,b:y,d:(x[2]+y[2])*.5,c,w:l})}
-   function face(q,c){jobs.push({q,c,d:q.reduce((n,x)=>n+x[2],0)/q.length})}
+   function seg(a,b,c,l){let x=pr(a),y=pr(b);if(!x[3]||!y[3])return;jobs.push({a:x,b:y,d:(x[2]+y[2])*.5,c,w:l})}
+   function face(q,c){if(q.some(v=>!v[3]))return;jobs.push({q,c,d:q.reduce((n,x)=>n+x[2],0)/q.length})}
    for(const [q,c] of faces)face(q,c);
+   for(const [q,c] of detail.faces)face(q.map(pr),c);
+   for(const [pp,r,c] of detail.lines)for(let i=1;i<pp.length;i++)seg(pp[i-1],pp[i],c,Math.max(.65,scale*r*1.75));
    face(site.innerDeck.map(([x,y])=>pr([x,y,2.36])),'#777d79');
    face(site.outerDeck.map(([x,y])=>pr([x,y,2.36])),'#5c6c69');
    const stairs=site.stairs;
@@ -88,7 +108,7 @@ const StealthView=(()=>{
    }
    jobs.sort((a,b)=>a.d-b.d);op.lineCap='round';
    for(const j of jobs)if(j.q)rgba(op,j.q,j.c);else line(op,j.a,j.b,j.c,j.w);
-   op.font='600 11px system-ui';op.fillStyle='#e6edf0';op.fillText(orbit?'STEALTH  /  FULL CIRCUIT':'STEALTH  /  STATION & QUEUE',11,19);
+   op.font='600 11px system-ui';op.fillStyle='#e6edf0';op.fillText(orbit?'STEALTH  /  FULL CIRCUIT':fp?'STEALTH  /  LAUNCH VIEW':'STEALTH  /  STATION & QUEUE',11,19);
   }
   function draw(s,times,now=performance.now()){
    const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -100,27 +120,34 @@ const StealthView=(()=>{
     build(w,h,dpr);dw=w;dh=h;dirty=false;
    }else if(sig===key)return;
    last=now;sig=key;ctx.drawImage(bg,0,0,w,h);
-   for(const [x,g,z] of [[110.4,s.gate,10.08],[117.3,s.exitOpen,12.14]]){
+   if(view!=='launch')for(const [x,g,z] of [[110.4,s.gate,10.08],[117.3,s.exitOpen,12.14]]){
     for(const dx of [0,1.45,2.90,4.35])line(ctx,pr([x+dx,z,3.16]),pr([x+dx+(g?.15:.99),z+(g?-1.03:0),3.16]),g?'#9bb78f':'#e0ac69',1.55);
    }
    const cars=[];
-   for(const t of s.trains)for(let i=0;i<5;i++){const v=pose(t,times,i);cars.push({...v,n:i,t,d:pr(v.p)[2]})}
+   for(const t of s.trains)for(let i=0;i<5;i++){const v=pose(t,times,i);const sp=pr(v.p);if(sp[3])cars.push({...v,n:i,t,d:sp[2]})}
    cars.sort((a,b)=>a.d-b.d);
    for(const {p,u,r,f,n,t} of cars){
     const q=(x,y,z)=>pr(add(add(p,f,x),r,y,u,z));
     const top=[q(-1.18,-.68,.79),q(1.18,-.68,.79),q(1.18,.68,.79),q(-1.18,.68,.79)];
+    if(top.some(v=>!v[3]))continue;
     rgba(ctx,[q(-1.18,-.68,.28),q(1.18,-.68,.28),top[1],top[0]],'#ac2e2d');rgba(ctx,[q(-1.18,.68,.28),q(1.18,.68,.28),top[2],top[3]],'#bc3430');
     rgba(ctx,top,'#df473c','#f58a62');
-    if(view==='station')for(let i=0;i<4;i++){
+    if(view==='station'||view==='launch')for(let i=0;i<4;i++){
      const x=(i<2?.54:-.51),y=i%2?.36:-.36;const p=q(x,y,1.28);
      line(ctx,q(x-.13,y-.17,1.11),q(x-.13,y+.17,1.11),'#252128',Math.max(1,scale*.1));
      if(n*4+i<t.load){ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.0,scale*.12),0,Math.PI*2);ctx.fillStyle='#ecd0a7';ctx.fill()}
      if(t.b!==0||s.locked)line(ctx,q(x-.03,y-.17,1.11),q(x+.21,y+.17,1.01),'#aeb6ba',1);
     }
    }
+   const lamp=signal(s);const active=detail.heads.filter(([i,g])=>g?lamp.green:i<=lamp.red);
+   if(view==='launch'||(view==='station'&&Math.cos(yaw)>.22))for(const [i,g,head] of active){
+    const [x,y,z,ok]=pr(head);if(!ok)continue;
+    const r=view==='launch'?Math.min(8,220/Math.max(-z,1)):Math.min(4,scale*.14);
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g?'#77efa2':'#fd6456';ctx.fill();
+   }
   }
-  return attached={draw,reset,station};
+  return attached={draw,reset,station,launch};
  }
- return {attach,at,pose,data};
+ return {attach,at,pose,signal,data,detail};
 })();
 if(typeof module!=='undefined')module.exports=StealthView;

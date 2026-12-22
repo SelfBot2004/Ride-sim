@@ -99,3 +99,24 @@ for(const mode of ['practice','peak','operator']){
  assert(s.riders>=60,mode);assert(blocked&&stopChecked);if(mode==='operator')assert(reseat&&unload&&guardChecked);
  console.log('Stealth '+mode+': '+s.riders+' riders; dispatch/stop/restore checks passed.');
 }
+
+const lightTest=stealth.create('practice');
+const lightTrain=lightTest.trains[0];
+assert.equal(stealthView.detail.heads.length,10);
+assert.equal(stealthView.signal(lightTest).phase,'idle');
+lightTrain.b=1;lightTrain.p=0;
+assert.equal(stealthView.signal(lightTest).red,1);
+const idlePose=stealthView.pose(lightTrain,stealth.times).p;
+lightTrain.p=.82;
+assert.equal(stealthView.signal(lightTest).red,5);
+assert.deepEqual(stealthView.pose(lightTrain,stealth.times).p,idlePose);
+lightTrain.p=1.3;
+assert.equal(stealthView.signal(lightTest).green,true);
+assert.notDeepEqual(stealthView.pose(lightTrain,stealth.times).p,idlePose);
+assert(stealth.act(lightTest,'emergency'));
+stealth.tick(lightTest,.1);
+assert.equal(lightTrain.p,1.3);
+assert.equal(stealthView.signal(lightTest).phase,'held');
+assert(stealth.act(lightTest,'emergency'));
+assert.equal(stealthView.signal(lightTest).green,true);
+console.log('Stealth race lights and stationary countdown passed');

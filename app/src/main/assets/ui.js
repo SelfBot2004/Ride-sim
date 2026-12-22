@@ -44,6 +44,7 @@ function visual(now){
 }
 function paint(){
  const [id,label,hint]=game.next(state);action=id;
+ const launchStatus=$('stealthLaunchStatus');if(ride==='stealth'){const lamp=StealthView.signal(state);if(launchStatus.textContent!==lamp.label)launchStatus.textContent=lamp.label;launchStatus.dataset.phase=lamp.phase;}
  const manual=game.manual(state), t=game.station(state), blocked=game.permit(state),btn=$('mainAction');
  if(manual){action='dispatch';btn.disabled=state.ended;btn.textContent=ride==='stealth'?'Dispatch train':'Dispatch car';btn.classList.toggle('notReady',!!blocked)}
  else{btn.disabled=!id;btn.textContent=label;btn.classList.remove('notReady')}
@@ -84,8 +85,10 @@ $('help').onclick=()=>{$('guide').showModal()};
 $('rides').onclick=()=>{$('ridePicker').showModal()};
 $('selectSik').onclick=()=>{$('ridePicker').close();useRide('sik')};
 $('selectStealth').onclick=()=>{$('ridePicker').close();useRide('stealth')};
-$('stealthReset').onclick=()=>{stealth.reset();$('stealthStationCam').setAttribute('aria-pressed','false');visual()};
-$('stealthStationCam').onclick=()=>{const b=$('stealthStationCam'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on)stealth.station();else stealth.reset();visual()};
+function stealthCamera(n){$('stealthStationCam').setAttribute('aria-pressed',n==='station');$('stealthLaunchCam').setAttribute('aria-pressed',n==='launch');if(n==='station')stealth.station();else if(n==='launch')stealth.launch();else stealth.reset();visual()}
+$('stealthReset').onclick=()=>stealthCamera('reset');
+$('stealthStationCam').onclick=()=>stealthCamera($('stealthStationCam').getAttribute('aria-pressed')==='true'?'reset':'station');
+$('stealthLaunchCam').onclick=()=>stealthCamera($('stealthLaunchCam').getAttribute('aria-pressed')==='true'?'reset':'launch');
 $('selectMumbo').onclick=()=>{$('ridePicker').close();useRide('mumbo')};
 $('cameraReset').onclick=()=>{model.reset();$('stationCam').setAttribute('aria-pressed','false');visual()};
 $('stationCam').onclick=()=>{const on=$('stationCam').getAttribute('aria-pressed')!=='true';$('stationCam').setAttribute('aria-pressed',on);if(on)model.station();else model.reset();visual()};

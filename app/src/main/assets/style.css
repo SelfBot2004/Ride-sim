@@ -28,3 +28,8 @@ body{font-size:16px}.eyebrow,.block,.block b{font-size:12px}.figures small,.cont
 
 }
 .desk #mainAction.notReady{background:#263e4a;color:#d1e0e6;border:1px solid #63818c}.desk .seatPanel{padding:2px 0}.desk .seatPanel>strong,.desk .seatPanel>p{font-size:11px}.desk .seatPanel>p{margin:3px 0 0}
+#stealthView .camera{flex-wrap:wrap;justify-content:flex-start}
+#stealthView .camera span{flex-basis:100%}
+.launchStatus{margin:.55rem .25rem .05rem;color:#bfced2;font-size:.86rem;min-height:1.3em}
+.launchStatus[data-phase="countdown"],.launchStatus[data-phase="held"]{color:#ffd0c5}
+.launchStatus[data-phase="go"]{color:#a5e9be}

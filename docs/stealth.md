@@ -10,3 +10,9 @@ The offline canvas reuses sampled positions and frames from the 398 m planning-d
 - Park ride specifications: https://www.thorpepark.com/explore/theme-park/rides/stealth/
 
 Run `node test.js` for old rides and all three new Stealth modes, circuit boundaries, seat checks, reseating, emergency hold, unload gating and save/restore. Browser review does not establish Android hardware performance.
+
+## 0.4.1 launch detail pass
+
+The optimized drawing shapes are exported from the Blender launch and summit detail collections (not raw photos). The hooded booth, twin catwalks, guide channel, yellow platform edges and grated summit deck are shown in game. Launch View is a separate perspective camera. Dispatch triggers a short stationary race-light sequence, then advances the train; Stop Ride holds it. This is a presentation effect within the existing game timing, not a real dispatch sequence.
+
+Launch photo references: [Thorpe Park education pack, page 13](https://www.thorpepark.com/media/felnkbq2/science-ks5-2025.pdf#page=13) and [2018 off-ride video](https://www.youtube.com/watch?v=NjMJjyUoDYs&t=38s). Exact component dimensions and speed profiles remain unverified.
