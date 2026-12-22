@@ -38,3 +38,6 @@ body{font-size:16px}.eyebrow,.block,.block b{font-size:12px}.figures small,.cont
 #stealthQuality{margin:.55rem .45rem .15rem .25rem;min-height:40px;font-size:.79rem}
 .graphicsStatus{font-size:.79rem;color:#adc2d0}
 @media (max-height:520px) and (orientation:landscape){#stealthScene{height:clamp(152px,27vh,276px)}}
+#stealthView .rideCue:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:.5rem .25rem 0;border:1px solid #3b5860;padding:4px 8px;border-radius:8px}
+#stealthView .rideCue strong{font-size:.84rem;color:#d7e7e9}
+#stealthView .rideCue button{min-height:40px}

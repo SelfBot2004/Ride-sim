@@ -151,23 +151,29 @@ function yard(scene){
 let handle;
 function attach(canvas,onFail){
  if(handle)return handle;
- let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0;
+ let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',seatSide=1,theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0;
  const up=V(0,1,0),basis=new Matrix4();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;onFail?.('WebGL context lost');},{once:true});
  const input=(dx,dy)=>{theta+=dx;tilt=Math.max(.12,Math.min(1.18,tilt+dy));dirty=true};
  canvas.addEventListener('pointerdown',e=>{drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(drag?.[0]!==e.pointerId||focus==='launch')return;input((e.clientX-drag[1])*.010,(e.clientY-drag[2])*.006);drag=[e.pointerId,e.clientX,e.clientY]});
+ canvas.addEventListener('pointermove',e=>{if(drag?.[0]!==e.pointerId||['launch','ride'].includes(focus))return;input((e.clientX-drag[1])*.010,(e.clientY-drag[2])*.006);drag=[e.pointerId,e.clientX,e.clientY]});
  canvas.addEventListener('lostpointercapture',()=>{drag=null});
- canvas.addEventListener('keydown',e=>{const map={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]};if(focus!=='launch'&&map[e.key]){e.preventDefault();input(...map[e.key])}});
+ canvas.addEventListener('keydown',e=>{const map={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]};if(!['launch','ride'].includes(focus)&&map[e.key]){e.preventDefault();input(...map[e.key])}});
  function change(n){focus=n;theta=n==='station'?.87:.64;tilt=n==='station'?.38:.52;dirty=true}
- function syncCamera(w,h){
-  if(focus==='launch'){camera.position.set(108.5,4.78,-11.12);camera.lookAt(16,11.6,-11)}
+ function syncCamera(w,h,t,times){
+  camera.up.set(0,1,0);
+  if(focus==='ride'){
+   const {eye,f,u}=window.StealthView.frontSeat(t,times,seatSide);
+   camera.position.copy(fromB(eye));camera.up.copy(fromB(u));camera.lookAt(camera.position.clone().add(fromB(f)));
+  }else if(focus==='launch'){camera.position.set(108.5,4.78,-11.12);camera.lookAt(16,11.6,-11)}
   else{
    const [x,y,z,R]=focus==='station'?[111,2.9,-3.9,29]:[73,17,-1,130];
    camera.position.set(x+R*Math.cos(theta)*Math.cos(tilt),y+R*Math.sin(tilt),z+R*Math.sin(theta)*Math.cos(tilt));
    camera.lookAt(x,y,z);
   }
-  camera.fov=focus==='launch'?49:focus==='station'?55:52;camera.aspect=w/h;camera.updateProjectionMatrix();
+  const fov=focus==='ride'?65:focus==='launch'?49:focus==='station'?55:52;
+  const ar=w/h,near=focus==='ride'?.05:.12;
+  if(camera.fov!==fov||camera.aspect!==ar||camera.near!==near){camera.fov=fov;camera.aspect=ar;camera.near=near;camera.updateProjectionMatrix();}
  }
  function draw(s,times,now=performance.now()){
   if(!ready||stopped)return;
@@ -176,9 +182,9 @@ function attach(canvas,onFail){
   const sig=[...s.trains.flatMap(t=>[t.b,t.p,t.load]),s.stop,s.gate,s.exitOpen].join(':');
   if(!dirty&&sig===keyOld&&w===w0&&h===h0)return;
   if(w!==w0||h!==h0){renderer.setSize(w,h,false);w0=w;h0=h;dirty=true}
-  if(dirty)syncCamera(w,h);
   const cue=window.StealthView.signal(s);
   const t=s.trains[0];
+  if(dirty||focus==='ride')syncCamera(w,h,t,times);
   for(let i=0;i<train.length;i++){
    const {p,f,r,u}=window.StealthView.pose(t,times,i);const forward=fromB(f).normalize(),top=fromB(u).normalize();
    const right=forward.clone().cross(top).normalize();const positiveZ=forward.clone().negate();top.copy(positiveZ).cross(right).normalize();
@@ -225,6 +231,6 @@ function attach(canvas,onFail){
   }
   ready=true;dirty=true;return true;
  })().catch(e=>{stopped=true;renderer?.dispose();onFail?.(e.message);return false});
- return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),status:()=>({ready,stopped,frames,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
+ return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
 }
 window.StealthWorld={attach};

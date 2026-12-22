@@ -33,7 +33,17 @@ const StealthView=(()=>{
   const active=start+distAt(elapsed/total*duration)-car*3.18;
   const {p,u,r}=at(active);
   const f=unit(sub(at(active+.45).p,at(active-.45).p));
-  return {p,u,r,f};
+  return {p,u,r,f,s:active};
+ }
+ function frontSeat(train,times,side=1){
+  const sample=pose(train,times),look=at(sample.s+1.65);
+  const ahead=unit(sub(look.p,sample.p));
+  const primary=mix(sample.f,ahead,.32);
+  const f=unit(primary.map((x,i)=>x-.15*sample.u[i]));
+  const alignment=sample.u[0]*f[0]+sample.u[1]*f[1]+sample.u[2]*f[2];
+  const u=unit(sample.u.map((x,i)=>x-f[i]*alignment));
+  const eye=add(add(sample.p,sample.f,.56),sample.r,side<0?-.34:.34,sample.u,1.62);
+  return {eye,f,u};
  }
  let attached;
  function attach(canvas){
@@ -148,7 +158,7 @@ const StealthView=(()=>{
   }
   return attached={draw,reset,station,launch};
  }
- return {attach,at,pose,signal,data,detail};
+ return {attach,at,pose,frontSeat,signal,data,detail};
 })();
 if(typeof module!=='undefined')module.exports=StealthView;
 else window.StealthView=StealthView;

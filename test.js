@@ -120,3 +120,25 @@ assert.equal(stealthView.signal(lightTest).phase,'held');
 assert(stealth.act(lightTest,'emergency'));
 assert.equal(stealthView.signal(lightTest).green,true);
 console.log('Stealth race lights and stationary countdown passed');
+
+// The locked, opt-in front row uses exactly the route samples used by the train.
+let prev=null, maxHeading=0, crest=0, minForward=1;
+const dot3=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+for(let b=1;b<stealth.blocks.length;b++){
+ for(let k=0;k<=Math.ceil(stealth.times[b]*30);k++){
+  const p=Math.min(stealth.times[b],k/30), t={b,p};
+  const r=stealthView.frontSeat(t,stealth.times,1), l=stealthView.frontSeat(t,stealth.times,-1), model=stealthView.pose(t,stealth.times);
+  assert([...r.eye,...r.f,...r.u].every(Number.isFinite));
+  assert(Math.abs(Math.hypot(...r.f)-1)<1e-8&&Math.abs(Math.hypot(...r.u)-1)<1e-8);
+  assert(Math.abs(dot3(r.f,r.u))<1e-8);
+  assert(Math.abs(Math.hypot(...r.eye.map((x,i)=>x-l.eye[i]))-.68)<.008);
+  crest=Math.max(crest,r.eye[2]);minForward=Math.min(minForward,dot3(r.f,model.f));
+  if(prev)maxHeading=Math.max(maxHeading,Math.acos(Math.max(-1,Math.min(1,dot3(prev,r.f))))*180/Math.PI);
+  prev=r.f;
+ }
+}
+assert(crest>63&&crest<65);assert(minForward>.96);assert(maxHeading<8);
+const dock=stealthView.frontSeat({b:0,p:0},stealth.times);
+const returnEnd=stealthView.frontSeat({b:stealth.blocks.length-1,p:stealth.times.at(-1)},stealth.times);
+assert(Math.hypot(...dock.eye.map((v,i)=>v-returnEnd.eye[i]))<.002);
+console.log('Front-row view checked across the full lap:',maxHeading.toFixed(2),'° peak heading change per 30 Hz sample,',crest.toFixed(2),'m eye crest');
