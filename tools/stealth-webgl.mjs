@@ -6,7 +6,7 @@ import {
  PCFSoftShadowMap, ACESFilmicToneMapping, DoubleSide, FrontSide, EquirectangularReflectionMapping
 } from 'three';
 import {lake,island,inlet,lagoon} from './stealth-skyline-map.mjs';
-import {queueWalk,queueShots,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
+import {queueWalk,queueShots,queueBankBounds,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
 // Blender X/east, Y/north, Z/up -> WebGL X, Y/up, -Z. Keep observed route motion independent of rendering.
 const V=(x=0,y=0,z=0)=>new Vector3(x,y,z), fromB=([x,y,z])=>V(x,z,-y);
 const MAT=(color,roughness=.78,metalness=0)=>new MeshStandardMaterial({color,roughness,metalness});
@@ -119,7 +119,7 @@ function yard(scene){
  billboard(scene,'STEALTH','AMITY SPEEDWAY',V(52,4.27,-5.86),[4.95,1.52],0);
  billboard(scene,'0–80','MPH',V(55.7,4.46,-5.87),[2.24,1.18],0);
  billboard(scene,'AMITY','SPEEDWAY',V(51.89,5.26,-5.91),[2.4,.58],0);
- for(const x of [49.8,54.25])mesh(scene,B(),signpost,V(x,2.3,-6.15),V(.12,4.66,.13),0,true);
+ for(const x of [49.8,54.25,56.48])mesh(scene,B(),signpost,V(x,2.3,-6.15),V(.12,4.66,.13),0,true);
  // Striped trim and a readable photo kiosk sign in its referenced footprint.
  billboard(scene,'RIDE PHOTOS','AMITY SPEEDWAY',V(120.85,3.19,3.08),[4.5,1.20],0);
  const trunk=new CylinderGeometry(.10,.20,2.8,7),leaves=new IcosahedronGeometry(1,2);
@@ -150,13 +150,13 @@ function queueBrick(){
  ctx.fillStyle='#938074';ctx.fillRect(0,0,256,256);
  let seed=1828;const r=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
  for(let y=0;y<12;y++)for(let x=-1;x<6;x++){
-  const hue=16+r()*13,s=24+r()*13,l=39+r()*14;
+  const hue=13+r()*11,s=17+r()*15,l=40+r()*15;
   ctx.fillStyle=`hsl(${hue},${s}%,${l}%)`;
   ctx.fillRect(x*42.67+(y%2)*21.33+1,y*21.33+1,40.67,19.33);
  }
  for(let i=0;i<600;i++){ctx.fillStyle=r()>.5?'#ffecd119':'#33251f19';ctx.fillRect(r()*256,r()*256,1+r()*2,1+r()*2);}
  const tx=new CanvasTexture(c);tx.colorSpace=SRGBColorSpace;tx.wrapS=tx.wrapT=RepeatWrapping;tx.anisotropy=4;
- return new MeshStandardMaterial({map:tx,roughness:.97,side:DoubleSide});
+ return new MeshStandardMaterial({map:tx,bumpMap:tx,bumpScale:.019,roughness:.96,side:DoubleSide});
 }
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const groundY=(x,z)=>-.055+clamp01((z+41)/23)*.78*clamp01((x-52)/10)-.11*clamp01((x-113)/15);
@@ -164,7 +164,7 @@ const queueY=(x,z)=>groundY(x,z)+.038;
 function placement(scene,paving,rand,obj){
  const group=new Group();group.name='Walkthrough-based Stealth grounds';scene.add(group);
  const brick=queueBrick(),oldUV=brick.map;
- const brickPlaza=brick.clone();brickPlaza.map=oldUV.clone();brickPlaza.map.repeat.set(.84,.84);brickPlaza.map.needsUpdate=true;
+ const brickPlaza=brick.clone();brickPlaza.map=oldUV.clone();brickPlaza.map.repeat.set(.84,.84);brickPlaza.map.needsUpdate=true;brickPlaza.bumpMap=brickPlaza.map;
  flatPolygon(group,plaza,-.084,brickPlaza).receiveShadow=true;
  flatPolygon(group,publicPath,-.099,brickPlaza).receiveShadow=true;
  const rim=pool.map(([x,z])=>[165+(x-165)*1.035,78+(z-78)*1.032]);
@@ -194,7 +194,12 @@ function placement(scene,paving,rand,obj){
   const dx=u-x,dz=v-z,dy=k-y,len=Math.hypot(dx,dz,dy);
   if(len>.015)arr.push([x+dx*.5,y+dy*.5,z+dz*.5,dx,dy,dz,len,w,h]);
  }
- const plank=MAT('#463b34',.94),steel=MAT('#303737',.69,.18);
+ const wc=document.createElement('canvas');wc.width=128;wc.height=64;const wood=wc.getContext('2d');
+ wood.fillStyle='#756457';wood.fillRect(0,0,128,64);
+ for(let j=0;j<175;j++){const x=rand()*128,y=rand()*64,l=12+rand()*62;wood.fillStyle=rand()<.53?'#33272032':'#c2a99622';wood.fillRect(x,y,l,.3+rand()*.8);}
+ const grain=new CanvasTexture(wc);grain.colorSpace=SRGBColorSpace;grain.anisotropy=2;
+ const plank=new MeshStandardMaterial({color:'#8f847a',map:grain,bumpMap:grain,bumpScale:.011,roughness:.9});
+ const steel=MAT('#303737',.69,.18);
  for(let i=1;i<queueWalk.length;i++){
   const [x,z]=queueWalk[i-1],[u,v]=queueWalk[i],dx=u-x,dz=v-z,L=Math.hypot(dx,dz);
   const cnt=Math.max(1,Math.ceil(L/1.9));
@@ -213,7 +218,7 @@ function placement(scene,paving,rand,obj){
     if(j===cnt-1)beam(target,qx,qz,qxY-.04,qx,qz,qxY+H,.09,.09);
     for(const h of (fixed?[.15,H]:[.45,.99]))beam(target,px,pz,pxY+h,qx,qz,qxY+h,.075,fixed?.055:.09);
     if(!fixed&&(i+j)%3===0)beam(beams,px,pz,pxY+.18,qx,qz,qxY+.94,.045,.054);
-    if(fixed||((i+j)%3!==0&&i>8)){
+    if(fixed||((i+j)%4!==0&&i>8)){
      const pts=[[px,pxY+.13,pz,0,0],[qx,qxY+.13,qz,k*12,0],[px,pxY+H-.035,pz,0,(H-.165)*12],[qx,qxY+H-.035,qz,k*12,(H-.165)*12]];
      for(const id of [0,1,2,1,3,2]){const q=pts[id];fenceV.push(...q.slice(0,3));fenceU.push(...q.slice(3));}
     }
@@ -223,7 +228,7 @@ function placement(scene,paving,rand,obj){
  mesh(group,geom(pp,pu),brick,V(),null,0,false).receiveShadow=true;
  const tex=document.createElement('canvas');tex.width=tex.height=32;const ctx=tex.getContext('2d');ctx.fillStyle='#5c6463';ctx.fillRect(0,0,3,32);ctx.fillRect(0,0,32,3);
  const grid=new CanvasTexture(tex);grid.colorSpace=SRGBColorSpace;grid.wrapS=grid.wrapT=RepeatWrapping;grid.anisotropy=4;
- mesh(group,geom(fenceV,fenceU),new MeshStandardMaterial({map:grid,alphaTest:.36,side:DoubleSide,roughness:.84}),V(),null,0,false);
+ mesh(group,geom(fenceV,fenceU),new MeshStandardMaterial({map:grid,alphaTest:.23,alphaToCoverage:true,side:DoubleSide,roughness:.84}),V(),null,0,false);
  const box=B(),axis=new Vector3(1,0,0);
  function assemble(arr,mat){
   if(!arr.length)return;
@@ -247,7 +252,7 @@ function placement(scene,paving,rand,obj){
  }
  assemble(beams,plank);assemble(metal,steel);
  // Small references from the walkthrough, kept clear of the open brick walkway.
- for(const [x,z] of [[69.9,-18.6],[72.4,-24.7],[109.5,-19.7]])mesh(group,B(),MAT('#287eaf',.66),V(x,groundY(x,z)+.45,z),V(.46,.86,.43),0,false);
+ for(const [x,z] of [[69.9,-18.6],[56.7,-24.3],[108,-21.7]])mesh(group,B(),MAT('#287eaf',.66),V(x,groundY(x,z)+.45,z),V(.46,.86,.43),0,false);
  const kiosk=MAT('#a44235',.85),kroof=MAT('#984037',.84);
  mesh(group,B(),kiosk,V(61,1.15,10.2),V(3.5,2.45,2.45),.12,false);
  mesh(group,new CylinderGeometry(.45,2.34,.72,4,1),kroof,V(61,2.72,10.2),V(1,1,.79),Math.PI*.25+.12,false);
@@ -273,21 +278,43 @@ function placement(scene,paving,rand,obj){
  };
  const pointIn=(p,x,z)=>p.reduce((v,[a,b],i)=>{const [c,d]=p[(i+1)%p.length];return (b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a?!v:v},false);
  const isWet=(x,z)=>((pointIn(lake,x,z)&&!pointIn(island,x,z))||pointIn(inlet,x,z)||pointIn(lagoon,x,z))&&!pointIn(queueLand,x,z);
+ const inBank=(x,z)=>queueBankBounds.some(([a,b,c,d])=>x>a-.6&&x<c+.6&&z>b-.45&&z<d+.45);
  const grove=[];
  for(let n=0;n<250;n++){
   const x=-12+rand()*174,z=-25-rand()*23+2.1*Math.sin(x*.073);
-  if(near(x,z)||isWet(x,z)||(x<27&&x>-2&&z>-31)||(x>119&&z>-30))continue;
+  if(inBank(x,z)||near(x,z)||isWet(x,z)||(x<27&&x>-2&&z>-31)||(x>119&&z>-30))continue;
   grove.push([x,z,4.1+rand()*5.1,rand(),x>=52&&x<=125&&z>-44?groundY(x,z):-.22]);
  }
- const foliage=new InstancedMesh(new SphereGeometry(1,8,5),MAT('#9aa76f'),grove.length*2);
+ const crown=new SphereGeometry(1,10,7),cp=crown.getAttribute('position');
+ for(let i=0;i<cp.count;i++){const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),r=1+.12*Math.sin(x*8+z*5)*Math.sin(y*8-3*z)+.06*Math.sin(z*11+y*6);cp.setXYZ(i,x*r,y*r,z*r)}
+ crown.computeVertexNormals();
+ const leafNoise=texture(8803);const leaf=new MeshStandardMaterial({color:'#adb785',map:leafNoise,roughness:.93});
+ const foliage=new InstancedMesh(crown,leaf,grove.length*3);
  const trunks=new InstancedMesh(new CylinderGeometry(.11,.22,1,5),MAT('#655540'),grove.length);
  const shades=['#546d46','#49603e','#5b7849','#798650','#3e5b45'];
  grove.forEach(([x,z,h,r,g],i)=>{
   obj.position.set(x,g+h*.24,z);obj.rotation.set(0,0,0);obj.scale.set(h*.21,h*.52,h*.21);obj.updateMatrix();trunks.setMatrixAt(i,obj.matrix);
-  for(let j=0;j<2;j++){obj.position.set(x+(j-.5)*h*.45,g+h*(.62+j*.055),z+(r-.5)*h*.31);obj.rotation.set(r*.18,r*4,j*.32);obj.scale.set(h*.37,h*.35,h*.32);obj.updateMatrix();foliage.setMatrixAt(i*2+j,obj.matrix);foliage.setColorAt(i*2+j,new Color(shades[(i+j)%shades.length]));}
+  for(let j=0;j<3;j++){const a=r*6.28+j*2.4;obj.position.set(x+Math.cos(a)*h*.24,g+h*(.63+j*.075),z+Math.sin(a)*h*.21);obj.rotation.set(r*.22,a,j*.22);obj.scale.set(h*(.31+j*.01),h*(.32-j*.025),h*(.35-j*.02));obj.updateMatrix();foliage.setMatrixAt(i*3+j,obj.matrix);foliage.setColorAt(i*3+j,new Color(shades[(i+j)%shades.length]));}
  });
  group.add(trunks,foliage);
- return {queuePaths:1,queueRailPieces:beams.length+metal.length,woodlandTrees:grove.length,splashPool:true,stairSteps:step,viewpoints:5};
+ const under=[];
+ for(let j=0;j<140;j++){
+  const x=42+rand()*88,z=-17-rand()*24;
+  if(near(x,z)||inBank(x,z)||isWet(x,z)||!pointIn(queueLand,x,z))continue;
+  under.push([x,z,.28+rand()*.61,rand()]);
+ }
+ const hedge=new InstancedMesh(new IcosahedronGeometry(1,1),leaf,under.length);
+ under.forEach(([x,z,r,k],i)=>{
+  obj.position.set(x,groundY(x,z)+r*.44,z);obj.rotation.set(.07,k*8,.13);obj.scale.set(r*(1.1+k),r*.67,r*1.1);obj.updateMatrix();
+  hedge.setMatrixAt(i,obj.matrix);hedge.setColorAt(i,new Color(shades[(i+2)%shades.length]));
+ });group.add(hedge);
+ for(const [x,z,angle] of [[45.5,3.4,.08],[64,5.4,-.04],[86,7.4,.07]]){
+  const bench=new Group();bench.position.set(x,-.06,z);bench.rotation.y=angle;group.add(bench);
+  for(const a of [-.67,.67])mesh(bench,B(),steel,V(a,.21,0),V(.11,.43,.32),0,false);
+  for(const a of [-.15,0,.15])mesh(bench,B(),plank,V(0,.45,a),V(1.84,.077,.107),0,false);
+  for(const y of [.70,.86])mesh(bench,B(),plank,V(0,y,-.175),V(1.84,.092,.054),0,false);
+ }
+ return {queuePaths:1,queueBanks:queueBankBounds.length,queueRailPieces:beams.length+metal.length,woodlandTrees:grove.length,splashPool:true,stairSteps:step,viewpoints:queueShots.length};
 }
 function skyline(scene){
  const group=new Group();group.name='Lakeside backdrop';scene.add(group);

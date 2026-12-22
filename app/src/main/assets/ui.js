@@ -8,7 +8,7 @@ const rideInfo={
 const model=MumboView.attach($('ride3d'));
 const stealth=StealthView.attach($('stealth3d'));
 let world=null,gfx='classic',worldFailed=false,worldWanted=true,cameraMode='reset',rideSeat=1,queueAngle=0;
-const queueLabels=['Overview','Tyre entrance','Launch-side corridor','Wooded turns','Station approach'];
+const queueLabels=['Overview','Tyre entrance','Launch-side corridor','Wooded queue bank','Station-side queue bank','Station approach'];
 try{worldWanted=localStorage.getItem('stealth-renderer-v1')!=='classic'}catch{}
 function dataMode(){
  $('stealthScene').toggleAttribute('hidden',gfx!=='3d');
