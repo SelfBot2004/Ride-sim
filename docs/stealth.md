@@ -28,3 +28,10 @@ Reconstruction references: [revised plans](https://www.attractionsource.com/arch
 **Front seat** is an opt-in Enhanced 3D camera. Switch between left/right seats, then use **Exit front seat** to return to the operator overview. The camera follows the same train samples as the model, with a short forward look and no extra shake. Pause, resume and dispatch do not change when switching cameras. Front seat is unavailable in the compatibility renderer, which otherwise stays fully playable. This is a simulation camera, not a new survey or an exact reconstruction of the official footage.
 
 The CI debug APK uses package `com.olly.ridesim.stealthpreview` and launcher label **Ride Sim 3D Preview**. It can coexist with the original `com.olly.ridesim` app; each sandbox has its own saves. Future debug-signed replacements of this preview package may still require matching signing keys. No stable release-signing claim is made.
+
+## 0.5.2 Lakeside skyline
+
+Enhanced 3D now renders the surrounding lake, the island and nearby lagoons in the same world coordinates as Stealth. The local shoreline uses public map polygons; distant woodland, simple buildings and lightweight silhouettes of The Swarm, Tidal Wave and Detonator provide context. The neighbouring attractions are scenery only: their profiles, façades and exact elevations are not surveyed or intended for play. Stealth's circuit, vehicle motion, ride controls and saves are unchanged.
+
+* Basemap geometry: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The projected geometry is distributed as `tools/stealth-skyline-map.mjs`; source features include [lake relation 17439700](https://www.openstreetmap.org/relation/17439700), plus lagoon ways [619417402](https://www.openstreetmap.org/way/619417402) and [623080345](https://www.openstreetmap.org/way/623080345).
+* Visual context: [Thorpe Park resort map](https://www.thorpepark.com/plan-your-visit/resort-information/map/) and [official Stealth POV](https://www.youtube.com/watch?v=zL3ouDsYR3c). No reference photos or videos ship in the preview.

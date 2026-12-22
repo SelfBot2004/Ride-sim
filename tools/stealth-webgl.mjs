@@ -1,10 +1,11 @@
 import {
  WebGLRenderer,Scene,PerspectiveCamera,Fog,Color,Vector3,Matrix4,BufferGeometry,BufferAttribute,
  Mesh,MeshStandardMaterial,Group,HemisphereLight,DirectionalLight,PlaneGeometry,Shape,ShapeGeometry,
- MeshBasicMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, InstancedMesh, Object3D,
+ MeshBasicMaterial, CatmullRomCurve3, Path, CanvasTexture, SRGBColorSpace, RepeatWrapping, InstancedMesh, Object3D,
  TorusGeometry,BoxGeometry,CylinderGeometry,IcosahedronGeometry,SphereGeometry,
  PCFSoftShadowMap, ACESFilmicToneMapping, DoubleSide, FrontSide, EquirectangularReflectionMapping
 } from 'three';
+import {lake,island,inlet,lagoon} from './stealth-skyline-map.mjs';
 // Blender X/east, Y/north, Z/up -> WebGL X, Y/up, -Z. Keep observed route motion independent of rendering.
 const V=(x=0,y=0,z=0)=>new Vector3(x,y,z), fromB=([x,y,z])=>V(x,z,-y);
 const MAT=(color,roughness=.78,metalness=0)=>new MeshStandardMaterial({color,roughness,metalness});
@@ -96,11 +97,11 @@ function billboard(s,text,sub,at,size,rotz=0){
 }
 function yard(scene){
  const tex=texture(271);tex.repeat.set(125,84);
- const gg=new PlaneGeometry(580,440,50,38),positions=gg.getAttribute('position'),colors=[];
+ const gg=new PlaneGeometry(980,800,72,56),positions=gg.getAttribute('position'),colors=[];
  for(let i=0;i<positions.count;i++){
   const x=positions.getX(i),z=positions.getY(i);
   const outer=Math.min(1,Math.max(0,(Math.max(Math.abs(x)*.89,Math.abs(z))-52)/63));
-  positions.setZ(i,outer*(Math.sin(x*.081+z*.023)*.52+Math.cos(z*.064)*.48));
+  positions.setZ(i,outer*(Math.sin(x*.081+z*.023)*.068+Math.cos(z*.064)*.055));
   const l=.54+.14*Math.sin(x*.066+z*.024)+.11*Math.cos(z*.109-x*.023);
   const c=new Color().setHSL(.22+l*.10,.20+l*.20,.33+l*.21);colors.push(c.r,c.g,c.b);
  }
@@ -111,7 +112,6 @@ function yard(scene){
  // This limited landscape dressing follows space reservations and reference photos; planting is approximate.
  flatPolygon(scene,[[39,-3],[56,-9],[80,-11],[95,-11],[109,-4],[123,-2],[126,4],[111,11],[88,8],[68,5],[42,4]],-.05,paving);
  flatPolygon(scene,[[70,20],[110,25],[125,16],[130,10],[124,4],[106,8],[80,11]],-.042,MAT('#8b896e'));
- flatPolygon(scene,[[-128,-97],[230,-115],[250,-73],[200,-47],[164,-44],[144,-42],[121,-38],[109,-38],[97,-42],[79,-39],[60,-40],[43,-37],[24,-37],[2,-34],[-48,-42],[-89,-60]],-.10,MAT('#57898f',.51,.13));
  flatPolygon(scene,[[-19,15],[38,17],[68,19],[78,25],[41,29],[11,23],[-23,23]],-.075,MAT('#778254'));
  // Wear stripes break up large flat pads without changing the plan footprints.
  for(let i=0;i<11;i++)mesh(scene,B(),MAT('#999486'),V(69+i*3.3,-.044,3.5+i*.13),V(3.22,.005,1.5),-.04,false);
@@ -148,10 +148,87 @@ function yard(scene){
  const bushes=new InstancedMesh(leaves,MAT('#64884d'),48);
  for(let i=0;i<48;i++){const x=13+i*2.05+(rand()-.5)*2.1,z=i%2===0?-16.3-rand()*4.3:16.9+rand()*4.1;obj.position.set(x,.44+rand()*.34,z);obj.scale.set(.68+rand()*.7,.46+rand()*.43,.55+rand()*.73);obj.rotation.set(0,i,0);obj.updateMatrix();bushes.setMatrixAt(i,obj.matrix)}scene.add(bushes);
 }
+function skyline(scene){
+ const group=new Group();group.name='Lakeside backdrop';scene.add(group);
+ const ring=pts=>{const path=new Path();pts.forEach(([x,z],i)=>i?path.lineTo(x,-z):path.moveTo(x,-z));path.closePath();return path};
+ const inside=(p,x,z)=>{let v=false;for(let a=0,b=p.length-1;a<p.length;b=a++)if((p[a][1]>z)!==(p[b][1]>z)&&x<(p[b][0]-p[a][0])*(z-p[a][1])/(p[b][1]-p[a][1])+p[a][0])v=!v;return v};
+ const wet=(x,z)=>(inside(lake,x,z)&&!inside(island,x,z))||inside(inlet,x,z)||inside(lagoon,x,z);
+ const waterCanvas=document.createElement('canvas');waterCanvas.width=waterCanvas.height=256;
+ const ctx=waterCanvas.getContext('2d'), pix=ctx.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  const u=x*Math.PI/128,v=y*Math.PI/128,n=Math.sin(v*11+Math.sin(u*4+v)*1.8)*.48+Math.cos(v*23+u*5)*.24+Math.sin(v*37-u*2)*.13+Math.cos(v*3+u*3)*.15;
+  const p=(y*256+x)*4;pix.data.set([157+n*9,185+n*11,189+n*13,255],p);
+ }
+ ctx.putImageData(pix,0,0);const tx=new CanvasTexture(waterCanvas);tx.colorSpace=SRGBColorSpace;tx.wrapS=tx.wrapT=RepeatWrapping;tx.repeat.set(.026,.031);tx.anisotropy=4;
+ const water=new MeshStandardMaterial({color:'#74a1a9',map:tx,roughness:.40,metalness:.08});
+ for(const [outer,hole] of [[lake,island],[inlet],[lagoon]]){
+  const shape=new Shape(ring(outer).getPoints());if(hole)shape.holes.push(ring(hole));
+  mesh(group,new ShapeGeometry(shape),water,V(0,-.14,0),null,0,false).rotation.x=-Math.PI/2;
+ }
+ let seed=4706;const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ const lowpoly=new IcosahedronGeometry(1,0), dummy=new Object3D(), palette=['#64764d','#5e795a','#687e5c','#778660','#526d57'];
+ const groves=[];
+ // Leave water, stations, the ride perimeter and the neighbouring skyline silhouettes clear.
+ for(const [cx,cz,rx,rz,count] of [[-112,-38,66,33,51],[-156,107,79,63,55],[-33,163,72,31,48],[161,165,96,33,48],[224,-142,36,95,48],[-20,-274,153,33,64],[-168,-154,55,120,75],[292,-5,39,114,65]]){
+  for(let i=0;i<count;i++){
+   const x=cx+(random()*2-1)*rx,z=cz+(random()*2-1)*rz;
+   if(wet(x,z)||(x>50&&x<122&&z>66&&z<139))continue;
+   groves.push([x,z,4.8+random()*8.6,random()]);
+  }
+ }
+ const crowns=new InstancedMesh(lowpoly,MAT('#9aac82'),groves.length*2);
+ groves.forEach(([x,z,h,r],i)=>{
+  for(let k=0;k<2;k++){
+   dummy.position.set(x+(k-.5)*h*.28,h*(.42+k*.19),z+(r-.5)*h*.41);
+   dummy.scale.set(h*(.42-k*.13),h*(.49-k*.05),h*.38);dummy.rotation.set(r*.16,r*3+k,r*.28);dummy.updateMatrix();
+   crowns.setMatrixAt(i*2+k,dummy.matrix);crowns.setColorAt(i*2+k,new Color(palette[(i+k)%palette.length]));
+  }
+ });
+ group.add(crowns);
+ // Landmark meshes are deliberately silhouettes: positions anchored to map context, simplified profiles.
+ const girders=[];
+ const tube=(a,b,w,kind)=>{
+  const A=V(...a),D=V(...b).sub(A);if(D.lengthSq()<1e-8)return;
+  girders.push([A.addScaledVector(D,.5),D,w,kind]);
+ };
+ const trace=(points,w,kind,n=36)=>{
+  const curve=new CatmullRomCurve3(points.map(p=>V(...p)),false,'centripetal');
+  let previous=curve.getPoint(0);
+  for(let j=1;j<=n;j++){
+   const next=curve.getPoint(j/n);tube(previous.toArray(),next.toArray(),w,kind);previous=next;
+  }
+ };
+ const wing=[[144,4,-86],[169,12,-119],[196,29,-121],[204,38.71,-103],[192,34,-81],[165,22,-58],[140,13,-45],[105,8,-62],[82,16,-80],[89,24,-106],[116,14,-114],[151,5,-111]];
+ trace(wing,.59,0,72);
+ for(let i=1;i<wing.length;i++){const [x,y,z]=wing[i];tube([x+(i%2?3:-2),-.2,z+3],[x,y,z],.5,1);}
+ const flume=[[94,3,24],[99,25.9,29],[105,25.3,33],[121,11,43],[137,2,53],[155,1.2,67]];
+ trace(flume,1.10,2,44);
+ for(const [x,y,z] of flume.slice(1,-1))for(const o of [-2.0,2.0])tube([x+o,-.19,z-o],[x+o,y,z-o],.48,1);
+ for(const dx of [-.86,.86])for(const dz of [-.86,.86])tube([76.8+dx,0,116.7+dz],[76.8+dx,35,116.7+dz],.34,1);
+ for(let y=3;y<34;y+=4.5){
+  tube([75.94,y,115.84],[77.66,y+3.9,115.84],.18,1);tube([77.66,y,115.84],[75.94,y+3.9,115.84],.18,1);
+  tube([77.66,y,115.84],[77.66,y+3.9,117.56],.18,1);
+ }
+ mesh(group,B(),MAT('#875841'),V(76.8,32.2,116.7),V(3.25,2.6,3.25),0,false);
+ const column=new CylinderGeometry(.5,.5,1,7),axis=V(0,1,0);
+ ['#4c5353','#858783','#7d8172'].forEach((c,i)=>{
+  const pieces=girders.filter(q=>q[3]===i),m=new InstancedMesh(column,MAT(c,.83),pieces.length);
+  pieces.forEach(([a,d,w],j)=>{dummy.position.copy(a);dummy.scale.set(w,d.length()+.12,w);dummy.quaternion.setFromUnitVectors(axis,d.clone().normalize());dummy.updateMatrix();m.setMatrixAt(j,dummy.matrix)});
+  group.add(m);
+ });
+ const roofs=[[60,73,21,14,5.6,0.7],[78,74,20,25,7,.68],[118,77,13,17,3.6,.40],[166,23,13,8,4.1,.45],[139,-89,21,11,5.4,-.46],[151,-93,14,12,4.4,.30]];
+ const walls=new InstancedMesh(B(),MAT('#aab0a4'),roofs.length),tops=new InstancedMesh(B(),MAT('#747f79'),roofs.length);
+ roofs.forEach(([x,z,w,d,h,rot],i)=>{
+  dummy.position.set(x,h*.5-.21,z);dummy.rotation.set(0,rot,0);dummy.scale.set(w,h,d);dummy.updateMatrix();walls.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(x,h-.12,z);dummy.scale.set(w+.56,.32,d+.66);dummy.updateMatrix();tops.setMatrixAt(i,dummy.matrix);
+ });
+ group.add(walls,tops);
+ return {lakes:3,landmarks:3,trees:groves.length};
+}
 let handle;
 function attach(canvas,onFail){
  if(handle)return handle;
- let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',seatSide=1,theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0;
+ let stopped=false,ready=false,renderer=null,scene,camera,train=[],lights=[],gates=[],focus='world',seatSide=1,theta=.64,tilt=.52,dirty=true,last=0,w0=0,h0=0,keyOld='',drag=null,frames=0,scenery=null;
  const up=V(0,1,0),basis=new Matrix4();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stopped=true;onFail?.('WebGL context lost');},{once:true});
  const input=(dx,dy)=>{theta+=dx;tilt=Math.max(.12,Math.min(1.18,tilt+dy));dirty=true};
@@ -204,15 +281,15 @@ function attach(canvas,onFail){
   renderer=new WebGLRenderer({canvas,context:ctx,antialias:true});renderer.setPixelRatio(Math.min(1.35,window.devicePixelRatio||1));
   renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
-  scene=new Scene();scene.background=paintSky();scene.fog=new Fog('#bdcedb',135,370);
-  camera=new PerspectiveCamera(54,1,.12,420);
+  scene=new Scene();scene.background=paintSky();scene.fog=new Fog('#bdcedb',155,465);
+  camera=new PerspectiveCamera(54,1,.12,510);
   scene.add(new HemisphereLight('#d0e8ff','#9b8270',2.03));
   const sun=new DirectionalLight('#fff1d4',2.52);sun.position.set(108,114,81);sun.target.position.set(86,1,0);sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-64,right:64,top:62,bottom:-62,near:2,far:236});
   sun.shadow.mapSize.set(SHADOW,SHADOW);sun.shadow.bias=-.00135;sun.shadow.normalBias=.21;
   scene.add(sun,sun.target);
   const [site,lead,trailer]=await Promise.all([model(pack.site,false),model(pack.Lead,true),model(pack.Trailer,true)]);
-  scene.add(site);yard(scene);
+  scene.add(site);yard(scene);scenery=skyline(scene);
   train=[lead,...Array.from({length:4},()=>trailer.clone())];
   for(const g of train)scene.add(g);
   const bulb=new SphereGeometry(.113,12,7);
@@ -231,6 +308,6 @@ function attach(canvas,onFail){
   }
   ready=true;dirty=true;return true;
  })().catch(e=>{stopped=true;renderer?.dispose();onFail?.(e.message);return false});
- return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
+ return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
 }
 window.StealthWorld={attach};
