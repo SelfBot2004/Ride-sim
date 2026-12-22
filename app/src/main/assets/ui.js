@@ -7,6 +7,28 @@ const rideInfo={
 };
 const model=MumboView.attach($('ride3d'));
 const stealth=StealthView.attach($('stealth3d'));
+let world=null,gfx='classic',worldFailed=false,worldWanted=true,cameraMode='reset';
+try{worldWanted=localStorage.getItem('stealth-renderer-v1')!=='classic'}catch{}
+function dataMode(){
+ $('stealthScene').toggleAttribute('hidden',gfx!=='3d');
+ $('stealth3d').toggleAttribute('hidden',gfx==='3d');
+ $('stealthQuality').disabled=worldFailed||gfx==='loading';
+ $('stealthQuality').textContent=gfx==='3d'?'Use compatibility view':'Enable 3D';
+ $('stealthGraphicsStatus').textContent=worldFailed?'3D unavailable · compatibility view':gfx==='3d'?'Enhanced 3D':gfx==='loading'?'Loading 3D scene…':'Compatibility view';
+}
+function enableWorld(){
+ if(worldFailed||gfx==='loading'||gfx==='3d'||!worldWanted)return;
+ if(!window.StealthWorld){worldFailed=true;dataMode();return}
+ gfx='loading';dataMode();
+ world??=window.StealthWorld.attach($('stealthScene'),()=>{worldFailed=true;gfx='classic';dataMode();});
+ world.loaded.then(ok=>{if(ok&&worldWanted&&!worldFailed){gfx='3d';(world[cameraMode]||world.reset)();dataMode();if(ride==='stealth')visual()}});
+}
+$('stealthQuality').onclick=()=>{
+ worldWanted=gfx!=='3d';
+ try{localStorage.setItem('stealth-renderer-v1',worldWanted?'3d':'classic')}catch{}
+ if(worldWanted)enableWorld();else{gfx='classic';dataMode();visual()}
+};
+
 let ride,game,state,best=0,prior=0,refresh=0,action=null,deltas=[],routes=[],seatBtns=[];
 function useRide(next){
  if(!Object.hasOwn(rideInfo,next))next='sik';
@@ -23,6 +45,7 @@ function useRide(next){
   const b=document.createElement('button');b.className='quiet';b.type='button';b.onclick=()=>press('seat:'+i);
   seatBtns.push(b);$('seatChecks').append(b);
  }
+ if(ride==='stealth'){dataMode();enableWorld()}
  paint();visual();
 }
 let saveAt=0;
@@ -34,7 +57,7 @@ function makeRoutes(){return game.blocks.map((name,i)=>{
  return {path,len:path?.getTotalLength(),el,value}
 })}
 function visual(now){
- if(ride==='stealth'){stealth.draw(state,game.times,now);return}
+ if(ride==='stealth'){(gfx==='3d'?world:stealth).draw(state,game.times,now);return}
  if(ride==='mumbo'){model.draw(state,game.times,now);return}
  for(const t of state.trains){
   const {path,len}=routes[t.b], u=t.b===0?.54:Math.min(.985,t.p/game.times[t.b]),d=u*len;
@@ -85,7 +108,7 @@ $('help').onclick=()=>{$('guide').showModal()};
 $('rides').onclick=()=>{$('ridePicker').showModal()};
 $('selectSik').onclick=()=>{$('ridePicker').close();useRide('sik')};
 $('selectStealth').onclick=()=>{$('ridePicker').close();useRide('stealth')};
-function stealthCamera(n){$('stealthStationCam').setAttribute('aria-pressed',n==='station');$('stealthLaunchCam').setAttribute('aria-pressed',n==='launch');if(n==='station')stealth.station();else if(n==='launch')stealth.launch();else stealth.reset();visual()}
+function stealthCamera(n){cameraMode=n;$('stealthStationCam').setAttribute('aria-pressed',n==='station');$('stealthLaunchCam').setAttribute('aria-pressed',n==='launch');stealth[n]();if(gfx==='3d')world[n]();visual()}
 $('stealthReset').onclick=()=>stealthCamera('reset');
 $('stealthStationCam').onclick=()=>stealthCamera($('stealthStationCam').getAttribute('aria-pressed')==='true'?'reset':'station');
 $('stealthLaunchCam').onclick=()=>stealthCamera($('stealthLaunchCam').getAttribute('aria-pressed')==='true'?'reset':'launch');

@@ -33,3 +33,8 @@ body{font-size:16px}.eyebrow,.block,.block b{font-size:12px}.figures small,.cont
 .launchStatus{margin:.55rem .25rem .05rem;color:#bfced2;font-size:.86rem;min-height:1.3em}
 .launchStatus[data-phase="countdown"],.launchStatus[data-phase="held"]{color:#ffd0c5}
 .launchStatus[data-phase="go"]{color:#a5e9be}
+#stealthScene{display:block;width:100%;height:clamp(222px,34vh,390px);background:#8eb2d3;border-radius:8px;touch-action:none}
+#stealthScene[hidden],#stealth3d[hidden]{display:none}
+#stealthQuality{margin:.55rem .45rem .15rem .25rem;min-height:40px;font-size:.79rem}
+.graphicsStatus{font-size:.79rem;color:#adc2d0}
+@media (max-height:520px) and (orientation:landscape){#stealthScene{height:clamp(152px,27vh,276px)}}

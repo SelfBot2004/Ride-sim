@@ -151,3 +151,4 @@ const StealthView=(()=>{
  return {attach,at,pose,signal,data,detail};
 })();
 if(typeof module!=='undefined')module.exports=StealthView;
+else window.StealthView=StealthView;

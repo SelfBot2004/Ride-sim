@@ -16,3 +16,9 @@ Run `node test.js` for old rides and all three new Stealth modes, circuit bounda
 The optimized drawing shapes are exported from the Blender launch and summit detail collections (not raw photos). The hooded booth, twin catwalks, guide channel, yellow platform edges and grated summit deck are shown in game. Launch View is a separate perspective camera. Dispatch triggers a short stationary race-light sequence, then advances the train; Stop Ride holds it. This is a presentation effect within the existing game timing, not a real dispatch sequence.
 
 Launch photo references: [Thorpe Park education pack, page 13](https://www.thorpepark.com/media/felnkbq2/science-ks5-2025.pdf#page=13) and [2018 off-ride video](https://www.youtube.com/watch?v=NjMJjyUoDYs&t=38s). Exact component dimensions and speed profiles remain unverified.
+
+## 0.5.0 3D preview
+
+The Enhanced 3D view is an optional offline WebGL2 renderer. The compatibility canvas remains available and is used automatically on unsupported devices or context loss. Orbit, Station and Launch viewpoints share the same game state and planning-derived circuit. The detailed train uses the consolidated LOD1 art; the station, rails, summit deck and visible launch fittings are baked into a material-batched scene. Assets carry no third-party reference photography. The surrounding landscaping, finishes and exact dimensions are not a surveyed 1:1 reconstruction.
+
+Reconstruction references: [revised plans](https://www.attractionsource.com/archives/plans/stealth-plans/), [Thorpe Park's plaza notes](https://www.thorpepark.com/blog/the-instagrammer-s-guide-to-thorpe-park/), and [the launch photograph](https://www.thorpepark.com/media/felnkbq2/science-ks5-2025.pdf#page=13). Three.js release 0.180.0, MIT; its license is bundled. Test actual Galaxy A15 thermal behaviour, frame time and WebView support before labelling this as mobile-verified.
