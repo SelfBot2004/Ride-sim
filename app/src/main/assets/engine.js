@@ -2,12 +2,13 @@
 const DispatchGame=(()=>{
  const profiles={
   sik:{blocks:['Station','Cable lift','Loop & cobra roll','Corkscrews & rolls','Brake run'],times:[0,9,12,16,5],capacity:24,goal:72,shiftLimit:150},
+  stealth:{blocks:['Station','Hydraulic launch','Top hat','Vertical drop','Airtime hill & brakes','Station return'],times:[0,4.1,4.5,4.0,8.0,11.2],capacity:20,goal:60,shiftLimit:150,oneTrain:true},
   mumbo:{blocks:['Station','Chain lift','112° drop','Dive loop','Inline twist','Brake run'],times:[0,14,6,11,10,6],capacity:4,goal:20,shiftLimit:150}
  };
  function forRide(id='sik'){
- const {blocks,times,capacity,goal,shiftLimit}=profiles[id];
+ const {blocks,times,capacity,goal,shiftLimit,oneTrain}=profiles[id];
  const last=blocks.length-1;
- function create(mode='practice'){const s={mode,ended:false,trains:[{id:0,b:0,p:0,load:0},{id:1,b:last-1,p:4,load:0}],gate:false,locked:true,stop:false,queue:36,boardClock:0,queueClock:0,time:0,riders:0,cycles:0,log:['Station ready. Train 01 is empty.']};if(mode==='operator')Object.assign(s,{exitOpen:false,checked:0,issue:-1,dispatches:0,prevented:0});return s}
+ function create(mode='practice'){const s={mode,ended:false,trains:[{id:0,b:0,p:0,load:0},...(!oneTrain?[{id:1,b:last-1,p:4,load:0}]:[])],gate:false,locked:true,stop:false,queue:36,boardClock:0,queueClock:0,time:0,riders:0,cycles:0,log:['Station ready. Train 01 is empty.']};if(mode==='operator')Object.assign(s,{exitOpen:false,checked:0,issue:-1,dispatches:0,prevented:0});return s}
  const manual=s=>s.mode==='operator';
  const fullMask=(1<<capacity)-1;
  const occupiedMask=t=>(1<<t.load)-1;
@@ -22,7 +23,7 @@ const DispatchGame=(()=>{
   if(!t.load)return 'No riders aboard';
   if(!s.locked)return 'Lock restraints';
   if(manual(s)&&s.checked!==occupiedMask(t))return 'Seat checks incomplete';
-  if(!free(s,1))return 'Lift section occupied';
+  if(!free(s,1))return 'Departure section occupied';
   return ''
  }
  const station=s=>s.trains.find(t=>t.b===0);
@@ -42,7 +43,7 @@ const DispatchGame=(()=>{
   if(s.gate)return t.load===capacity||t.load>0&&!s.queue?['gates','Close gates','Boarding is done.']:[null,'Boarding riders',t.load+' of '+capacity+' seats filled.'];
   if(!s.locked)return ['restraints','Lock restraints','Secure the filled train before dispatch.'];
   if(manual(s)&&s.checked!==occupiedMask(t))return [null,'Inspect the occupied seats',s.issue>=0?'Check each occupied seat. Reseat any rider flagged by a check.':'Check each occupied seat at the panel.'];
-  return free(s,1)?['dispatch','Dispatch train','The lift section is clear.']:[null,'Waiting for a clear track','The preceding train is still in the lift section.'];
+  return free(s,1)?['dispatch','Dispatch train','The departure section is clear.']:[null,'Waiting for a clear track','The preceding train occupies the departure section.'];
  }
  function act(s,a){
   const t=station(s);
@@ -65,7 +66,7 @@ const DispatchGame=(()=>{
   }
   if(a==='restraints'){
    if(s.locked&&!t.returning&&t.load)return false;
-   if(!s.locked&&s.gate)return false;
+   if(!s.locked&&(s.gate||s.exitOpen))return false;
    s.locked=!s.locked;
    if(manual(s)){s.checked=0;s.issue=s.locked&&t.load>=2&&!t.returning&&s.dispatches%3===1?(s.dispatches%t.load):-1}
    log(s,s.locked?'Restraints locked.':'Restraints released.');return true
@@ -98,8 +99,8 @@ const DispatchGame=(()=>{
  function restore(raw){
   let s;try{s=JSON.parse(raw)}catch{return null}
   const finite=n=>typeof n==='number'&&Number.isFinite(n),int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
-  if(!s||!['practice','peak','operator'].includes(s.mode)||!Array.isArray(s.trains)||s.trains.length!==2||
-     new Set(s.trains.map(t=>t?.b)).size!==2||!s.trains.every((t,i)=>t&&t.id===i&&int(t.b,last)&&finite(t.p)&&t.p>=0&&t.p<=times[t.b]&&int(t.load,capacity))||
+  if(!s||!['practice','peak','operator'].includes(s.mode)||!Array.isArray(s.trains)||s.trains.length!==(oneTrain?1:2)||
+     new Set(s.trains.map(t=>t?.b)).size!==s.trains.length||!s.trains.every((t,i)=>t&&t.id===i&&int(t.b,last)&&finite(t.p)&&t.p>=0&&t.p<=times[t.b]&&int(t.load,capacity))||
      !finite(s.time)||s.time<0||!int(s.queue,90)||!Number.isSafeInteger(s.riders)||s.riders<0||
      !['gate','locked','stop','ended'].every(k=>typeof s[k]==='boolean')||!['boardClock','queueClock'].every(k=>finite(s[k])&&s[k]>=0)||
      !Array.isArray(s.log)||s.log.length>5||!s.log.every(line=>typeof line==='string'&&line.length<200))return null;

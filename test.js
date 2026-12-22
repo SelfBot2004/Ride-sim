@@ -68,3 +68,34 @@ for(let i=0;i<9000&&!operator.ended;i++){
 assert(sawExitWait&&sawReseat);
 assert(operator.ended&&operator.riders>=mumbo.goal);
 console.log('Operator shift:',operator.riders,'riders; exit gate, seat faults, dispatch hold and restore passed');
+
+const stealth=g.forRide('stealth'), stealthView=require('./app/src/main/assets/stealth');
+assert(stealthView.data.length>397&&stealthView.data.length<400);
+assert(stealthView.data.travel.every((x,i,a)=>i===0||x>=a[i-1]));
+for(let b=1;b<stealth.blocks.length;b++){
+ const p=stealthView.pose({b,p:stealth.times[b]},stealth.times).p;
+ const after=stealthView.pose({b:(b+1)%stealth.blocks.length,p:0},stealth.times).p;
+ assert(Math.hypot(...p.map((x,i)=>x-after[i]))<.01); // physical phase boundaries, including start/finish
+}
+for(const mode of ['practice','peak','operator']){
+ const s=stealth.create(mode);let reseat=false,unload=false,blocked=false,stopChecked=false,guardChecked=false;
+ for(let i=0;i<9500&&s.riders<stealth.goal&&!s.ended;i++){
+  const t=stealth.station(s),a=stealth.next(s)[0];
+  if(i===0){assert(!stealth.act(s,'dispatch'));blocked=true}
+  if(!stopChecked&&s.trains[0].b===2){
+   const {p,b}=s.trains[0];assert(stealth.act(s,'emergency'));stealth.tick(s,.1);assert.equal(s.trains[0].p,p);assert.equal(s.trains[0].b,b);assert(stealth.act(s,'emergency'));stopChecked=true;
+  }
+  if(mode==='operator'&&t?.returning&&!s.locked&&s.exitOpen&&!guardChecked){
+   assert(!stealth.act(s,'restraints'));assert.deepEqual(stealth.restore(JSON.stringify(s)),s);guardChecked=true;
+  }
+  if(a){if(a==='exit'&&t?.returning)unload=true;assert(stealth.act(s,a),JSON.stringify([a,s]));}
+  else if(mode==='operator'&&t?.load&&!t.returning&&s.locked&&!s.gate){
+   if(s.issue>=0)reseat=true;
+   for(let n=0;n<t.load;n++)if(!(s.checked&(1<<n)))stealth.act(s,'seat:'+n);
+  }
+  stealth.tick(s,.025);
+  if(i%80===0)assert.deepEqual(stealth.restore(JSON.stringify(s)),s);
+ }
+ assert(s.riders>=60,mode);assert(blocked&&stopChecked);if(mode==='operator')assert(reseat&&unload&&guardChecked);
+ console.log('Stealth '+mode+': '+s.riders+' riders; dispatch/stop/restore checks passed.');
+}
