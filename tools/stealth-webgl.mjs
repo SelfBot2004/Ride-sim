@@ -5,6 +5,7 @@ import {
  TorusGeometry,BoxGeometry,CylinderGeometry,IcosahedronGeometry,SphereGeometry,
  PCFSoftShadowMap, ACESFilmicToneMapping, DoubleSide, FrontSide, EquirectangularReflectionMapping
 } from 'three';
+import {NavigatorWorld} from './navigator-world.mjs';
 import {lake,island,inlet,lagoon} from './stealth-skyline-map.mjs';
 import {queueWalk,queueShots,queueBankBounds,queueLand,plaza,publicPath,pool,towerEdge} from './stealth-aerial-placement.mjs';
 // Blender X/east, Y/north, Z/up -> WebGL X, Y/up, -Z. Keep observed route motion independent of rendering.
@@ -480,3 +481,4 @@ function attach(canvas,onFail){
  return handle={loaded,draw,reset:()=>change('world'),station:()=>change('station'),launch:()=>change('launch'),queue:()=>change('queue'),queueAngle:i=>{queueShot=Math.max(0,Math.min(queueShots.length-1,i|0));dirty=true},ride:()=>change('ride'),seat:side=>{seatSide=side<0?-1:1;dirty=true},status:()=>({ready,stopped,frames,eye:camera?.position.toArray(),cameraUp:camera?.up.toArray(),seatSide,queueShot,scenery,triangles:renderer?.info.render.triangles??0,calls:renderer?.info.render.calls??0,focus})};
 }
 window.StealthWorld={attach};
+window.NavigatorWorld=NavigatorWorld;

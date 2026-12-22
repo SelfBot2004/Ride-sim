@@ -1,12 +1,26 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const rideInfo={
+ navigator:{name:'Navigator',facts:'Zamperla Mega Disk’O · 40 seats · spinning half-pipe ride',note:'Flamingo 1 · visual reconstruction · simplified operator controls'},
  sik:{name:'Sik',facts:'875 m track · 33 m high · 87 km/h · 10 inversions',note:'Schematic · not to scale'},
  stealth:{name:'Stealth',facts:'398 m track · 62.5 m top hat · 80 mph launch · 20 seats',note:'Plan-based preview · one train; simplified operator controls'},
  mumbo:{name:'Mumbo Jumbo',facts:'112° beyond-vertical drop · 2 inversions · 4 seats per car',note:'3D reconstruction · dimensions and timings not surveyed'}
 };
 const model=MumboView.attach($('ride3d'));
 const stealth=StealthView.attach($('stealth3d'));
+const navFallback=NavigatorRide.diagram($('navigator2d'));
+let navView=null;
+function initNav(){
+ if(navView!==null)return;
+ navView=window.NavigatorWorld?.attach($('navigator3d'),()=>{navView=false;navMode();if(ride==='navigator')visual()})??false;
+ navMode();
+}
+function navMode(){
+ $('navigator3d').hidden=!navView;$('navigator2d').hidden=!!navView;$('navReset').disabled=!navView;$('navPlatform').disabled=!navView;
+ if(!navView)$('navPlatform').setAttribute('aria-pressed','false');
+ $('navGraphics').textContent=navView?'Drag to orbit':'Compatibility view';
+}
+
 let world=null,gfx='classic',worldFailed=false,worldWanted=true,cameraMode='reset',rideSeat=1,queueAngle=0;
 const queueLabels=['Overview','Tyre entrance','Launch-side corridor','Wooded queue bank','Station-side queue bank','Station approach'];
 try{worldWanted=localStorage.getItem('stealth-renderer-v1')!=='classic'}catch{}
@@ -47,10 +61,12 @@ function useRide(next){
  if(ride)saveShift();
  ride=next;const info=rideInfo[ride];
  game=DispatchGame.forRide(ride);state=game.create();best=0;prior=0;deltas=[];
+ $('peak').textContent=ride==='navigator'?'Peak shift · 3 minutes':'Peak shift · 2½ minutes';
+ $('operator').textContent=ride==='navigator'?'Operator shift · 3m 40s':'Operator shift · 3½ minutes';
  $('operator').hidden=ride==='sik';$('parkLabel').textContent=ride==='stealth'?'THORPE PARK • SURREY':'FLAMINGO LAND • MALTON';
  try{state=game.restore(localStorage.getItem(ride+'-shift-v1'))??state;best=Math.max(0,Number(localStorage.getItem(ride+'-best-v1'))||0);localStorage.setItem('ride-selected-v1',ride)}catch{}
- $('rideTitle').textContent=info.name;$('rideLabel').textContent=info.name+' circuit';$('rideFacts').textContent=info.facts;$('mapNote').textContent=info.note;
- $('sikView').toggleAttribute('hidden',ride!=='sik');$('mumboView').toggleAttribute('hidden',ride!=='mumbo');$('stealthView').toggleAttribute('hidden',ride!=='stealth');
+ $('rideTitle').textContent=info.name;$('rideLabel').textContent=info.name+(ride==='navigator'?' cycle':' circuit');$('rideFacts').textContent=info.facts;$('mapNote').textContent=info.note;
+ $('sikView').toggleAttribute('hidden',ride!=='sik');$('mumboView').toggleAttribute('hidden',ride!=='mumbo');$('stealthView').toggleAttribute('hidden',ride!=='stealth');$('navigatorView').hidden=ride!=='navigator';
  $('goal').max=game.goal;$('blocks').replaceChildren();routes=makeRoutes();
  $('seatChecks').replaceChildren();seatBtns=[];
  if(ride!=='sik')for(let i=0;i<game.capacity;i++){
@@ -58,6 +74,7 @@ function useRide(next){
   seatBtns.push(b);$('seatChecks').append(b);
  }
  if(ride==='stealth'){dataMode();enableWorld()}
+ if(ride==='navigator')initNav();
  paint();visual();
 }
 let saveAt=0;
@@ -69,6 +86,7 @@ function makeRoutes(){return game.blocks.map((name,i)=>{
  return {path,len:path?.getTotalLength(),el,value}
 })}
 function visual(now){
+ if(ride==='navigator'){const t=state.trains[0];(navView||navFallback).draw(state,game.times,now);const el=$('navPhase'),label=state.stop?'Ride paused':t.returning?'Ready to unload':game.blocks[t.b];if(el.textContent!==label)el.textContent=label;return}
  if(ride==='stealth'){(gfx==='3d'?world:stealth).draw(state,game.times,now);return}
  if(ride==='mumbo'){model.draw(state,game.times,now);return}
  for(const t of state.trains){
@@ -82,7 +100,7 @@ function paint(){
  const launchStatus=$('stealthLaunchStatus');if(ride==='stealth'){const lamp=StealthView.signal(state);if(launchStatus.textContent!==lamp.label)launchStatus.textContent=lamp.label;launchStatus.dataset.phase=lamp.phase;}
  if(ride==='stealth'&&gfx==='3d'&&cameraMode==='ride'){const b=state.trains[0].b,label=state.stop?'Ride paused':game.blocks[b];const cue=$('stealthRideSection');if(cue.textContent!==label)cue.textContent=label}
  const manual=game.manual(state), t=game.station(state), blocked=game.permit(state),btn=$('mainAction');
- if(manual){action='dispatch';btn.disabled=state.ended;btn.textContent=ride==='stealth'?'Dispatch train':'Dispatch car';btn.classList.toggle('notReady',!!blocked)}
+ if(manual){action='dispatch';btn.disabled=state.ended;btn.textContent=ride==='navigator'?'Start cycle':ride==='stealth'?'Dispatch train':'Dispatch car';btn.classList.toggle('notReady',!!blocked)}
  else{btn.disabled=!id;btn.textContent=label;btn.classList.remove('notReady')}
  $('deskLabel').textContent=manual?(blocked?'DISPATCH HELD':'DISPATCH READY'):'OPERATOR DESK';
  $('exit').hidden=!manual;$('exit').lastElementChild.textContent=state.exitOpen?'Open':'Closed';$('exit').setAttribute('aria-pressed',!!state.exitOpen);
@@ -90,7 +108,7 @@ function paint(){
  if(manual){
   let count=0;
   for(let i=0;i<seatBtns.length;i++){
-   const b=seatBtns[i], checked=!!(state.checked&(1<<i)), occupied=i<(t?.load??0)&&!t.returning;
+   const b=seatBtns[i], checked=game.hasSeat(state.checked,i), occupied=i<(t?.load??0)&&!t.returning;
    const retry=!checked&&state.log.some(line=>line.startsWith('Seat '+(i+1)+' needed'))&&occupied&&state.issue!==i;
    if(checked)count++;
    const msg='Seat '+(i+1)+' · '+(checked?'Checked':retry?'Recheck':occupied?'Inspect':'Empty');
@@ -109,7 +127,7 @@ function paint(){
  const secs=state.mode!=='practice'?Math.max(0,Math.ceil(game.duration(state)-state.time)):Math.floor(state.time);$('clock').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
  if(state.riders>best){best=state.riders;try{localStorage.setItem(ride+'-best-v1',String(best))}catch{}}
  $('best').textContent='Best shift: '+best+' riders';
- for(const [i,r] of routes.entries()){const t=state.trains.find(t=>t.b===i);r.value.textContent=t?'Train 0'+(t.id+1):'Clear';r.el.classList.toggle('live',!!t);r.path?.classList.toggle('occupied',!!t)}
+ for(const [i,r] of routes.entries()){const t=state.trains.find(t=>t.b===i);r.value.textContent=t?(ride==='navigator'?'Disc':'Train 0'+(t.id+1)):'Clear';r.el.classList.toggle('live',!!t);r.path?.classList.toggle('occupied',!!t)}
  if(state.log.join('|')!==(deltas.join('|'))){
   deltas=[...state.log];$('log').replaceChildren(...deltas.map(line=>{const li=document.createElement('li');li.textContent=line;return li}))
  }
@@ -119,6 +137,9 @@ $('exit').onclick=()=>press('exit');
 $('mainAction').onclick=()=>press(action);$('gates').onclick=()=>press('gates');$('bars').onclick=()=>press('restraints');$('emergency').onclick=()=>press('emergency');
 $('help').onclick=()=>{$('guide').showModal()};
 $('rides').onclick=()=>{$('ridePicker').showModal()};
+$('selectNavigator').onclick=()=>{$('ridePicker').close();useRide('navigator')};
+$('navReset').onclick=()=>{navView?.reset?.();$('navPlatform').setAttribute('aria-pressed','false');visual()};
+$('navPlatform').onclick=()=>{const on=$('navPlatform').getAttribute('aria-pressed')!=='true';$('navPlatform').setAttribute('aria-pressed',on);navView?.platform?.(on);visual()};
 $('selectSik').onclick=()=>{$('ridePicker').close();useRide('sik')};
 $('selectStealth').onclick=()=>{$('ridePicker').close();useRide('stealth')};
 function stealthCamera(n){

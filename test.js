@@ -142,3 +142,35 @@ const dock=stealthView.frontSeat({b:0,p:0},stealth.times);
 const returnEnd=stealthView.frontSeat({b:stealth.blocks.length-1,p:stealth.times.at(-1)},stealth.times);
 assert(Math.hypot(...dock.eye.map((v,i)=>v-returnEnd.eye[i]))<.002);
 console.log('Front-row view checked across the full lap:',maxHeading.toFixed(2),'° peak heading change per 30 Hz sample,',crest.toFixed(2),'m eye crest');
+
+const nav=g.forRide('navigator'),nview=require('./app/src/main/assets/navigator');
+assert(nav.hasSeat(2**39,39)&&!nav.hasSeat(2**39,7));
+let phaseMin=Infinity,phaseMax=-Infinity;
+for(let b=1;b<nav.times.length;b++){
+ for(let i=0;i<=100;i++){
+  const q=nview.pose({b,p:nav.times[b]*i/100},nav.times);
+  assert(Object.values(q).every(Number.isFinite));assert(Math.hypot(q.x,q.y-(1.03+nview.radius))-nview.radius<1e-9);
+  phaseMin=Math.min(phaseMin,q.x);phaseMax=Math.max(phaseMax,q.x);
+ }
+ if(b<nav.times.length-1)assert.deepEqual(nview.pose({b,p:nav.times[b]},nav.times),nview.pose({b:b+1,p:0},nav.times));
+}
+const navDock=nview.pose({b:3,p:24},nav.times);assert(navDock.x===0&&navDock.tilt===0&&Math.abs(navDock.spin/(2*Math.PI)-16)<1e-10);
+assert(phaseMin<-15&&phaseMax>15);
+for(const mode of ['operator','peak','practice']){
+ const s=nav.create(mode),t=s.trains[0];
+ const wait=n=>{for(let i=0;i<n*10;i++)nav.tick(s,.1)};
+ assert(!nav.act(s,'dispatch'));assert(nav.act(s,'restraints'));assert(nav.act(s,'gates'));wait(10);assert.equal(t.load,40);
+ assert(nav.act(s,'gates'));assert(nav.act(s,'restraints'));
+ if(mode==='operator'){
+  for(let i=0;i<39;i++)assert(nav.act(s,'seat:'+i));
+  assert.equal(s.checked,2**39-1);assert.equal(nav.permit(s),'Seat checks incomplete');assert.deepEqual(nav.restore(JSON.stringify(s)),s);
+  assert(nav.act(s,'seat:39'));assert.equal(s.checked,2**40-1);assert.deepEqual(nav.restore(JSON.stringify(s)),s);
+ }
+ assert(nav.act(s,'dispatch'));wait(28);assert.equal(t.b,2);assert(!nav.act(s,'gates'));
+ assert(nav.act(s,'emergency'));const held=nview.pose(t,nav.times);wait(5);assert.deepEqual(nview.pose(t,nav.times),held);
+ assert.deepEqual(nav.restore(JSON.stringify(s)),s);assert(nav.act(s,'emergency'));
+ wait(94);assert(t.returning&&t.b===0);assert(!nav.act(s,'gates'));assert(nav.act(s,'restraints'));
+ if(mode==='operator'){wait(2);assert.equal(s.riders,0);assert(nav.act(s,'exit'));}
+ wait(2);assert.equal(s.riders,40);assert.deepEqual(nav.restore(JSON.stringify(s)),s);
+ console.log('Navigator',mode+': all 40 riders, docking, interlocks, pause and save passed');
+}

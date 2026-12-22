@@ -6,14 +6,14 @@ android {
         applicationId 'com.olly.ridesim'
         minSdk 23
         targetSdk 35
-        versionCode 11
-        versionName '0.5.5'
+        versionCode 12
+        versionName '0.6.0'
         manifestPlaceholders = [rideLabel: 'Ride Sim']
     }
     buildTypes {
         debug {
-            applicationIdSuffix '.stealthpreview'
-            manifestPlaceholders = [rideLabel: 'Ride Sim 3D Preview']
+            applicationIdSuffix '.navigatorpreview'
+            manifestPlaceholders = [rideLabel: 'Ride Sim Navigator Preview']
         }
     }
 }
