@@ -23,9 +23,17 @@ jobs:
           gradle-version: '8.9'
           cache-read-only: false
       - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Ride-Sim-0.5.1-debug.apk
+      - name: Name the APK from the Android version
+        id: apk
+        run: |
+          version=$(awk -F"'" '/^[[:space:]]*versionName /{print $2;exit}' app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          filename="Ride-Sim-${version}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$filename"
+          echo "path=$filename" >> "$GITHUB_OUTPUT"
+          echo "name=Ride-Sim-${version}-Android" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Ride-Sim-0.5.1-Android
-          path: Ride-Sim-0.5.1-debug.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
