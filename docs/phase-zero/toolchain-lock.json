@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-23T03:31:21.514336+00:00",
+  "scope": "local tool audit and synthetic game-art reference QA only; no hardware/ride-control validation",
+  "os": {
+    "name": "Debian GNU/Linux 13.7 (trixie)",
+    "arch": "x86_64"
+  },
+  "storage": {
+    "workspace_free_at_start": "110M",
+    "tmp_free_at_start": "4.3G",
+    "new_installations": [],
+    "mandatory_spend_gbp": 0
+  },
+  "tools": {
+    "Blender": {
+      "version": "4.3.2",
+      "build_hash": "Unknown (Debian binary)",
+      "path": "/usr/bin/blender",
+      "binary_sha256": "0dfe9af0f3e67643ecf15327fa5e14e7315f61d1a81afdcafe76a71b1918e2b4",
+      "source": "https://www.blender.org/",
+      "licence": "GPL",
+      "status": "synthetic headless startup and add-on registration passed",
+      "addons": {
+        "version": "4.3.2",
+        "build_hash": "Unknown",
+        "enabled_before": [
+          "bl_pkg",
+          "cycles",
+          "io_anim_bvh",
+          "io_curve_svg",
+          "io_mesh_uv_layout",
+          "io_scene_fbx",
+          "io_scene_gltf2",
+          "pose_library"
+        ],
+        "available": [
+          "bl_pkg",
+          "copy_global_transform",
+          "cycles",
+          "hydra_storm",
+          "io_anim_bvh",
+          "io_curve_svg",
+          "io_mesh_uv_layout",
+          "io_scene_fbx",
+          "io_scene_gltf2",
+          "node_wrangler",
+          "pose_library",
+          "rigify",
+          "ui_translate",
+          "viewport_vr_preview"
+        ],
+        "smoke": {
+          "node_wrangler": true,
+          "rigify": true
+        },
+        "extensions_repositories": [
+          {
+            "module": "blender_org",
+            "enabled": true,
+            "directory": "/home/agent/.config/blender/4.3/extensions/blender_org"
+          },
+          {
+            "module": "user_default",
+            "enabled": true,
+            "directory": "/home/agent/.config/blender/4.3/extensions/user_default"
+          },
+          {
+            "module": "system",
+            "enabled": true,
+            "directory": "/usr/share/blender/extensions/system"
+          }
+        ]
+      },
+      "addon_versions": {
+        "node_wrangler": "3.55",
+        "rigify": "0.6.10"
+      },
+      "note": "Enabled transiently in separate process; no persistent preferences changed. Extension registry compatibility not asserted."
+    },
+    "Godot": {
+      "version": "4.8.stable.official.6b1d9928d",
+      "path": "/opt/godot/4.8/Godot_v4.8-stable_linux.x86_64",
+      "sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
+      "source": "https://godotengine.org/",
+      "licence": "MIT",
+      "status": "synthetic ArrayMesh smoke passed in headless process; render untested",
+      "export_templates": "not found in standard paths"
+    },
+    "python_primary": {
+      "version": "3.12.16",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "Pillow": "13.0.0",
+      "status": "imports and SciPy least squares passed"
+    },
+    "python_system": {
+      "path": "/usr/bin/python3",
+      "version": "3.13.5",
+      "numpy": "2.2.4",
+      "scipy": "1.15.3",
+      "Pillow": "11.1.0",
+      "status": "imports passed"
+    },
+    "OpenCV": {
+      "version": "4.11.0.86",
+      "licence": "Apache-2.0 (see bundled third-party notices)",
+      "install": "existing wheel in park-main/tools; add that directory to PYTHONPATH",
+      "source": "https://pypi.org/project/opencv-python-headless/4.11.0.86/",
+      "status": "SIFT features, PnP and triangulation passed synthetic input",
+      "triangulation_max_error_m_synthetic": 4.49e-15
+    },
+    "pycolmap": {
+      "version": "3.12.6",
+      "licence": "BSD-3-Clause",
+      "install": "existing wheel in park-main/tools; primary Python 3.12; add that directory to PYTHONPATH",
+      "source": "https://pypi.org/project/pycolmap/3.12.6/",
+      "status": "synthetic two-camera triangulation passed; no actual camera accuracy claimed",
+      "triangulation_error_m_synthetic": 3.56e-15
+    },
+    "GDAL": {
+      "version": "3.10.3",
+      "path": "/usr/bin/gdalinfo",
+      "python_binding": "system Python",
+      "status": "RAM raster round-trip passed",
+      "source": "https://gdal.org/"
+    },
+    "pyproj": {
+      "version": "3.7.1",
+      "python_binding": "system Python",
+      "status": "EPSG:27700 horizontal round-trip tested; ODN vertical correction grids not verified",
+      "source": "https://pyproj4.github.io/pyproj/"
+    },
+    "LAZ": {
+      "laspy": "2.7.0",
+      "lazrs": "0.9.0",
+      "numpy": "2.5.5",
+      "install": "existing wheel in park-main/survey-qa/laztools; separate PYTHONPATH",
+      "status": "synthetic compressed LAZ round-trip passed"
+    },
+    "FFmpeg": {
+      "version": "7.1.6-0+deb13u1",
+      "status": "synthetic h264 decode, bounded JPEG output, exact selected PTS, exact duplicate hashes passed",
+      "source": "https://ffmpeg.org/"
+    },
+    "OpenJDK": {
+      "version": "21.0.13.1",
+      "status": "java runtime version verified; javac absent on PATH"
+    }
+  },
+  "missing_or_not_found": {
+    "android_sdk": "no sdkmanager/adb on PATH; standard paths absent",
+    "android_ndk": "not found",
+    "COLMAP_CLI": "not found (pycolmap API verified)",
+    "gltfpack": "not found on PATH",
+    "glTF_validator": "not found on PATH",
+    "Blender_registry_addons": "none found in standard user folders; bundled core addons listed",
+    "Godot_plugins": "no project checkout or addon tree audited; no globally installed extension claimed",
+    "Shapely": "missing both Python environments",
+    "Trimesh": "missing both Python environments",
+    "NetworkX": "missing both Python environments",
+    "pytest": "missing both Python environments"
+  },
+  "optional_candidates_deferred": [
+    {
+      "name": "Shapely",
+      "source": "https://shapely.readthedocs.io/",
+      "purpose": "polygon operations",
+      "compatibility": "not version-resolved in this pass"
+    },
+    {
+      "name": "gltfpack",
+      "source": "https://github.com/zeux/meshoptimizer",
+      "purpose": "mesh optimisation",
+      "compatibility": "pin and verify isolated when export work requires"
+    },
+    {
+      "name": "glTF Validator",
+      "source": "https://github.com/KhronosGroup/glTF-Validator",
+      "purpose": "validate glTF exports",
+      "compatibility": "pin and verify isolated when export work requires"
+    },
+    {
+      "name": "Blender official extensions",
+      "source": "https://extensions.blender.org/",
+      "purpose": "hard surface / UV / camera workflow",
+      "compatibility": "review package metadata against Blender 4.3.2 before installing; no download attempted"
+    },
+    {
+      "name": "Godot Debug Draw 3D",
+      "source": "https://godotengine.org/asset-library/asset",
+      "purpose": "abstract game scene geometry diagnostics",
+      "compatibility": "verify version against Godot 4.8 before installing"
+    }
+  ],
+  "test_files": [
+    "smoke-cv.py",
+    "smoke-blender.py",
+    "godot-test/smoke.gd",
+    "extract_reference_frames.py"
+  ],
+  "limitations": "Synthetic success validates tool operation only. No attraction dimensions, photographic matches, mobile performance or product visual fidelity inferred. No modification to source model or repository."
+}

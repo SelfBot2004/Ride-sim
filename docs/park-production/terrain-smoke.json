@@ -1,0 +1,29 @@
+{
+  "world_frame": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "crs": "EPSG:27700",
+  "datum": "ODN as verified by source manifest",
+  "source_file": "verified-2021-ground-1m.tif",
+  "source_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "bounds_bng": [
+    477770.0,
+    480170.0,
+    477810.0,
+    480210.0
+  ],
+  "resolution_m": 1,
+  "vertices": 1600,
+  "triangles": 3042,
+  "shape": [
+    40,
+    40
+  ],
+  "odn_range": [
+    22.586999893188477,
+    23.566999435424805
+  ],
+  "scope": "Export of native measured DTM samples, no fabricated values or physical collision claims."
+}

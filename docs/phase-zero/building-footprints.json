@@ -1,0 +1,917 @@
+{
+  "world_origin_bng_odn": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "dtm_source": "park-main/k04-terrain.npz ground (EA 1m Revision E local z; add ODN23)",
+  "note": "OSM footprint data are approximate volunteered mapping; exact OSTN15 CRS transform does not imply footprint survey accuracy. Unnamed footprint candidates MUST NOT be assigned a building identity automatically.",
+  "rows": [
+    {
+      "osm_way": "188998538",
+      "source": "https://www.openstreetmap.org/way/188998538",
+      "tags": {
+        "attraction": "drop_tower",
+        "barrier": "fence",
+        "name": "Cliff Hanger",
+        "tourism": "attraction"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477787.442,
+          480183.545
+        ],
+        [
+          477788.915,
+          480183.982
+        ],
+        [
+          477789.921,
+          480184.666
+        ],
+        [
+          477790.859,
+          480185.884
+        ],
+        [
+          477791.365,
+          480188.018
+        ],
+        [
+          477791.066,
+          480189.527
+        ],
+        [
+          477790.5,
+          480190.552
+        ],
+        [
+          477789.387,
+          480191.602
+        ],
+        [
+          477787.875,
+          480192.244
+        ],
+        [
+          477786.342,
+          480192.296
+        ],
+        [
+          477784.617,
+          480191.677
+        ],
+        [
+          477783.473,
+          480190.657
+        ],
+        [
+          477782.87,
+          480189.634
+        ],
+        [
+          477782.53,
+          480188.148
+        ],
+        [
+          477782.773,
+          480186.482
+        ],
+        [
+          477783.52,
+          480185.148
+        ],
+        [
+          477784.164,
+          480184.502
+        ],
+        [
+          477785.507,
+          480183.757
+        ],
+        [
+          477787.442,
+          480183.545
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -29.154,
+          177.74
+        ],
+        [
+          -20.319,
+          186.491
+        ]
+      ],
+      "mapped_polygon_area_m2": 59.87,
+      "ground_samples": 59,
+      "dtm_odn_quantiles_m": [
+        22.928,
+        22.96,
+        22.986,
+        23.014,
+        23.092
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875447372",
+      "source": "https://www.openstreetmap.org/way/875447372",
+      "tags": {
+        "building": "yes",
+        "source": "bing"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477740.634,
+          480155.778
+        ],
+        [
+          477741.464,
+          480130.529
+        ],
+        [
+          477759.235,
+          480131.229
+        ],
+        [
+          477759.55,
+          480136.543
+        ],
+        [
+          477746.09,
+          480136.316
+        ],
+        [
+          477745.759,
+          480155.965
+        ],
+        [
+          477740.634,
+          480155.778
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -71.05,
+          124.723
+        ],
+        [
+          -52.134,
+          150.16
+        ]
+      ],
+      "mapped_polygon_area_m2": 196.7,
+      "ground_samples": 193,
+      "dtm_odn_quantiles_m": [
+        22.688,
+        22.754,
+        22.776,
+        22.792,
+        22.85
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875487609",
+      "source": "https://www.openstreetmap.org/way/875487609",
+      "tags": {
+        "building": "roof",
+        "name": "Entertainment Stage"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477729.733,
+          480196.495
+        ],
+        [
+          477739.022,
+          480179.49
+        ],
+        [
+          477757.214,
+          480189.246
+        ],
+        [
+          477747.005,
+          480205.89
+        ],
+        [
+          477729.733,
+          480196.495
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -81.951,
+          173.685
+        ],
+        [
+          -54.47,
+          200.085
+        ]
+      ],
+      "mapped_polygon_area_m2": 391.69,
+      "ground_samples": 392,
+      "dtm_odn_quantiles_m": [
+        22.64,
+        22.741,
+        22.766,
+        22.786,
+        22.871
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875606193",
+      "source": "https://www.openstreetmap.org/way/875606193",
+      "tags": {
+        "building": "yes"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477726.851,
+          480254.175
+        ],
+        [
+          477767.898,
+          480265.584
+        ],
+        [
+          477779.791,
+          480220.61
+        ],
+        [
+          477750.691,
+          480212.441
+        ],
+        [
+          477748.576,
+          480219.884
+        ],
+        [
+          477737.422,
+          480216.78
+        ],
+        [
+          477726.851,
+          480254.175
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -84.833,
+          206.636
+        ],
+        [
+          -31.893,
+          259.779
+        ]
+      ],
+      "mapped_polygon_area_m2": 1875.88,
+      "ground_samples": 1874,
+      "dtm_odn_quantiles_m": [
+        22.607,
+        22.768,
+        22.806,
+        22.844,
+        23.068
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875606197",
+      "source": "https://www.openstreetmap.org/way/875606197",
+      "tags": {
+        "amenity": "bar",
+        "building": "roof",
+        "name": "R Bar"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477786.944,
+          480214.999
+        ],
+        [
+          477786.034,
+          480216.754
+        ],
+        [
+          477785.753,
+          480218.697
+        ],
+        [
+          477786.125,
+          480220.639
+        ],
+        [
+          477787.114,
+          480222.337
+        ],
+        [
+          477788.612,
+          480223.631
+        ],
+        [
+          477790.446,
+          480224.351
+        ],
+        [
+          477792.375,
+          480224.451
+        ],
+        [
+          477794.237,
+          480223.915
+        ],
+        [
+          477795.828,
+          480222.817
+        ],
+        [
+          477796.976,
+          480221.267
+        ],
+        [
+          477797.568,
+          480219.43
+        ],
+        [
+          477797.535,
+          480217.504
+        ],
+        [
+          477796.887,
+          480215.679
+        ],
+        [
+          477795.686,
+          480214.167
+        ],
+        [
+          477794.06,
+          480213.127
+        ],
+        [
+          477792.144,
+          480212.65
+        ],
+        [
+          477790.177,
+          480212.828
+        ],
+        [
+          477788.376,
+          480213.643
+        ],
+        [
+          477786.944,
+          480214.999
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -25.931,
+          206.845
+        ],
+        [
+          -14.116,
+          218.646
+        ]
+      ],
+      "mapped_polygon_area_m2": 108.62,
+      "ground_samples": 109,
+      "dtm_odn_quantiles_m": [
+        22.722,
+        22.797,
+        22.82,
+        22.85,
+        22.896
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875606198",
+      "source": "https://www.openstreetmap.org/way/875606198",
+      "tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "layer": "1",
+        "name": "The Diner"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477757.63,
+          480185.491
+        ],
+        [
+          477761.282,
+          480182.815
+        ],
+        [
+          477754.783,
+          480173.991
+        ],
+        [
+          477757.881,
+          480171.728
+        ],
+        [
+          477755.955,
+          480169.114
+        ],
+        [
+          477752.851,
+          480171.387
+        ],
+        [
+          477746.537,
+          480162.823
+        ],
+        [
+          477742.448,
+          480165.825
+        ],
+        [
+          477745.618,
+          480170.13
+        ],
+        [
+          477741.721,
+          480172.981
+        ],
+        [
+          477749.01,
+          480182.886
+        ],
+        [
+          477753.363,
+          480179.699
+        ],
+        [
+          477757.63,
+          480185.491
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -69.963,
+          157.017
+        ],
+        [
+          -50.402,
+          179.686
+        ]
+      ],
+      "mapped_polygon_area_m2": 194.09,
+      "ground_samples": 194,
+      "dtm_odn_quantiles_m": [
+        22.615,
+        22.729,
+        22.761,
+        22.814,
+        22.922
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "875702575",
+      "source": "https://www.openstreetmap.org/way/875702575",
+      "tags": {
+        "building": "roof"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477815.116,
+          480172.582
+        ],
+        [
+          477814.205,
+          480173.212
+        ],
+        [
+          477813.544,
+          480174.091
+        ],
+        [
+          477813.194,
+          480175.142
+        ],
+        [
+          477813.195,
+          480176.255
+        ],
+        [
+          477813.549,
+          480177.296
+        ],
+        [
+          477814.212,
+          480178.187
+        ],
+        [
+          477815.128,
+          480178.814
+        ],
+        [
+          477816.258,
+          480179.134
+        ],
+        [
+          477817.433,
+          480179.054
+        ],
+        [
+          477818.511,
+          480178.582
+        ],
+        [
+          477819.366,
+          480177.784
+        ],
+        [
+          477819.912,
+          480176.747
+        ],
+        [
+          477820.075,
+          480175.581
+        ],
+        [
+          477819.84,
+          480174.442
+        ],
+        [
+          477819.231,
+          480173.43
+        ],
+        [
+          477818.323,
+          480172.691
+        ],
+        [
+          477817.286,
+          480172.307
+        ],
+        [
+          477816.178,
+          480172.266
+        ],
+        [
+          477815.116,
+          480172.582
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          1.51,
+          166.46
+        ],
+        [
+          8.391,
+          173.329
+        ]
+      ],
+      "mapped_polygon_area_m2": 36.9,
+      "ground_samples": 39,
+      "dtm_odn_quantiles_m": [
+        22.91,
+        22.938,
+        22.947,
+        22.957,
+        22.992
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "876070700",
+      "source": "https://www.openstreetmap.org/way/876070700",
+      "tags": {
+        "building": "roof"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477858.785,
+          480192.172
+        ],
+        [
+          477863.364,
+          480187.574
+        ],
+        [
+          477859.336,
+          480183.912
+        ],
+        [
+          477858.584,
+          480183.22
+        ],
+        [
+          477854.2,
+          480187.898
+        ],
+        [
+          477855.054,
+          480188.703
+        ],
+        [
+          477858.785,
+          480192.172
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          42.516,
+          177.415
+        ],
+        [
+          51.68,
+          186.366
+        ]
+      ],
+      "mapped_polygon_area_m2": 41.05,
+      "ground_samples": 39,
+      "dtm_odn_quantiles_m": [
+        22.877,
+        22.899,
+        22.914,
+        22.932,
+        23.002
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "878590633",
+      "source": "https://www.openstreetmap.org/way/878590633",
+      "tags": {
+        "building": "roof"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477766.844,
+          480148.897
+        ],
+        [
+          477774.014,
+          480148.84
+        ],
+        [
+          477774.078,
+          480140.026
+        ],
+        [
+          477772.107,
+          480140.038
+        ],
+        [
+          477766.725,
+          480140.08
+        ],
+        [
+          477766.844,
+          480148.897
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -44.959,
+          134.221
+        ],
+        [
+          -37.606,
+          143.092
+        ]
+      ],
+      "mapped_polygon_area_m2": 64.02,
+      "ground_samples": 63,
+      "dtm_odn_quantiles_m": [
+        22.77,
+        22.868,
+        22.913,
+        22.951,
+        23.031
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    },
+    {
+      "osm_way": "1444855898",
+      "source": "https://www.openstreetmap.org/way/1444855898",
+      "tags": {
+        "attraction": "amusement_ride",
+        "barrier": "fence",
+        "fence_type": "wire",
+        "name": "Flamingo 1",
+        "tourism": "attraction"
+      },
+      "footprint_label": "mapped polygon, not surveyed walls; no height from OSM",
+      "bng_ring": [
+        [
+          477803.333,
+          480116.569
+        ],
+        [
+          477781.223,
+          480117.064
+        ],
+        [
+          477775.887,
+          480118.221
+        ],
+        [
+          477771.874,
+          480120.969
+        ],
+        [
+          477769.849,
+          480125.431
+        ],
+        [
+          477768.669,
+          480130.776
+        ],
+        [
+          477769.229,
+          480136.25
+        ],
+        [
+          477772.107,
+          480140.038
+        ],
+        [
+          477774.078,
+          480140.026
+        ],
+        [
+          477774.014,
+          480148.84
+        ],
+        [
+          477773.679,
+          480150.515
+        ],
+        [
+          477773.48,
+          480151.491
+        ],
+        [
+          477771.751,
+          480157.316
+        ],
+        [
+          477772.3,
+          480163.446
+        ],
+        [
+          477775.276,
+          480167.236
+        ],
+        [
+          477779.669,
+          480170.938
+        ],
+        [
+          477784.205,
+          480172.372
+        ],
+        [
+          477789.027,
+          480171.93
+        ],
+        [
+          477793.286,
+          480171.546
+        ],
+        [
+          477798.77,
+          480171.316
+        ],
+        [
+          477837.666,
+          480170.347
+        ],
+        [
+          477845.385,
+          480169.82
+        ],
+        [
+          477850.986,
+          480169.213
+        ],
+        [
+          477856.128,
+          480167.186
+        ],
+        [
+          477858.901,
+          480164.817
+        ],
+        [
+          477860.04,
+          480163.846
+        ],
+        [
+          477861.538,
+          480158.551
+        ],
+        [
+          477860.295,
+          480151.819
+        ],
+        [
+          477859.436,
+          480150.525
+        ],
+        [
+          477858.914,
+          480149.737
+        ],
+        [
+          477854.402,
+          480146.901
+        ],
+        [
+          477851.087,
+          480143.862
+        ],
+        [
+          477847.646,
+          480138.663
+        ],
+        [
+          477847.273,
+          480137.922
+        ],
+        [
+          477845.179,
+          480133.691
+        ],
+        [
+          477844.334,
+          480129.28
+        ],
+        [
+          477844.771,
+          480116.077
+        ],
+        [
+          477845.612,
+          480095.235
+        ],
+        [
+          477841.558,
+          480093.864
+        ],
+        [
+          477835.7,
+          480093.877
+        ],
+        [
+          477830.733,
+          480093.626
+        ],
+        [
+          477830.928,
+          480105.282
+        ],
+        [
+          477802.55,
+          480105.749
+        ],
+        [
+          477803.333,
+          480116.569
+        ]
+      ],
+      "local_xy_bbox": [
+        [
+          -43.015,
+          87.821
+        ],
+        [
+          49.854,
+          166.567
+        ]
+      ],
+      "mapped_polygon_area_m2": 4935.15,
+      "ground_samples": 4925,
+      "dtm_odn_quantiles_m": [
+        22.57,
+        22.934,
+        23.031,
+        23.306,
+        25.472
+      ],
+      "elevation_label": "1m EA DTM ground under mapped polygon only; not roof, finished slab or ride structure"
+    }
+  ]
+}

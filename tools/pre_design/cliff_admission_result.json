@@ -1,0 +1,15 @@
+{
+  "subject": "Cliff Hanger visual game recreation",
+  "admission": "HOLD",
+  "blockers": [
+    "reference_epoch: Mixed 2019 panorama, 2021 survey, 2022 photos, 2024 video and 2025 images; choose and independently confirm consistent as-built modelling epoch",
+    "component_coverage: Coverage has no independently verified component-by-component availability and dimensional map; crown/rockery/booths/loading/hidden internals not proven complete",
+    "metric_multiview: Best panorama pair yielded 31 mutual matches; 5 cheiral ride ROI points, no independent scale, no third registered view, feature identities unverified",
+    "independent_dimensions: Relative red-band ratios comparable, lidar roof return is independent terrain measurement but not a corroborated design dimension",
+    "heldout_verification: Independent pair 50% under 2px, previous 2019 and gallery 0 cameras, prior video heldouts fail, K33 63.51px median",
+    "licence_and_attribution: Reference private and cited, no final asset licence register reviewed",
+    "metric_multiview: requires >=3 fitting and >=1 reserved camera, >=8 matched static landmarks, independent scale and georegistration",
+    "independent_dimensions: no component dimension records"
+  ],
+  "note": "PASS permits controlled visual modelling only; not completion or engineering certification."
+}

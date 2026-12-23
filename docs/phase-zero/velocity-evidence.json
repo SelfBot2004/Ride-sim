@@ -1,0 +1,120 @@
+{
+  "scope": "Game art only; frozen K33 geometry, no changes; published dimensions and mapped outline cross-checks, no engineering approval.",
+  "model": {
+    "source": "Flamingo-Park-K33.blend",
+    "centerline_length_m": 659.0713702467235,
+    "bbox_local_m": [
+      [
+        -193.06838989257812,
+        -14.472343444824219,
+        2.2610175609588623
+      ],
+      [
+        8.3064603805542,
+        26.646724700927734,
+        16.579708099365234
+      ]
+    ],
+    "rail_centerline_height_range_m": 14.318690538406372,
+    "rail_centerline_above_underlying_DTM_m": {
+      "min": -0.4606812000274658,
+      "median": 4.261753082275391,
+      "p95": 12.905395507812475,
+      "max": 16.219770431518555
+    },
+    "highest_rail_sample": {
+      "ODN_m": 39.579708099365234,
+      "ground_ODN_m": 23.385000228881836,
+      "rail_height_m": 16.1947078704834,
+      "BNG_EN": [
+        477668.3895882054,
+        479999.4102206278
+      ],
+      "first_return_ODN_m": 25.20600128173828,
+      "first_return_neighbourhood_max_ODN_m": 33.75899887084961
+    },
+    "lowest_rail_ODN_m": 25.261017560958862
+  },
+  "sources": {
+    "official": {
+      "length_m": 643.04,
+      "height_m": 17.37,
+      "manufacturer": "Vekoma",
+      "primary_url": "https://www.flamingoland.co.uk/theme-park/thrill-rides/velocity/",
+      "manufacturer_confirmation": "https://www.vekoma.com/references/motorbike-coaster-1",
+      "note": "Published totals; height reference datum and length measurement convention not explicitly defined."
+    },
+    "DTM": {
+      "file": "Terrain_ODN.tif",
+      "sha256": "a5723925d462384f47330b0d754e98b132129319706bd936d1aa90748fc78009",
+      "pixel_m": 1.0,
+      "projection": "EPSG:27700"
+    },
+    "first_return": {
+      "file": "First_return_ODN.tif",
+      "sha256": "05b04d9512cfb01f2a6c7f80657feafde0fc86eea1216170ab5f1ad3eee748f5",
+      "pixel_m": 1.0,
+      "projection": "EPSG:27700"
+    },
+    "outline": {
+      "file": "Flamingo-Land-Measurements-E.geojson",
+      "sha256": "7c74d6de7ef9cb2a40a5a375f130ef5b7a787929b881b9fc361568e988efe9d4",
+      "osm_way": 875702547,
+      "bbox_osm_reported_m": [
+        203.3,
+        41.2
+      ],
+      "note": "Mapped perimeter, not precise centerline. WGS84 to BNG via installed GDAL/PROJ; transform uncertainty not independently calibrated."
+    },
+    "photo_fit": {
+      "file": "k21-model-photo-fit.json",
+      "heldout_median_px": 120.10402243909569,
+      "pass": false,
+      "scope": "Historic 2006 bike relative model camera fit, not track. Rejects exact train dimensions claim."
+    },
+    "terrain_source": "park-main/survey-qa/verified-terrain-sources.json verifies 2021 EA DTM 1m; nominal source vertical RMSE 0.15m. Vegetation/structures confound first returns."
+  },
+  "comparison": {
+    "length_difference_m": 16.031370246723554,
+    "length_difference_pct": 2.493059568102063,
+    "maximum_model_ground_clearance_m": 16.219770431518555,
+    "max_ground_clearance_minus_published_height_m": -1.1502295684814463,
+    "outline_samples": 2605,
+    "outline_outside_fraction": 0.16276391554702496,
+    "outline_outside_gt_2m_fraction": 0.0,
+    "outline_outside_distance_m": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.35265943962795626,
+      "max": 0.9156949123952847
+    },
+    "rail_minus_first_return_ODN_m": {
+      "min": -6.499263525009155,
+      "median": 0.5389347076416016,
+      "p95": 10.01294708251953,
+      "max": 15.434043884277344
+    },
+    "rail_minus_local_max_first_return_ODN_m": {
+      "min": -10.484264135360718,
+      "median": -0.1305544376373291,
+      "p95": 5.515512657165525,
+      "max": 11.124335289001465
+    },
+    "first_return_limit": "1m grid includes other structure/buildings/vegetation; highest rail may not coincide with return; comparison flags uncertain rather than passing or failing exact rail elevation."
+  },
+  "gate": {
+    "overall": "HOLD",
+    "mapped_plan_outline": "MAPPED_CONSTRAINT_NOT_CENTERLINE",
+    "published_total_length": "MISMATCH_REQUIRES_EXPLANATION",
+    "height": "DATUM_AND_REFERENCE_CONVENTION_UNRESOLVED",
+    "banking": "MODEL_INTERNAL_CONTINUITY_ONLY_NO_CALIBRATED_MULTI_VIEW_PROOF",
+    "rail_section_and_ties": "MODELED_CONSISTENCY_ONLY",
+    "supports": "NOT_CONFIRMED",
+    "train": "HISTORIC_PHOTO_CAMERA_FIT_REJECTED",
+    "notes": [
+      "No scale normalization permitted without independent reference evidence.",
+      "No public source has been identified for complete as-built rail centerline and twist.",
+      "Obtain camera-calibrated independent multi-view landmarks and verified elevation constraints; compare held-out viewpoints before modifying geometry."
+    ]
+  }
+}

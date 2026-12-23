@@ -1,0 +1,88 @@
+{
+  "coordinate_frame": {
+    "epsg": 27700,
+    "origin_BNG_ODN_m": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "axes": "east,north; ODN minus origin Z for world z"
+  },
+  "sources": {
+    "osm": {
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-0.815,54.204,-0.799,54.214",
+      "sha256": "ae1eb191cb5e0cdac3c02773dcd0c903d567f668437ef614f54bf8899636648b",
+      "attribution": "\u00a9 OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright"
+    },
+    "ea_ground": {
+      "url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+      "date": "2021-04-18",
+      "sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+      "attribution": "Contains Environment Agency information \u00a9 Environment Agency and/or database right. Open Government Licence v3.0."
+    },
+    "ostn15": {
+      "sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa",
+      "url": "https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif"
+    },
+    "reference_routes_G": {
+      "sha256": "65d5a88485e281a21be556638a451e111dafde9f805f741eb3da2625485aa0c8"
+    },
+    "reference_paving_G": {
+      "sha256": "ad93f0fb02537e55c5cbe267665d9b466f47a1af25fa727024fd083501c8ece6",
+      "scope": "catalogued source candidates; areas may overlap; unverified materials"
+    }
+  },
+  "summary": {
+    "features": 418,
+    "categories": {
+      "animal_area": 25,
+      "attraction": 41,
+      "building": 81,
+      "facility": 42,
+      "landscape": 65,
+      "pedestrian_route": 114,
+      "road_or_service": 43,
+      "water": 7
+    },
+    "mapped_pedestrian_length_m": 7969.042,
+    "mapped_pedestrian_area_m2": 0,
+    "pedestrian_components_exact_node": 2,
+    "largest_component_nodes": 875,
+    "missing_ea_samples": 132,
+    "pedestrian_routes_absent_from_reference_routes_G": [
+      "way/489165567",
+      "way/1444845250"
+    ],
+    "holds": 0,
+    "existing_paving_candidate_summary": {
+      "plaza": {
+        "count": 36,
+        "source_area_m2_sum": 23169.41,
+        "invalid": 0
+      },
+      "photo_band": {
+        "count": 98,
+        "source_area_m2_sum": 3080.94,
+        "invalid": 0
+      },
+      "review": {
+        "count": 149,
+        "source_area_m2_sum": 8036.82,
+        "invalid": 0
+      },
+      "deck": {
+        "count": 18,
+        "source_area_m2_sum": 2234.07,
+        "invalid": 0
+      }
+    }
+  },
+  "limitations": [
+    "Park boundary is mapped way 131497532; not surveyed legal limits.",
+    "Only tagged OSM nodes/ways; multipolygon relations and unmapped plaza surfaces held for further research.",
+    "Coordinates are mapped, not survey measurements. EA terrain uses cell samples, not bridge decks/steps.",
+    "Presence in Routes_G is a source-ID comparison, not proof of game integration. Exact-node connectivity is not operational or playable connectivity. No geometry changes."
+  ],
+  "full_inventory_sha256": "9b766c13744dff4fe39195c6c0496bc0996ac3c9c1c7f4b3a94ebed5e12ec2f4",
+  "scope": "Summary of reproducible local inventory; full feature data retained in evidence pack."
+}

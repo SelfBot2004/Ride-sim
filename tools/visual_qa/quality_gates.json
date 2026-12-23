@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "scope": "Visual game recreation only; never certified ride controls.",
+ "score_rule": "Each checkpoint is pass=1, fail=0 or unknown=0, supported by a versioned artifact. A justified not-applicable checkpoint must be independently approved. All applicable critical gates and every category's Navigator-relative threshold must pass. An unknown Navigator baseline blocks completion.",
+ "categories": {
+   "geography_dimensions":{"weight":20,"checks":["shared_origin_and_scale","verified_site_siting","survey_or_multiview_dimensions","known_uncertainty_labelled"]},
+   "geometry_mechanical":{"weight":20,"checks":["reference_matched_silhouette","visible_mechanical_detail","component_placement","no_missing_defining_geometry"]},
+   "operation":{"weight":15,"checks":["complete_simulated_cycle","meaningful_controls","recovery_and_state_checks","fictional_control_disclaimer"]},
+   "materials":{"weight":15,"checks":["pbr_materials","authentic_colour_finish","texture_variation","asset_provenance"]},
+   "environment":{"weight":10,"checks":["terrain_contact","queue_station_connection","surrounding_reference_match","district_seam"]},
+   "animation":{"weight":10,"checks":["pivot_kinematics","smooth_motion","clearance_during_motion","loading_alignment"]},
+   "audio_lighting":{"weight":5,"checks":["lighting_reference_match","appropriate_audio","spatial_or_distance_behaviour"]},
+   "technical":{"weight":5,"checks":["no_render_import_errors","collision_verified","gameplay_regression","target_device_performance"]}
+ },
+ "critical_gates":["shared_origin","verified_layout","defining_geometry","safe_gameplay_collision","district_access","source_licence","actual_visual_review","simulated_operation_if_applicable"],
+ "allowed_status":["pass","fail","unknown","not_applicable"],
+ "evidence_required":{"pass":["path","sha256","method","artifact_version"],"not_applicable":["reason","review_evidence"]}
+}

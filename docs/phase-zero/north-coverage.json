@@ -1,0 +1,79 @@
+{
+  "scope": "Research survey coverage only: mapped OSM boundary, not certified legal or gameplay boundary. No modelling, no interpolation. Composite raster source index independently checked.",
+  "source": "Contains Environment Agency information \u00a9 Environment Agency copyright and/or database right 2022, Open Government Licence v3.0. \u00a9 OpenStreetMap contributors, ODbL.",
+  "previous_missing_area_m2": 8902.177816607058,
+  "remaining_missing_area_m2": 0.0,
+  "mapped_boundary_area_m2": 457537.0140589515,
+  "results": {
+    "dtm": {
+      "sha256": "361668c75a65397180a2884a26aa07504439475598e4c5585783fbbcd09791e4",
+      "download_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E%28477740%2C477900%29&subset=N%28480395%2C480510%29&format=image%2Ftiff",
+      "north_shape": [
+        115,
+        160
+      ],
+      "north_valid_cells": 18400,
+      "north_odn_range": [
+        19.825000762939453,
+        26.389999389648438
+      ],
+      "index_survey_date": "2021-04-18",
+      "index_polygon_id": "P_10747",
+      "index_park_overlap_pct": 99.99999999998072,
+      "index_source": "https://environment.data.gov.uk/KB6uNVj5ZcJr7jUP/ArcGIS/rest/services/LIDAR_Composite_Catalogues/FeatureServer/2",
+      "overlap_max_abs_m": 0.0,
+      "overlap_rmse_m": 0.0,
+      "mapped_park_cell_centres": 457536,
+      "valid_mapped_park_cell_centres": 457536,
+      "coverage_percent": 100.0,
+      "vrt": "dtm-park-research.vrt"
+    },
+    "first-dsm": {
+      "sha256": "0f92018515385dbf2595e15d65be94f5eb850add1811f5717382538b9aaa70c6",
+      "download_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E%28477740%2C477900%29&subset=N%28480395%2C480510%29&format=image%2Ftiff",
+      "north_shape": [
+        115,
+        160
+      ],
+      "north_valid_cells": 18400,
+      "north_odn_range": [
+        19.797000885009766,
+        38.5420036315918
+      ],
+      "index_survey_date": "2021-04-18",
+      "index_polygon_id": "P_10747",
+      "index_park_overlap_pct": 99.99999999998072,
+      "index_source": "https://environment.data.gov.uk/KB6uNVj5ZcJr7jUP/ArcGIS/rest/services/LIDAR_Composite_Catalogues/FeatureServer/0",
+      "overlap_max_abs_m": 0.00099945068359375,
+      "overlap_rmse_m": 0.0006896919677803078,
+      "mapped_park_cell_centres": 457536,
+      "valid_mapped_park_cell_centres": 457536,
+      "coverage_percent": 100.0,
+      "vrt": "first-dsm-park-research.vrt"
+    },
+    "last-dsm": {
+      "sha256": "18d4f691f80121dc9e8219f985b11304dece6fdd387288cbbe74ec5542d63e9d",
+      "download_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-last-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=9ba4d5ac-d596-445a-9056-dae3ddec0178__Lidar_Composite_Elevation_LZ_DSM_1m&subset=E%28477740%2C477900%29&subset=N%28480395%2C480510%29&format=image%2Ftiff",
+      "north_shape": [
+        115,
+        160
+      ],
+      "north_valid_cells": 18400,
+      "north_odn_range": [
+        19.795000076293945,
+        35.58500289916992
+      ],
+      "index_survey_date": "2021-04-18",
+      "index_polygon_id": "P_10747",
+      "index_park_overlap_pct": 99.99999999998072,
+      "index_source": "https://environment.data.gov.uk/KB6uNVj5ZcJr7jUP/ArcGIS/rest/services/LIDAR_Composite_Catalogues/FeatureServer/1",
+      "overlap_max_abs_m": 0.00099945068359375,
+      "overlap_rmse_m": 0.0007119525229014117,
+      "mapped_park_cell_centres": 457536,
+      "valid_mapped_park_cell_centres": 457536,
+      "coverage_percent": 100.0,
+      "vrt": "last-dsm-park-research.vrt"
+    }
+  },
+  "status": "PASS raster coverage for mapped park; park master pre-design remains HOLD pending geographic boundary/configuration, dated aerial imagery, paths, materials, and attractions dimensional gates."
+}

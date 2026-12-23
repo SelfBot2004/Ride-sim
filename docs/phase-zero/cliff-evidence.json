@@ -1,0 +1,343 @@
+{
+  "scope": "Survey and image evidence only, phase zero. No modeling, no real engineering or control inference.",
+  "lidar": {
+    "source": "Environment Agency raw survey SE7580_P_10747_20210418_20210418.laz, 2021-04-18; crop data stored in cliff-reference/cliff-2021-lidar-crop.npz",
+    "crop_sha256": "902b9f970bdd467381b714cc5bdaee4a1b6515660842184a0070f33959e91b93",
+    "origin_BNG_ODN": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "all_crop": {
+      "point_count": 6539,
+      "min_xyz": [
+        -48.834,
+        158.1048,
+        -0.43
+      ],
+      "max_xyz": [
+        -1.174,
+        206.0948,
+        59.71
+      ],
+      "span_xyz": [
+        47.66,
+        47.99,
+        60.14
+      ],
+      "bounding_box_xy_midpoint": [
+        -25.004,
+        182.0998
+      ],
+      "median_xyz": [
+        -22.894,
+        186.9748,
+        -0.04
+      ]
+    },
+    "crown_returns_58_60": {
+      "point_count": 19,
+      "min_xyz": [
+        -25.844,
+        181.7748,
+        58.08
+      ],
+      "max_xyz": [
+        -23.994,
+        184.7848,
+        59.71
+      ],
+      "span_xyz": [
+        1.85,
+        3.01,
+        1.63
+      ],
+      "bounding_box_xy_midpoint": [
+        -24.919,
+        183.2798
+      ],
+      "median_xyz": [
+        -25.464,
+        182.9948,
+        59.35
+      ]
+    },
+    "shaft_returns_12_50": {
+      "point_count": 109,
+      "min_xyz": [
+        -26.214,
+        182.0448,
+        12.37
+      ],
+      "max_xyz": [
+        -23.854,
+        184.7548,
+        49.0
+      ],
+      "span_xyz": [
+        2.36,
+        2.71,
+        36.63
+      ],
+      "bounding_box_xy_midpoint": [
+        -25.034,
+        183.3998
+      ],
+      "median_xyz": [
+        -24.754,
+        182.9148,
+        29.78
+      ]
+    },
+    "crown_return_odn_peak": 82.70999908447266,
+    "candidate_center_local_xy": [
+      -24.95,
+      183.25
+    ],
+    "candidate_minus_crown_bbox_midpoint_xy": [
+      -0.031,
+      -0.0298
+    ],
+    "confidence": "measured discrete returns; no camera triangulation. x/y spans are lower bounds of observed sampled extent, not exact full geometry. Surface uncertainty is not quantified without raw acquisition accuracy/coverage. Classification as class 5 does not establish vegetation identity here.",
+    "reported_centre_3x3_dtm_ODN_m": {
+      "min": 22.966001510620117,
+      "max": 23.04199981689453,
+      "median": 22.996000289916992
+    },
+    "peak_minus_center_dtm_range_m": [
+      59.667999267578125,
+      59.74399757385254
+    ],
+    "park_advertised_ride_height_m": 54.86,
+    "peak_vs_advertised_height_delta_m_range": [
+      4.807999267578126,
+      4.88399757385254
+    ]
+  },
+  "mapped_footprint": {
+    "source": "https://www.openstreetmap.org/way/188998538 (ODbL), existing 2021 EA lidar local raster references, project EPSG27700 ODN23; exact mapped footprint alignment, not a detailed queue boundary or structural plan",
+    "area_m2": 59.86586589630724,
+    "extent_m": [
+      8.834795186296105,
+      8.751434737234376
+    ],
+    "centroid_local_xy": [
+      -24.74370379437525,
+      182.12547669949527
+    ],
+    "centroid_BNG": [
+      477786.94031800475,
+      480187.9306663138
+    ],
+    "candidate_center_minus_footprint_centroid_m": [
+      -0.20629620562474926,
+      1.124523300504734
+    ],
+    "confidence": "mapped polygon, meter scale; mapping precision not stated; does not represent full queue/perimeter/foundation footprint"
+  },
+  "reference_collection": {
+    "manifest_counts": {
+      "independent photograph": 60,
+      "panorama face": 8,
+      "video keyframe": 216
+    },
+    "selected_rows_with_hashes": {
+      "independent photograph": 60,
+      "panorama face": 8,
+      "video keyframe": 216
+    },
+    "distinct_hashes": 284,
+    "note": "A unique file is not an independent camera center, especially frames/panoramas."
+  },
+  "photo_screen_geometry": {
+    "tpg-dsc_7396.jpg": {
+      "image_dimensions": [
+        900,
+        600
+      ],
+      "approx_pixel_tolerance": 6,
+      "picked_xy": {
+        "roof_left_observed": [
+          322,
+          240
+        ],
+        "roof_left_hip": [
+          376,
+          149
+        ],
+        "roof_apex": [
+          477,
+          99
+        ],
+        "roof_right_hip": [
+          587,
+          140
+        ],
+        "roof_right_observed": [
+          638,
+          257
+        ]
+      },
+      "comment": "Perspective-distorted roof outline; occluded edges retained as observed, no physical lengths inferred."
+    },
+    "tpg-dsc_7404.jpg": {
+      "image_dimensions": [
+        1100,
+        733
+      ],
+      "approx_pixel_tolerance": 8,
+      "picked_xy": {
+        "right_head_pad_left_top": [
+          612,
+          145
+        ],
+        "right_head_pad_right_top": [
+          811,
+          118
+        ],
+        "right_back_pad_upper_left": [
+          773,
+          221
+        ],
+        "right_back_pad_lower_left": [
+          768,
+          548
+        ]
+      },
+      "comment": "Oblique single image. Back pad length and head pad width in projection only; cannot infer true aspect ratio or dimensions without calibration."
+    }
+  },
+  "fit_reports": {
+    "fit/report.json": {
+      "cluster": "cliff",
+      "training": [
+        "385.jpg",
+        "389.jpg",
+        "391.jpg",
+        "393.jpg",
+        "397.jpg",
+        "399.jpg",
+        "401.jpg",
+        "405.jpg",
+        "407.jpg",
+        "409.jpg",
+        "413.jpg",
+        "415.jpg",
+        "417.jpg",
+        "421.jpg",
+        "423.jpg",
+        "425.jpg",
+        "429.jpg"
+      ],
+      "held_frames": [
+        387,
+        395,
+        403,
+        411,
+        419,
+        427
+      ],
+      "scope": "relative, no scaled or georegistered points accepted",
+      "registered": 8,
+      "points": 32,
+      "mean_error": 0.06960734895895475,
+      "heldouts": [
+        {
+          "name": "387.jpg",
+          "matches": 9,
+          "pass": false
+        },
+        {
+          "name": "395.jpg",
+          "matches": 12,
+          "pass": false
+        },
+        {
+          "name": "403.jpg",
+          "matches": 10,
+          "pass": false
+        },
+        {
+          "name": "411.jpg",
+          "matches": 8,
+          "pass": false
+        },
+        {
+          "name": "419.jpg",
+          "matches": 12,
+          "pass": false
+        },
+        {
+          "name": "427.jpg",
+          "matches": 12,
+          "pass": false
+        }
+      ],
+      "pass": false
+    },
+    "photo-fit/report.json": {
+      "scope": "Independent photographic rockery fit, different dates/zoom; no absolute scale",
+      "train": [
+        "archive-cliff-hanger-flamingo-land-2014-19065.jpg",
+        "tpg-dsc_7387.jpg",
+        "tpg-dsc_7392.jpg",
+        "tpg-dsc_7405.jpg",
+        "tpg-img_4126.jpg"
+      ],
+      "held": [
+        "tpg-img_4128.jpg",
+        "pedia-Cliff_Hanger_(Flamingo_Land)_2022_01.jpg"
+      ],
+      "pass": false,
+      "registered": 0,
+      "reason": "No stable 3-camera reconstruction"
+    },
+    "pano-fit/report.json": {
+      "scope": "Distinct 2019 panorama camera centres, known cube FOV 90\u00b0, no calibrated global orientation or absolute scale",
+      "train": [
+        "node52-c3-2500.jpg",
+        "node53-c3-2500.jpg",
+        "node58-c2-2500.jpg",
+        "node59-c2-2500.jpg"
+      ],
+      "held": [
+        "node54-c3-2500.jpg",
+        "node146-c1-2500.jpg"
+      ],
+      "pass": false,
+      "registered": 0,
+      "reason": "No stable 3-camera fit"
+    },
+    "K33 manual": {
+      "scope": "Single reference candidate camera fit on manually picked model correspondences, not triangulation or measured dimensions; camera and shape scale confounded. 9 training landmarks, 6 independent heldout feature landmarks. Original 1400x933 pixels.",
+      "file": "cliff-reference/photos/tpg-dsc_7404.jpg",
+      "training_median_px": 40.79331679582199,
+      "held_median_px": 63.51497391855146,
+      "held_errors_px": [
+        32.9677857284682,
+        76.19250225966427,
+        50.83744557743865,
+        42.77976951538854,
+        92.901325051102,
+        94.69135437296005
+      ],
+      "focal_px": 599.5318463761854,
+      "pass": false,
+      "criterion": "held median <15px and >=80% below20px (loose candidate check; not verification)"
+    }
+  },
+  "gate_status": {
+    "site_location_and_map_extent": "PASS bounded mapped footprint only",
+    "crown_return_height": "PASS discrete measured returns only; physical maximum and exact shape held",
+    "crown_silhouette": "HOLD independent camera fit; photographed angular overhang confirmed",
+    "shaft_and_lattice": "HOLD geometric spacing and members unverified; open metal lattice visually corroborated",
+    "carrier_layout": "PASS qualitative 4 banks x3 outward seats from curated references; exact dimensions and moving positions held",
+    "carrier_visual_dims": "HOLD K33 single photo test failed heldout; no absolute multi-view scale",
+    "rockery_arch_water_feature_and_dual_booths": "HOLD geometry, absolute elevations, later photographic corroboration; no stable 3-camera fit",
+    "queue_railing_path": "HOLD full footprint/elevation absent; viewed modern vlog overhead and panorama, no registration",
+    "materials": "HOLD physical calibration; texture/style only; period differences acknowledged",
+    "operational_animation": "HOLD game only; no validated movement profile",
+    "historical_layers": "HOLD 2014 photos distinct from modern; do not mix old queues or cladding",
+    "overall": "HOLD; enough for research blueprint envelope, insufficient for verified production/model dimensions"
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "unique_hashes": 284,
+  "counts": {
+    "independent photograph": 60,
+    "panorama face": 8,
+    "video keyframe": 216
+  },
+  "missing_or_corrupt": [],
+  "exact_duplicates": [],
+  "pano_distinct_nodes": [
+    "146",
+    "52",
+    "53",
+    "54",
+    "58",
+    "59"
+  ],
+  "lidar": {
+    "origin": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "npz_sha256": "902b9f970bdd467381b714cc5bdaee4a1b6515660842184a0070f33959e91b93",
+    "raw_total": 6539,
+    "within_5m": 366,
+    "high_returns": 21,
+    "max_z_local": 59.709999084472656,
+    "max_ODN": 82.70999908447266,
+    "annulus_5_to_12m_ground_class2_count": 244,
+    "ground_z_local_median": -0.07999999821186066,
+    "ground_z_local_p05_p95": [
+      -0.15000000596046448,
+      0.0284999993629753
+    ],
+    "roof_return_above_annulus_ground_m": 59.790000915527344,
+    "official_advertised_height_m": 54.86,
+    "interpretation": "Sparse crown returns not standard ride travel height. Datum and footprint verified; dimensions of individual mechanical parts not."
+  },
+  "previous_reports": {
+    "pano": {
+      "registered": 0,
+      "pass": false,
+      "reason": "No stable 3-camera fit"
+    },
+    "photos": {
+      "registered": 0,
+      "pass": false,
+      "reason": "No stable 3-camera reconstruction"
+    },
+    "video": {
+      "registered": 8,
+      "points": 32,
+      "pass": false,
+      "heldouts": [
+        {
+          "name": "387.jpg",
+          "matches": 9,
+          "pass": false
+        },
+        {
+          "name": "395.jpg",
+          "matches": 12,
+          "pass": false
+        },
+        {
+          "name": "403.jpg",
+          "matches": 10,
+          "pass": false
+        },
+        {
+          "name": "411.jpg",
+          "matches": 8,
+          "pass": false
+        },
+        {
+          "name": "419.jpg",
+          "matches": 12,
+          "pass": false
+        },
+        {
+          "name": "427.jpg",
+          "matches": 12,
+          "pass": false
+        }
+      ]
+    },
+    "k09_video": {
+      "registered": 7,
+      "points": 597,
+      "pass": false,
+      "heldouts": [
+        {
+          "name": "398.jpg",
+          "matches": 353,
+          "heldout": 106,
+          "median_px": 3.293273092299171,
+          "p90_px": 7.692195004108257,
+          "positive_depth": 106,
+          "under4_fraction": 0.6509433962264151,
+          "pass": false
+        },
+        {
+          "name": "418.jpg",
+          "matches": 225,
+          "heldout": 68,
+          "median_px": 1.4774615317750541,
+          "p90_px": 2.735904905410309,
+          "positive_depth": 68,
+          "under4_fraction": 0.9852941176470589,
+          "pass": true
+        }
+      ]
+    },
+    "carriage": {
+      "points": [
+        {
+          "feature": "back top",
+          "xyz_visual_candidate": [
+            1.75,
+            -0.73,
+            3.01
+          ],
+          "photo_px": [
+            508.2,
+            386.4
+          ],
+          "estimated_px": [
+            468.8787604744955,
+            375.54022019642224
+          ],
+          "error_px": 40.79331679582199,
+          "train": true
+        },
+        {
+          "feature": "back bottom",
+          "xyz_visual_candidate": [
+            1.75,
+            -0.73,
+            2.045
+          ],
+          "photo_px": [
+            520.8,
+            602.0
+          ],
+          "estimated_px": [
+            579.1628282821287,
+            626.0847870778334
+          ],
+          "error_px": 63.137126111930485,
+          "train": true
+        },
+        {
+          "feature": "handle",
+          "xyz_visual_candidate": [
+            2.01,
+            -0.73,
+            3.205
+          ],
+          "photo_px": [
+            310.79999999999995,
+            343.0
+          ],
+          "estimated_px": [
+            362.2458702718259,
+            338.28408560171476
+          ],
+          "error_px": 51.66156614580608,
+          "train": true
+        },
+        {
+          "feature": "head centre",
+          "xyz_visual_candidate": [
+            2.16,
+            -0.73,
+            3.045
+          ],
+          "photo_px": [
+            326.2,
+            385.0
+          ],
+          "estimated_px": [
+            338.79946864734865,
+            415.4651979419578
+          ],
+          "error_px": 32.9677857284682,
+          "train": false
+        },
+        {
+          "feature": "seat front",
+          "xyz_visual_candidate": [
+            2.26,
+            -0.73,
+            1.93
+          ],
+          "photo_px": [
+            413.0,
+            743.4
+          ],
+          "estimated_px": [
+            486.6033202174153,
+            763.0938735032388
+          ],
+          "error_px": 76.19250225966427,
+          "train": false
+        },
+        {
+          "feature": "back top",
+          "xyz_visual_candidate": [
+            1.75,
+            0.0,
+            3.01
+          ],
+          "photo_px": [
+            732.1999999999999,
+            319.2
+          ],
+          "estimated_px": [
+            653.796278661771,
+            335.7101260621335
+          ],
+          "error_px": 80.12320376938378,
+          "train": true
+        },
+        {
+          "feature": "back bottom",
+          "xyz_visual_candidate": [
+            1.75,
+            0.0,
+            2.045
+          ],
+          "photo_px": [
+            740.5999999999999,
+            656.5999999999999
+          ],
+          "estimated_px": [
+            754.8809767989702,
+            651.4053110137079
+          ],
+          "error_px": 15.196417077621673,
+          "train": true
+        },
+        {
+          "feature": "handle",
+          "xyz_visual_candidate": [
+            2.01,
+            0.0,
+            3.205
+          ],
+          "photo_px": [
+            554.4,
+            282.79999999999995
+          ],
+          "estimated_px": [
+            551.3708048104552,
+            276.69106594309676
+          ],
+          "error_px": 6.8187314661858505,
+          "train": true
+        },
+        {
+          "feature": "head centre",
+          "xyz_visual_candidate": [
+            2.16,
+            0.0,
+            3.045
+          ],
+          "photo_px": [
+            558.5999999999999,
+            337.4
+          ],
+          "estimated_px": [
+            529.1088877413396,
+            378.80917978644504
+          ],
+          "error_px": 50.83744557743865,
+          "train": false
+        },
+        {
+          "feature": "seat front",
+          "xyz_visual_candidate": [
+            2.26,
+            0.0,
+            1.93
+          ],
+          "photo_px": [
+            644.0,
+            807.8
+          ],
+          "estimated_px": [
+            678.1012663594479,
+            833.6304531991166
+          ],
+          "error_px": 42.77976951538854,
+          "train": false
+        },
+        {
+          "feature": "back top",
+          "xyz_visual_candidate": [
+            1.75,
+            0.73,
+            3.01
+          ],
+          "photo_px": [
+            1040.2,
+            287.0
+          ],
+          "estimated_px": [
+            984.9007330525793,
+            264.3922665323936
+          ],
+          "error_px": 59.742100209688225,
+          "train": true
+        },
+        {
+          "feature": "back bottom",
+          "xyz_visual_candidate": [
+            1.75,
+            0.73,
+            2.045
+          ],
+          "photo_px": [
+            1041.6,
+            683.1999999999999
+          ],
+          "estimated_px": [
+            1035.7472856409331,
+            691.8774088353622
+          ],
+          "error_px": 10.466694294993506,
+          "train": true
+        },
+        {
+          "feature": "handle",
+          "xyz_visual_candidate": [
+            2.01,
+            0.73,
+            3.205
+          ],
+          "photo_px": [
+            914.1999999999999,
+            142.79999999999998
+          ],
+          "estimated_px": [
+            940.8901901783934,
+            149.83484141137114
+          ],
+          "error_px": 27.601725406973237,
+          "train": true
+        },
+        {
+          "feature": "head centre",
+          "xyz_visual_candidate": [
+            2.16,
+            0.73,
+            3.045
+          ],
+          "photo_px": [
+            905.8,
+            212.79999999999998
+          ],
+          "estimated_px": [
+            937.3689652247655,
+            300.1730887109301
+          ],
+          "error_px": 92.901325051102,
+          "train": false
+        },
+        {
+          "feature": "seat front",
+          "xyz_visual_candidate": [
+            2.26,
+            0.73,
+            1.93
+          ],
+          "photo_px": [
+            992.5999999999999,
+            870.8
+          ],
+          "estimated_px": [
+            1022.7278636785189,
+            960.5706211583392
+          ],
+          "error_px": 94.69135437296005,
+          "train": false
+        }
+      ],
+      "pass": false,
+      "held_median_px": 63.51497391855146,
+      "criterion": "held median <15px and >=80% below20px (loose candidate check; not verification)"
+    }
+  },
+  "manual_visible_landmark_check": {
+    "measure": "red band vertical image span / crown-to-lower-red-boundary span",
+    "observations": [
+      {
+        "view": "node59-c2",
+        "y_pixels_850": {
+          "crown_tip": 100,
+          "upper_red_boundary": 396,
+          "lower_red_boundary": 420
+        },
+        "ratio": 0.075,
+        "conservative_interval": [
+          0.06172839506172839,
+          0.08860759493670886
+        ]
+      },
+      {
+        "view": "node54-c3",
+        "y_pixels_850": {
+          "crown_tip": 95,
+          "upper_red_boundary": 360,
+          "lower_red_boundary": 382
+        },
+        "ratio": 0.07665505226480836,
+        "conservative_interval": [
+          0.061855670103092786,
+          0.09187279151943463
+        ]
+      }
+    ],
+    "interval_overlap": [
+      0.061855670103092786,
+      0.08860759493670886
+    ],
+    "scope": "Relative proportional check only. Camera cube faces appear level; depth offsets, perspective, occlusion and image picking can bias ratio. No metric scale or structural location inferred; no modelling authorization."
+  }
+}

@@ -1,0 +1,1129 @@
+{
+  "schema_version": 1,
+  "baseline": "modern official published 2026 season roster, not a same-day operating schedule; exact layout epoch and as-built siting pending",
+  "checked_date": "2026-12-23",
+  "park_status": {
+    "source_url": "https://www.flamingoland.co.uk/",
+    "claim": "Park reports theme park closed for 2026 season, Christmas event open; listed does not mean currently operating."
+  },
+  "mapping_source": {
+    "path": "park-main/k05-osm-map.xml",
+    "licence": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "use": "geographic cross-check only, not live status"
+  },
+  "inventory": [
+    {
+      "name": "Sik",
+      "district": "Metropolis",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/",
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/sik/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "1385649465",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/1385649465"
+        },
+        {
+          "id": "1394023124",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394023124"
+        },
+        {
+          "id": "1394023125",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394023125"
+        },
+        {
+          "id": "1394023126",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394023126"
+        },
+        {
+          "id": "1394023127",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394023127"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": "opened summer 2022",
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Mumbo Jumbo",
+      "district": "The Lost Kingdom",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875702540",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/875702540"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Cliff Hanger",
+      "district": "Riverside One",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "188998538",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/188998538"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Pterodactyl",
+      "district": "Dino-Stone Park",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875447402",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/875447402"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Hero",
+      "district": "Flamingo 1",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875702539",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875702539"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Velocity",
+      "district": "Flamingo 1",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/",
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/velocity/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875702547",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/875702547"
+        },
+        {
+          "id": "1394019698",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394019698"
+        },
+        {
+          "id": "1394019699",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394019699"
+        },
+        {
+          "id": "1394019700",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394019700"
+        },
+        {
+          "id": "1394019701",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394019701"
+        }
+      ],
+      "operating_status": "official page states temporarily closed for maintenance",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Navigator",
+      "district": "Flamingo 1",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "188999243",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/188999243"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Kumali",
+      "district": "The Lost Kingdom",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/thrill-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "8149349361",
+          "type": "node",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/node/8149349361"
+        },
+        {
+          "id": "877268643",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/877268643"
+        },
+        {
+          "id": "1394026547",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026547"
+        },
+        {
+          "id": "1394026548",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026548"
+        },
+        {
+          "id": "1394026549",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026549"
+        },
+        {
+          "id": "1394026550",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026550"
+        },
+        {
+          "id": "1394026551",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026551"
+        },
+        {
+          "id": "1394026552",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1394026552"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Muddy Duck Tractor Ride",
+      "district": "Muddy Duck Farm",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875487618",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875487618"
+        },
+        {
+          "id": "875487619",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875487619"
+        },
+        {
+          "id": "875538546",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/875538546"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Little Monsters Wacky Races",
+      "district": "Muddy Duck Farm",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189465553",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/189465553"
+        },
+        {
+          "id": "189467500",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/189467500"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Mischief Mansion",
+      "district": "Muddy Duck Farm",
+      "kind": "dark ride",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189467498",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/189467498"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Twistosaurus",
+      "district": "Dino-Stone Park",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "877268644",
+          "type": "way",
+          "version": "5",
+          "url": "https://www.openstreetmap.org/way/877268644"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Cyclosoar",
+      "district": "Dino-Stone Park",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875702553",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875702553"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Zooom",
+      "district": "Swoosh!",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "877268647",
+          "type": "way",
+          "version": "5",
+          "url": "https://www.openstreetmap.org/way/877268647"
+        },
+        {
+          "id": "1394048799",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/1394048799"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Voodoo",
+      "district": "The Lost Kingdom",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875606196",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875606196"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Balloon Race",
+      "district": "Riverside One",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875447368",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875447368"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Splash Battle",
+      "district": "Splosh!",
+      "kind": "water",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "876060842",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/876060842"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Gallopers",
+      "district": "Metropolis",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875487623",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875487623"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Flamingo 1",
+      "district": "Flamingo 1",
+      "kind": "race",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/family-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875447373",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875447373"
+        },
+        {
+          "id": "1444855897",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1444855897"
+        },
+        {
+          "id": "1444855898",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/1444855898"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Jungle Carousel",
+      "district": "Children’s Planet",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189467501",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/189467501"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Official category and ride restrictions disagree on district: latter Muddy Duck Farm; verify against geographic data."
+    },
+    {
+      "name": "Helitoys",
+      "district": "Muddy Duck Farm",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189467503",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/189467503"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Vortex",
+      "district": "Flamingo 1",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875447369",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875447369"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Frog Hopper",
+      "district": "Flamingo 1",
+      "kind": "flat",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875606192",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875606192"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Runaway Train",
+      "district": "Muddy Duck Farm",
+      "kind": "coaster",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "877268646",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/877268646"
+        },
+        {
+          "id": "1444860589",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/1444860589"
+        },
+        {
+          "id": "1444860590",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1444860590"
+        },
+        {
+          "id": "1444860591",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/1444860591"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "HMS Bouncy",
+      "district": "Flamingo 1",
+      "kind": "play",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/kids-rides/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "8173429100",
+          "type": "node",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/node/8173429100"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Children’s Planet",
+      "district": "Children’s Planet",
+      "kind": "play",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/"
+      ],
+      "mapped_objects": [],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Peter Rabbit Adventure",
+      "district": "Mansion House Area",
+      "kind": "play",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "1075280414",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1075280414"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Dino-Stone Park",
+      "district": "Dino-Stone Park",
+      "kind": "district attraction",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/"
+      ],
+      "mapped_objects": [],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Pirates of Zanzibar",
+      "district": "Mansion House Area",
+      "kind": "show",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875702542",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875702542"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Splish Splosh",
+      "district": "Splosh!",
+      "kind": "water",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "876060839",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/876060839"
+        },
+        {
+          "id": "11928641",
+          "type": "relation",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/relation/11928641"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Daktari Express",
+      "district": "The Lost Kingdom",
+      "kind": "transport",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/getting-around/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189083572",
+          "type": "way",
+          "version": "10",
+          "url": "https://www.openstreetmap.org/way/189083572"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Zoo Monorail",
+      "district": "Zoo",
+      "kind": "transport",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/getting-around/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189081982",
+          "type": "way",
+          "version": "7",
+          "url": "https://www.openstreetmap.org/way/189081982"
+        },
+        {
+          "id": "189083574",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/189083574"
+        },
+        {
+          "id": "1328372237",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/1328372237"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "People Mover",
+      "district": "Flamingo 1",
+      "kind": "transport",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/getting-around/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875447413",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875447413"
+        },
+        {
+          "id": "189091365",
+          "type": "way",
+          "version": "9",
+          "url": "https://www.openstreetmap.org/way/189091365"
+        },
+        {
+          "id": "189091367",
+          "type": "way",
+          "version": "8",
+          "url": "https://www.openstreetmap.org/way/189091367"
+        },
+        {
+          "id": "875447414",
+          "type": "way",
+          "version": "1",
+          "url": "https://www.openstreetmap.org/way/875447414"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": null
+    },
+    {
+      "name": "Lost River Ride",
+      "district": "The Lost Kingdom",
+      "kind": "water",
+      "roster_evidence": "officially_listed",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/plan-your-visit/ride-restrictions/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "189087337",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/189087337"
+        },
+        {
+          "id": "189087352",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/189087352"
+        },
+        {
+          "id": "189087356",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/189087356"
+        },
+        {
+          "id": "875702558",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/875702558"
+        },
+        {
+          "id": "11922550",
+          "type": "relation",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/relation/11922550"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Restriction list and mapped relation; absent from family category listing; verify onsite season status."
+    },
+    {
+      "name": "Dino Roller",
+      "district": "Dino-Stone Park",
+      "kind": "coaster",
+      "roster_evidence": "officially_described",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/dino-stone-park/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "877268645",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/877268645"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Individual ride status unclear; Dino-Stone area page says temporarily closed."
+    },
+    {
+      "name": "Dino Dig",
+      "district": "Dino-Stone Park",
+      "kind": "play",
+      "roster_evidence": "officially_described",
+      "source_urls": [
+        "https://www.flamingoland.co.uk/theme-park/other-attractions/dino-stone-park/"
+      ],
+      "mapped_objects": [
+        {
+          "id": "875487613",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875487613"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Individual ride status unclear; Dino-Stone area page says temporarily closed."
+    },
+    {
+      "name": "Go Gator",
+      "district": "Muddy Duck Farm",
+      "kind": "coaster",
+      "roster_evidence": "mapped_only",
+      "source_urls": [],
+      "mapped_objects": [
+        {
+          "id": "877268642",
+          "type": "way",
+          "version": "2",
+          "url": "https://www.openstreetmap.org/way/877268642"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Local OSM mapping, not authoritative current roster."
+    },
+    {
+      "name": "Swoosh Air",
+      "district": "Swoosh!",
+      "kind": "flat",
+      "roster_evidence": "mapped_only",
+      "source_urls": [],
+      "mapped_objects": [
+        {
+          "id": "189084246",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/189084246"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Local OSM mapping, not authoritative current roster."
+    },
+    {
+      "name": "Pink Elephants",
+      "district": "unknown",
+      "kind": "flat",
+      "roster_evidence": "mapped_only",
+      "source_urls": [],
+      "mapped_objects": [
+        {
+          "id": "875487607",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875487607"
+        }
+      ],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Local OSM mapping, not authoritative current roster."
+    },
+    {
+      "name": "Cable cars",
+      "district": "unknown",
+      "kind": "transport",
+      "roster_evidence": "requested_unresolved",
+      "source_urls": [],
+      "mapped_objects": [],
+      "operating_status": "unknown",
+      "installation_date": null,
+      "exact_dimensions": "unknown",
+      "notes": "Do not conflate Cyclosoar or Zoo Monorail without matching identity."
+    }
+  ],
+  "historical_candidates": [
+    {
+      "name": "Flip Flop",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [
+        {
+          "id": "189084247",
+          "type": "way",
+          "version": "6",
+          "url": "https://www.openstreetmap.org/way/189084247"
+        }
+      ],
+      "evidence": "Independent removal report; modern official/map conflict must not activate geometry. Verify dates and footprint against historic sources.",
+      "reported_removed": "2026-02",
+      "secondary_source_url": "https://www.themeparks-uk.com/uk-theme-park-news/flamingo-land-resort-removes-three-classic-attractions-from-theme-park"
+    },
+    {
+      "name": "Corkscrew",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [],
+      "evidence": "User requested legacy coaster; dates and footprints need source verification."
+    },
+    {
+      "name": "The Bullet",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [],
+      "evidence": "User requested legacy coaster; dates and footprints need source verification."
+    },
+    {
+      "name": "Magnum Force",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [],
+      "evidence": "User requested legacy coaster; dates and footprints need source verification."
+    },
+    {
+      "name": "Rotataur",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [
+        {
+          "id": "875447408",
+          "type": "way",
+          "version": "4",
+          "url": "https://www.openstreetmap.org/way/875447408"
+        }
+      ],
+      "reported_removed": "2026-02",
+      "secondary_source_url": "https://www.themeparks-uk.com/uk-theme-park-news/flamingo-land-resort-removes-three-classic-attractions-from-theme-park",
+      "evidence": "Independent removal report; modern official/map conflict must not activate geometry. Verify dates and footprint against historic sources."
+    },
+    {
+      "name": "Teacups",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [
+        {
+          "id": "875487606",
+          "type": "way",
+          "version": "3",
+          "url": "https://www.openstreetmap.org/way/875487606"
+        }
+      ],
+      "reported_removed": "2026-02",
+      "secondary_source_url": "https://www.themeparks-uk.com/uk-theme-park-news/flamingo-land-resort-removes-three-classic-attractions-from-theme-park",
+      "evidence": "Independent removal report; modern official/map conflict must not activate geometry. Verify dates and footprint against historic sources."
+    },
+    {
+      "name": "Cycle Monorail",
+      "layer": "historical_candidate",
+      "enabled_in_modern": false,
+      "installation_date": null,
+      "removal_date": null,
+      "mapped_objects": [],
+      "reported_removed": "2018",
+      "secondary_source_url": "https://themeparkarchive.com/parks/flamingo-land/cycle-monorail",
+      "evidence": "Independent removal report; modern official/map conflict must not activate geometry. Verify dates and footprint against historic sources."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "opencv": "4.11.0",
+  "scope": "Independent automatic pairwise calibrated-relative 90-degree cube fit, train/holdout; broad ride ROI; not absolute or manually verified structural landmarks",
+  "pairs": [
+    {
+      "views": [
+        "node52-c3",
+        "node53-c3"
+      ],
+      "mutual_ratio_matches": 31,
+      "training_cheiral_inliers": 12,
+      "holdout_n": 10,
+      "holdout_sampson_median_px": 1.5894135522869746,
+      "holdout_under2_fraction": 0.5,
+      "ride_holdout_n": 6,
+      "ride_under2_n": 5,
+      "ride_cheiral_angle_gt3_n": 5,
+      "ride_angle_deg_median": 19.52000146692981,
+      "status": "HOLD",
+      "reason": "two-view relative only; unverified exact landmark identity, no metric or third-view closure"
+    },
+    {
+      "views": [
+        "node52-c3",
+        "node58-c2"
+      ],
+      "mutual_ratio_matches": 21,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node52-c3",
+        "node59-c2"
+      ],
+      "mutual_ratio_matches": 12,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node52-c3",
+        "node54-c3"
+      ],
+      "mutual_ratio_matches": 13,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node52-c3",
+        "node146-c1"
+      ],
+      "mutual_ratio_matches": 9,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node53-c3",
+        "node58-c2"
+      ],
+      "mutual_ratio_matches": 12,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node53-c3",
+        "node59-c2"
+      ],
+      "mutual_ratio_matches": 11,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node53-c3",
+        "node54-c3"
+      ],
+      "mutual_ratio_matches": 21,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node53-c3",
+        "node146-c1"
+      ],
+      "mutual_ratio_matches": 13,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node58-c2",
+        "node59-c2"
+      ],
+      "mutual_ratio_matches": 14,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node58-c2",
+        "node54-c3"
+      ],
+      "mutual_ratio_matches": 15,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node58-c2",
+        "node146-c1"
+      ],
+      "mutual_ratio_matches": 4,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node59-c2",
+        "node54-c3"
+      ],
+      "mutual_ratio_matches": 7,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node59-c2",
+        "node146-c1"
+      ],
+      "mutual_ratio_matches": 14,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    },
+    {
+      "views": [
+        "node54-c3",
+        "node146-c1"
+      ],
+      "mutual_ratio_matches": 10,
+      "status": "HOLD",
+      "reason": "insufficient matches"
+    }
+  ]
+}

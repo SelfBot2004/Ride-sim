@@ -1,0 +1,113 @@
+{
+  "subject": "Cliff Hanger visual game recreation",
+  "policy": "PRE-DESIGN; HOLD prevents modelling. This does not classify real ride engineering or operation.",
+  "gates": {
+    "reference_integrity": {
+      "status": "PASS",
+      "reason": "284 curated manifest image byte hashes and dimensions matched, no byte-identical duplicate; perceptual uniqueness not independently fully reviewed",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        }
+      ]
+    },
+    "coordinate_datum": {
+      "status": "PASS",
+      "reason": "Raw LiDAR crop origin verified BNG E477811.684 N480005.805 ODN23; no exact rock or structure dimensions implied",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        }
+      ]
+    },
+    "reference_epoch": {
+      "status": "HOLD",
+      "reason": "Mixed 2019 panorama, 2021 survey, 2022 photos, 2024 video and 2025 images; choose and independently confirm consistent as-built modelling epoch",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        }
+      ]
+    },
+    "component_coverage": {
+      "status": "HOLD",
+      "reason": "Coverage has no independently verified component-by-component availability and dimensional map; crown/rockery/booths/loading/hidden internals not proven complete",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        }
+      ]
+    },
+    "tool_smoke": {
+      "status": "PASS",
+      "reason": "OpenCV and PyCOLMAP triangulation, SciPy optimization agree on synthetic known point; exact scoped versions recorded",
+      "evidence": [
+        {
+          "path": "tool_smoke.json",
+          "sha256": "a6796378d6a6f544355183c8759455cf91470da784cfba00cfb409238f0ea00c",
+          "method": "Synthetic ground-truth camera triangulation and optimization"
+        }
+      ]
+    },
+    "metric_multiview": {
+      "status": "HOLD",
+      "reason": "Best panorama pair yielded 31 mutual matches; 5 cheiral ride ROI points, no independent scale, no third registered view, feature identities unverified",
+      "evidence": [
+        {
+          "path": "pair_results.json",
+          "sha256": "28afc578584d755f90e1e6bc363ddc16fc6afcaba0ece81fe936ab96e1b89b6e",
+          "method": "Independent SIFT pair train/holdout with calibrated cube intrinsics"
+        }
+      ]
+    },
+    "independent_dimensions": {
+      "status": "HOLD",
+      "reason": "Relative red-band ratios comparable, lidar roof return is independent terrain measurement but not a corroborated design dimension",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        }
+      ]
+    },
+    "heldout_verification": {
+      "status": "HOLD",
+      "reason": "Independent pair 50% under 2px, previous 2019 and gallery 0 cameras, prior video heldouts fail, K33 63.51px median",
+      "evidence": [
+        {
+          "path": "evidence_audit.json",
+          "sha256": "4f26c673463e59bc421a59a12468771263ad4810d4067bc7442a5cb23aeed4dd",
+          "method": "Actual SHA256s/dimension checks and independent LiDAR crop statistics"
+        },
+        {
+          "path": "pair_results.json",
+          "sha256": "28afc578584d755f90e1e6bc363ddc16fc6afcaba0ece81fe936ab96e1b89b6e",
+          "method": "Independent SIFT pair train/holdout with calibrated cube intrinsics"
+        }
+      ]
+    },
+    "licence_and_attribution": {
+      "status": "HOLD",
+      "reason": "Reference private and cited, no final asset licence register reviewed",
+      "evidence": []
+    }
+  },
+  "metric_multiview": {
+    "independent_camera_centres": 2,
+    "held_out_camera_centres": 0,
+    "metric_scale_verified": false,
+    "georegistered": false,
+    "distinct_physical_landmarks": 0
+  },
+  "dimensions": [],
+  "next_step": "Find static physical correspondences in \u22653 separated views plus untouched heldout, georegister via independent surveyed anchors, report per-component uncertainties and confirm modern reference epoch. Do not fit model to conflicting dimensions."
+}

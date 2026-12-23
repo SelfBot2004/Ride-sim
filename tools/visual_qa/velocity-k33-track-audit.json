@@ -1,0 +1,184 @@
+{
+  "scope": "game-art geometric consistency only; does not establish as-built ride geometry, operational safety or reference fit",
+  "samples": 2605,
+  "duplicate_closing_sample": false,
+  "closed_requested": true,
+  "modeled_length_m": 659.0713702467235,
+  "centerline_spacing_m": {
+    "min": 0.1611619562478481,
+    "median": 0.2517028412964484,
+    "p95": 0.27799423753439423,
+    "max": 0.29066472258591597
+  },
+  "rail_pair_spacing_m": {
+    "min": 1.0199860308193625,
+    "median": 1.01999997842975,
+    "p95": 1.0200057156372992,
+    "max": 1.0200131402070272
+  },
+  "pair_perpendicular_error_deg": {
+    "min": 1.4486212238288937e-07,
+    "median": 0.00025546657997309167,
+    "p95": 0.002011109598968734,
+    "max": 0.07775610545202664
+  },
+  "local_tangent_change_deg": {
+    "min": 0.0029233225858556608,
+    "median": 0.45096404162211234,
+    "p95": 1.5471022274460025,
+    "max": 5.718279723638781
+  },
+  "local_transported_roll_step_deg": {
+    "min": 1.1168435428471955e-07,
+    "median": 0.10693281896571209,
+    "p95": 0.6258736718959343,
+    "max": 1.059909974595995
+  },
+  "end_center_gap_m": 0.2541199264335461,
+  "largest_roll_steps": [
+    {
+      "sample": 891,
+      "xyz": [
+        -182.77651977539062,
+        -8.320284605026245,
+        4.257607936859131
+      ],
+      "signed_deg": 1.059909974595995
+    },
+    {
+      "sample": 890,
+      "xyz": [
+        -182.55029296875,
+        -8.42397596154894,
+        4.312636852264404
+      ],
+      "signed_deg": 1.0586577031305036
+    },
+    {
+      "sample": 892,
+      "xyz": [
+        -183.00045776367188,
+        -8.212247610092163,
+        4.203751921653748
+      ],
+      "signed_deg": 1.0523819260592535
+    },
+    {
+      "sample": 889,
+      "xyz": [
+        -182.32176208496094,
+        -8.523368835449219,
+        4.368846893310547
+      ],
+      "signed_deg": 1.0478504241431088
+    },
+    {
+      "sample": 893,
+      "xyz": [
+        -183.2221221923828,
+        -8.099990844726562,
+        4.151063919067383
+      ],
+      "signed_deg": 1.0406963971888823
+    },
+    {
+      "sample": 888,
+      "xyz": [
+        -182.09103393554688,
+        -8.618560791015625,
+        4.426244735717773
+      ],
+      "signed_deg": 1.0317992695218698
+    },
+    {
+      "sample": 894,
+      "xyz": [
+        -183.44158935546875,
+        -7.983685493469238,
+        4.099549770355225
+      ],
+      "signed_deg": 1.0263648059781811
+    },
+    {
+      "sample": 887,
+      "xyz": [
+        -181.85816955566406,
+        -8.709641456604004,
+        4.484812259674072
+      ],
+      "signed_deg": 1.0128278481215227
+    }
+  ],
+  "spine_center_offset_m": {
+    "min": 0.3999925700014291,
+    "median": 0.40000000867192104,
+    "p95": 0.40000236347946505,
+    "max": 0.4000069951784532
+  },
+  "spine_lateral_offset_m": {
+    "min": 9.424951652440992e-10,
+    "median": 5.017889934677555e-07,
+    "p95": 4.524232562912174e-06,
+    "max": 8.051174370471426e-06
+  },
+  "ring_topology": {
+    "Running rail L": {
+      "vertex_count": 36470,
+      "ring_count": 2605,
+      "closing_ring_edges": 14,
+      "nonadjacent_nonclosing_ring_edges": 0,
+      "adjacent_ring_edges": 36456,
+      "within_ring_edges": 36470
+    },
+    "Running rail R": {
+      "vertex_count": 36470,
+      "ring_count": 2605,
+      "closing_ring_edges": 14,
+      "nonadjacent_nonclosing_ring_edges": 0,
+      "adjacent_ring_edges": 36456,
+      "within_ring_edges": 36470
+    },
+    "Central tubular spine": {
+      "vertex_count": 41680,
+      "ring_count": 2605,
+      "closing_ring_edges": 16,
+      "nonadjacent_nonclosing_ring_edges": 0,
+      "adjacent_ring_edges": 41664,
+      "within_ring_edges": 41680
+    }
+  },
+  "crossmember_visual_mesh": {
+    "mesh_components": 903,
+    "vertices_per_component": {
+      "min": 8.0,
+      "median": 8.0,
+      "p95": 8.0,
+      "max": 8.0
+    },
+    "component_lateral_span_m": {
+      "min": 1.059989115306223,
+      "median": 1.060000684203704,
+      "p95": 1.0600101389917171,
+      "max": 1.0600241211934076
+    },
+    "nearest_center_sample_distance_m": {
+      "min": 0.19249402756859454,
+      "median": 0.19250000417702004,
+      "p95": 0.19250167612723246,
+      "max": 0.19250541325342166
+    },
+    "spacing_along_centerline_m": {
+      "min": 0.49787927250802966,
+      "median": 0.7511662450347103,
+      "p95": 0.8364543748984857,
+      "max": 0.9555670796435152
+    },
+    "note": "Pure mesh grouping and spacing statistics; excludes classification of real track hardware or geometry acceptance."
+  },
+  "model": "Flamingo-Park-K33.blend",
+  "mesh_objects": [
+    "Running rail L",
+    "Running rail R",
+    "Central tubular spine"
+  ]
+}

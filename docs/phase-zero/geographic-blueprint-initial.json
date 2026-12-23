@@ -1,0 +1,536 @@
+{
+  "gate": "HOLD",
+  "coordinate_frame": {
+    "origin_BNG_ODN_m": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "horizontal": "EPSG27700 OSGB36 British National Grid via exact local OSTN15 grid",
+    "vertical": "ODN m; local up = ODN - 23",
+    "local_east_north_up": "x east, y north, z up for Blender source; game adapter may remap axes",
+    "coordinate_roundtrip_max_m": 2.10837115024622e-09
+  },
+  "boundaries": {
+    "osm_way_131497532": {
+      "status": "mapped resort boundary not legal boundary",
+      "bbox_BNG": [
+        477581.567,
+        479434.5,
+        478363.065,
+        480498.749
+      ],
+      "area_m2": 457537.014
+    },
+    "proposal_E": {
+      "status": "proposed scope only, not approved survey boundary",
+      "bbox_BNG": [
+        477588.42,
+        479476.415,
+        478322.0,
+        480302.825
+      ],
+      "area_m2": 404981.548,
+      "reported_area_m2": 405209,
+      "intersection_osm_m2": 376593.435
+    }
+  },
+  "current_survey": {
+    "effective_date": "2021-04-18",
+    "verified_source": {
+      "title": "EA LIDAR Composite DTM 2022, 1m",
+      "metadata": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+      "wcs": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs",
+      "coverage_id": "13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m",
+      "bbox_osgb": [
+        477350,
+        479400,
+        478450,
+        480400
+      ],
+      "index": {
+        "filename": "F_DTM_P_10747",
+        "tilename": "n/a",
+        "polygon_id": "P_10747",
+        "resolution": 1,
+        "year": "2021",
+        "od_dtm_fn": "NP 1m DTM tiles (5x5km)",
+        "sd_flown": "2021-04-18T00:00:00Z",
+        "ed_flown": "2021-04-18T00:00:00Z",
+        "gdb_geomattr_data": null
+      },
+      "shape": [
+        1000,
+        1100
+      ],
+      "valid_cells": 1100000,
+      "min_max_ODN_m": [
+        18.31100082397461,
+        44.1150016784668
+      ],
+      "resolution_m": 1,
+      "source_vertical_accuracy_rmse_m": 0.15,
+      "max_abs_diff_previous_m": 0.00099945068359375,
+      "rmse_against_previous_m": 0.0006898728315718472,
+      "asset": "verified-2021-ground-1m.tif",
+      "sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302"
+    },
+    "rasters": {
+      "verified-2021-ground-1m.tif": {
+        "file": "park-main/survey-qa/verified-2021-ground-1m.tif",
+        "sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          1000,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 1100000,
+        "range_m": [
+          18.31100082397461,
+          44.1150016784668
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "historic-dtm-2014-half-metre.tif": {
+        "file": "park-main/survey-qa/historic-dtm-2014-half-metre.tif",
+        "sha256": "c523574ef2efddf198a11eb2c3e7fd01b3795b8a8b4f8c46269f92b68783bebd",
+        "epsg": 27700,
+        "crs_evidence": "legacy WKT matched EPSG27700 at 90 confidence; historical datum differences retained",
+        "shape": [
+          2000,
+          2200
+        ],
+        "cell_size_m": 0.5,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 4400000,
+        "range_m": [
+          19.740589141845703,
+          43.2599983215332
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "Terrain_ODN.tif": {
+        "file": "velocity-recovery/Prior/E/Terrain_ODN.tif",
+        "sha256": "a5723925d462384f47330b0d754e98b132129319706bd936d1aa90748fc78009",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          1000,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 1100000,
+        "range_m": [
+          18.31100082397461,
+          44.1150016784668
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "First_return_ODN.tif": {
+        "file": "velocity-recovery/Prior/E/First_return_ODN.tif",
+        "sha256": "05b04d9512cfb01f2a6c7f80657feafde0fc86eea1216170ab5f1ad3eee748f5",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          1000,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 1100000,
+        "range_m": [
+          19.485000610351562,
+          82.68800354003906
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "Last_return_ODN.tif": {
+        "file": "velocity-recovery/Prior/E/Last_return_ODN.tif",
+        "sha256": "9b7ecf3826a0f4e2932f40da7a132f13fb82d47edbd88a8d4ee28ee939af9e5f",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          1000,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 1100000,
+        "range_m": [
+          18.14000129699707,
+          82.66500091552734
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "Surface_above_ground.tif": {
+        "file": "velocity-recovery/Prior/E/Surface_above_ground.tif",
+        "sha256": "cc27038d140eb4e3cd31a0616657ef678ffaf80953b131f58bbf867c246bc311",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          1000,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          479400.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 1100000,
+        "range_m": [
+          -1.0740013122558594,
+          59.70500183105469
+        ],
+        "park_bbox_overlap_m2": 448634.836,
+        "proposed_playfield_bbox_overlap_m2": 404981.548
+      },
+      "dtm-2022-park-north.tif": {
+        "file": "park-main/survey-qa/dtm-2022-park-north.tif",
+        "sha256": "93323aee50dbaf0026e89adb003eaf517f7d0dacf106c456b5371246d17cc8b7",
+        "epsg": 27700,
+        "crs_evidence": "explicit EPSG authority",
+        "shape": [
+          400,
+          1100
+        ],
+        "cell_size_m": 1.0,
+        "bbox_BNG": [
+          477350.0,
+          480000.0,
+          478450.0,
+          480400.0
+        ],
+        "valid_cells": 0,
+        "range_m": null,
+        "park_bbox_overlap_m2": 120478.687,
+        "proposed_playfield_bbox_overlap_m2": 115309.0
+      }
+    },
+    "prior_vs_retrieved_dtm_max_abs_m": 0.00099945068359375,
+    "prior_vs_retrieved_dtm_rmse_m": 0.0006898728315718472,
+    "surface_last_return_subtraction_max_residual_m": 0.0,
+    "surface_first_return_subtraction_max_residual_m": 41.819000244140625,
+    "derived_surface_definition": "Exactly last return minus prior DTM; NOT first return minus DTM.",
+    "osm_park_ground_coverage_pct": 98.0543,
+    "proposal_ground_coverage_pct": 100.0,
+    "osm_park_missing_ground_area_m2": 8902.178,
+    "osm_park_missing_ground_bbox_BNG": [
+      477750.52,
+      480400.0,
+      477887.123,
+      480498.749
+    ],
+    "limitations": [
+      "DSM return rasters are not exact rails or undersides and metadata date for each return surface must be corroborated before cross-era use.",
+      "2014 historic datum OSTN02/OSGM02 differs. 2022 north crop has zero valid cells and is rejected.",
+      "Raw class 2 observations are measured but cannot resolve elevated decks."
+    ]
+  },
+  "raw_ground": {
+    "manifest": {
+      "sources": [
+        {
+          "source_file": "SE7575_P_10747_20210418_20210418.laz",
+          "point_count": 54994925,
+          "crop_points": 1456897,
+          "classified_ground": 991387,
+          "sha256": "3de892667556a443b8c8ca4d46cd45c225008b067d82ef5657622f2266cbec17",
+          "crs": "EPSG:27700 from actual LAS GeoKey 3072 value 27700; metres from keys 3076 and 4099 = 9001; surveyed ODN per EA metadata.",
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        {
+          "source_file": "SE7580_P_10747_20210418_20210418.laz",
+          "point_count": 58512429,
+          "crop_points": 1285561,
+          "classified_ground": 896502,
+          "sha256": "54762cd6b1982497362476c24845cd86caa0def60feeb0bc0a70b64f0fa09e60",
+          "crs": "EPSG:27700 from actual LAS GeoKey 3072 value 27700; metres from keys 3076 and 4099 = 9001; surveyed ODN per EA metadata.",
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        }
+      ],
+      "crop_bbox": [
+        477350,
+        479400,
+        478450,
+        480400
+      ],
+      "all_classes": {
+        "1": 27426,
+        "2": 1887889,
+        "3": 74389,
+        "4": 179224,
+        "5": 463932,
+        "6": 109248,
+        "7": 350
+      },
+      "ground_points": 1887889,
+      "ground_density_per_m2": 1.7162627272727273,
+      "sha256": "01810b7e4d28e59313410f9c70d5ea58b0c38cf063052a0dcddc9613dd0662cc",
+      "scope": "EA classified ground (LAS class 2) only; points are measured but gaps are not filled with fictional elevations.",
+      "attribution": "\u00a9 Environment Agency copyright and/or database right 2022. Open Government Licence v3.0."
+    },
+    "npz_arrays": {
+      "xyz": {
+        "shape": [
+          1887889,
+          3
+        ],
+        "dtype": "float32"
+      },
+      "origin_xy": {
+        "shape": [
+          2
+        ],
+        "dtype": "int64"
+      }
+    }
+  },
+  "mapped_coverage": {
+    "features": 418,
+    "categories": {
+      "animal_area": 25,
+      "attraction": 41,
+      "building": 81,
+      "facility": 42,
+      "landscape": 65,
+      "pedestrian_route": 114,
+      "road_or_service": 43,
+      "water": 7
+    },
+    "mapped_pedestrian_length_m": 7969.042,
+    "mapped_pedestrian_area_m2": 0,
+    "pedestrian_components_exact_node": 2,
+    "largest_component_nodes": 875,
+    "missing_ea_samples": 132,
+    "pedestrian_routes_absent_from_reference_routes_G": [
+      "way/489165567",
+      "way/1444845250"
+    ],
+    "holds": 0,
+    "existing_paving_candidate_summary": {
+      "plaza": {
+        "count": 36,
+        "source_area_m2_sum": 23169.41,
+        "invalid": 0
+      },
+      "photo_band": {
+        "count": 98,
+        "source_area_m2_sum": 3080.94,
+        "invalid": 0
+      },
+      "review": {
+        "count": 149,
+        "source_area_m2_sum": 8036.82,
+        "invalid": 0
+      },
+      "deck": {
+        "count": 18,
+        "source_area_m2_sum": 2234.07,
+        "invalid": 0
+      }
+    }
+  },
+  "dtm_edge_affected_features": [
+    {
+      "id": "way/189057348",
+      "category": "road_or_service",
+      "missing_samples": 45,
+      "tags": {
+        "highway": "service"
+      }
+    },
+    {
+      "id": "way/489165824",
+      "category": "pedestrian_route",
+      "missing_samples": 46,
+      "tags": {
+        "access": "customers",
+        "highway": "footway",
+        "motor_vehicle": "no"
+      }
+    },
+    {
+      "id": "way/551039657",
+      "category": "building",
+      "missing_samples": 19,
+      "tags": {
+        "building": "yes",
+        "source": "Bing"
+      }
+    },
+    {
+      "id": "way/657431771",
+      "category": "building",
+      "missing_samples": 22,
+      "tags": {
+        "building": "yes"
+      }
+    }
+  ],
+  "previous_blueprint_feature_kinds": {
+    "planning_outline": 14,
+    "route": 2,
+    "queue_point": 19,
+    "path": 112,
+    "road_context": 39,
+    "junction": 102,
+    "end": 43,
+    "review": 15,
+    "study": 134,
+    "building": 105,
+    "heritage_reference": 3
+  },
+  "visual_mapping_evidence": {
+    "satellite": {
+      "reference_url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=477560,479475,478242,480331&bboxSR=27700&imageSR=27700&size=850,1070&format=jpg&f=image",
+      "reference_image_size": [
+        850,
+        1070
+      ],
+      "source": "Esri World Imagery live mosaic, actual imagery acquisition date not established; reference only, no raw pixels packed or distributed",
+      "reference_sha": "0fd51c36184f681477279932fbc871e136f0ec6cb206ecd2574dcaa276fa3275",
+      "park_cells": 410411,
+      "mapped_water_cells": 7805,
+      "candidate_exposed_ground_cells": 62579,
+      "scope": "Low-frequency visual terrain tone from colour class; not paved path/soil/land-use survey, excluded known paths/buildings/plazas/water. No operational areas changed."
+    },
+    "terrain_model": {
+      "grid_vertices": 582936,
+      "extents_m": [
+        -250.18402179912664,
+        429.81597820087336,
+        -530.3051896143006,
+        324.6948103856994
+      ],
+      "source": "Revision E EA DTM 1m, EPSG27700, local origin E477811.6840217991 N480005.8051896143 ODN23",
+      "existing_path_triangles": 127499,
+      "existing_paving_samples": 43443,
+      "plaza_source_cells": 23186,
+      "existing_paving_plaza_overlap_cells": 20366,
+      "extra_plaza_candidate_cells": 1011,
+      "modified_visual_terrain_cells": 41777,
+      "max_visual_cut_m": 0.38166382908821106,
+      "remaining_severe_height_disagreements": 75,
+      "scope": "Visual foundation only; exact DTM numeric heights kept; candidate material surface and no playable navigation."
+    },
+    "prior_path_placement": "Visual ground underlay, source survey retained unchanged, verified exact native ray coverage at top-face centers only (not proof of every point or navigation)."
+  },
+  "candidate_acquisition_sources": [
+    {
+      "source": "EA 1m DSM last return",
+      "url": "https://environment.data.gov.uk/dataset/9ba4d5ac-d596-445a-9056-dae3ddec0178",
+      "use": "Acquire missing northern crop and exact matching index; OGL; no acquisition yet."
+    },
+    {
+      "source": "EA survey index layers",
+      "url": "https://environment.data.gov.uk/KB6uNVj5ZcJr7jUP/ArcGIS/rest/services/LIDAR_Composite_Catalogues/FeatureServer/layers",
+      "use": "Check dates/footprints per raster using area intersection, then verify downloaded actual cells."
+    },
+    {
+      "source": "EA time stamped DSM",
+      "url": "https://environment.data.gov.uk/dataset/1021ecff-6549-4dbe-b8a0-48ae72a3c698",
+      "use": "Investigate historic DSM 25cm\u20132m resolution, survey-specific; do not assume park coverage."
+    },
+    {
+      "source": "EA vertical aerial photography",
+      "url": "https://environment.data.gov.uk/dataset/dae203a8-ba24-4c54-bab0-866b9faadb58",
+      "use": "Georeferenced orthophotos, nominal 10\u201350cm, project-specific since 2006; check actual Flamingo Land date/coverage/licence before acquisition."
+    },
+    {
+      "source": "OS OpenMap Local",
+      "url": "https://www.ordnancesurvey.co.uk/products/os-open-map-local",
+      "use": "Independent building and road outline crosscheck; nominal viewing scale 1:10,000, not full engineering survey."
+    },
+    {
+      "source": "EA National LIDAR Programme",
+      "url": "https://dsp.environment.data.gov.uk/dataset/2e8d0733-4f43-48b4-9e51-631c25d1b0a9",
+      "use": "Intensity rasters, lidar cloud and paired DSM; check actual park dates first."
+    }
+  ],
+  "pre_design_holds": [
+    {
+      "id": "GEO-01",
+      "severity": "blocker",
+      "next": "Choose authoritative snapshot date, boundary and district polygons; compare mapped resort with proposed Revision E and intended exclusions. No legal/operational boundary claim."
+    },
+    {
+      "id": "GEO-02",
+      "severity": "blocker",
+      "next": "Acquire adjacent EA ground/DSM tiles covering uncovered OSM resort edge, or explicitly approve boundary exclusion. Verify actual sampled cell coverage rather than coverage index extents."
+    },
+    {
+      "id": "GEO-03",
+      "severity": "blocker",
+      "next": "Confirm per-layer DSM survey dates, source metadata and acquisition epochs; separately survey elevated pedestrian decks, stairs, bridges, and structures where ground lidar cannot measure deck surface."
+    },
+    {
+      "id": "GEO-04",
+      "severity": "blocker",
+      "next": "Acquire georeferenced aerial imagery with recorded date, pixel size and licence (e.g. available EA historical imagery, planning drawings). Live Esri mosaic acquisition date is unknown; reference only."
+    },
+    {
+      "id": "GEO-05",
+      "severity": "blocker",
+      "next": "Catalogue candidate plaza/road/path full polygons (existing Paving_G includes 149 review zones, 18 decks) against independently dated aerial, ground/360 imagery and evidence for access/width, ramps, steps, material, level changes. Preserve restricted paths and laser-tag omission."
+    },
+    {
+      "id": "GEO-06",
+      "severity": "blocker",
+      "next": "Confirm complete named attraction/building and facility inventory against chosen configuration and park plan; mapping includes only tagged OSM features and cannot prove all extant sites. Map untagged buildings, interiors, queues, scenic polygons and service access from public references."
+    },
+    {
+      "id": "GEO-07",
+      "severity": "hold",
+      "next": "Review the two exact-node mapped pedestrian components and gaps manually; do not connect nearest paths automatically, particularly access=no bridge and customers-only segments."
+    },
+    {
+      "id": "GEO-08",
+      "severity": "hold",
+      "next": "Survey/planning review of footpath visual ground adjustments and slope; existing terrain path intersection checks sampled top-face centres only. Source EA elevations remain authoritative; never invent heights."
+    }
+  ]
+}

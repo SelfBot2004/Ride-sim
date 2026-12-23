@@ -1,0 +1,676 @@
+{
+  "scope": "Phase zero, visual materials and structure evidence register, 2019 tour / local park data; no production edits, no new measurement claims",
+  "source_usage": "Existing official park panorama images only as reference; not texture licensing clearance. Photos establish visible appearance, not material specifications.",
+  "classification": {
+    "observed": "direct image appearance; not a dimension",
+    "mapped": "OSM source approximate geometry, CRS transformed using OSTN15",
+    "survey_ground": "1m EA DTM raster ground, not structure/roof",
+    "inferred": "unmeasured interpretation or candidate identification",
+    "photogrammetric": "none newly solved in this pass"
+  },
+  "records": [
+    {
+      "id": "F1-A01",
+      "district": "Flamingo 1",
+      "component": "kart circuit edge and elevated crossover",
+      "observed_visual_properties": "Three parallel pale grey lane strips separated by darker grooves; wide grass islands; grey panel fencing; raised sweep with light concrete-looking retaining edge.",
+      "geometry_evidence": "OSM 875447373 and 1444855897 track lines / 1444855898 outer fence; exact cross-sections and height unmeasured.",
+      "confidence_visual": "high",
+      "unresolved": "Crossover underside/entry and exit, width, slab height, track sectional materials.",
+      "views": [
+        {
+          "file": "tour-reference/node59/low-c0.jpg",
+          "sha256": "964699ff8e34b488c7728bdf63fa62a79c79d1373e2a75be6e292ecd200bc699",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node59/low-c1.jpg",
+          "sha256": "0db3a38fe5b19f694dfb65a20444bf7aa4666cd0802e02e7b235a3d205e2166c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node59/low-c2.jpg",
+          "sha256": "57e1a516d6a82b4f2a1c115f368629af809f0c0d90a96bcabfb25011cde4d446",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node59/low-c3.jpg",
+          "sha256": "19b9af380a280c008be85619bab962857aa09afd98852d82b83045eec1c2d963",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node124/low-c1.jpg",
+          "sha256": "dc690e6a2693d8380dfe06ce58f22466477df18211da7db2e4e226a85c2ecd5c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_56/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node125/low-c2.jpg",
+          "sha256": "186a2a4f78172a8639e09f533a70c959b6c9423086d96ada1a1dd6533fd4b7b2",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_57/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A02",
+      "district": "Flamingo 1",
+      "component": "pedestrian bridge / deck",
+      "observed_visual_properties": "Warm reddish wood-look decking laid as boards, chevron join visible at camera 124 (not necessarily physical pattern); square grey posts, wire mesh panels and tubular top rail, nav flags on bridge.",
+      "geometry_evidence": "Photo-observed configuration; relative layout only. No calibrated dimensions.",
+      "confidence_visual": "high",
+      "unresolved": "Confirm plank product, true bridge slope and elevation, supports under deck, railing height and post pitch.",
+      "views": [
+        {
+          "file": "tour-reference/node59/low-c1.jpg",
+          "sha256": "0db3a38fe5b19f694dfb65a20444bf7aa4666cd0802e02e7b235a3d205e2166c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node59/low-c3.jpg",
+          "sha256": "19b9af380a280c008be85619bab962857aa09afd98852d82b83045eec1c2d963",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_13/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node124/low-c0.jpg",
+          "sha256": "eaab77c69a08b5f51874bc89fea99e1ebbbf330223c4490d86ceb22b3c1458e4",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_56/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node124/low-c3.jpg",
+          "sha256": "5cbb5e5312e5bfd5d0d41aea344e98c3617d83c32838c76a57405c421f85554e",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_56/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node125/low-c1.jpg",
+          "sha256": "82774adcc83fad59227f60feb37add0887fe860922a28dd1fd6ba946820863e4",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_57/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A03",
+      "district": "Flamingo 1",
+      "component": "glass-fronted building / chequered gable",
+      "observed_visual_properties": "Light metal-framed full-height glazing in rectangular grid, blue roof trim, open white glazed doors; end facade has dark irregular racing chequerboard on white ribbed cladding, windows at ground level.",
+      "geometry_evidence": "Unnamed OSM building candidates in footprint file; identification not conclusively matched.",
+      "confidence_visual": "high",
+      "unresolved": "Match building footprint and height with measured DSM/roof return, rear elevation, wall thickness, shop interior topology.",
+      "views": [
+        {
+          "file": "tour-reference/node55/low-c0.jpg",
+          "sha256": "392837c864dad5df9549d4845d1f2c8323efd82657df37ed6bc360066616b9af",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_12/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node55/low-c1.jpg",
+          "sha256": "51f58fe645bea2ca80427c2b0958c523f4db2d5820fe3206b6daa62abc89de44",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_12/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node124/low-c0.jpg",
+          "sha256": "eaab77c69a08b5f51874bc89fea99e1ebbbf330223c4490d86ceb22b3c1458e4",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_56/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node124/low-c3.jpg",
+          "sha256": "5cbb5e5312e5bfd5d0d41aea344e98c3617d83c32838c76a57405c421f85554e",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_56/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node125/low-c0.jpg",
+          "sha256": "68f28a88a5414a02436b6787de56b3c83d9320ff111b9faf0d3194f87f49a049",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_57/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A04",
+      "district": "Flamingo 1",
+      "component": "arcade interior",
+      "observed_visual_properties": "Red/light-grey checkerboard floor tiles with grey mat near doorway; white suspended grid ceiling with rectangular luminous panels/cassette HVAC; darker walls, black/metal framed glass doors; rows of colourful glazed prize/grabber and coin cabinets.",
+      "geometry_evidence": "Direct indoor views; no metric room dimensions or camera solve; no assumption of cupboard or wall layout beyond shown faces.",
+      "confidence_visual": "high",
+      "unresolved": "Establish full perimeter, backrooms, exact appliance and game placement date, ceiling height, door/exit dimensions. Logos are photo references only.",
+      "views": [
+        {
+          "file": "tour-reference/node50/low-c0.jpg",
+          "sha256": "73c1b441893814f113411c9970b18ca30f6f12428de4a0b23019e52d13c84264",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_32/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node50/low-c1.jpg",
+          "sha256": "3fd453100b55818e4f5b05526ebcb2a59510991b1e758cab95ed1214625b360c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_32/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node50/low-c2.jpg",
+          "sha256": "e9d8cc93d6016035cfe6c75ac324fc34cf6b2279c804eaf6c6ed5f74465d9845",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_32/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node50/low-c3.jpg",
+          "sha256": "9eb42877605ec8ae72540636b0dc449486b8f4a08aceed6661bc0ea274bbc53a",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_32/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node51/low-c0.jpg",
+          "sha256": "c98e7061073480e44297fcf6b05c4f92c17e069e74f07b1d91e631df6135be06",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_31/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node51/low-c1.jpg",
+          "sha256": "612b7aed2fe11c5d0bee2ad64ecdbb0e1bd754a49a581220f419f44c8806b389",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_31/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node51/low-c2.jpg",
+          "sha256": "b90e6f1ad0489884b4e7d1c5aed4fdef4ad9f045e88a67bb4fbe9c65f8052847",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_31/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node51/low-c3.jpg",
+          "sha256": "62be01f5902c72ddae267be0c01538defc32f5c6b2c9f566a58d875c77ea2d1e",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_31/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1 Arcades",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A05",
+      "district": "Flamingo 1",
+      "component": "covered queue structure and perimeter",
+      "observed_visual_properties": "Open-sided broad pitched corrugated-looking dark metal roof, regularly spaced galvanised-looking posts/trusses, clear panel queue fencing held by silver frames with diamond-plate metal lower skirts.",
+      "geometry_evidence": "Photo-observed; entrance gateway visible but not surveyed.",
+      "confidence_visual": "high",
+      "unresolved": "Roof plan, rear geometry, exact roof slope/post spacing; establish whether shelter belongs to neighbouring ride before integration.",
+      "views": [
+        {
+          "file": "tour-reference/node54/low-c1.jpg",
+          "sha256": "74076182c4d77f3f8610c9072b4cfc0b4f9c8f4635fbb9b095e8970282bdf5b5",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_9/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node54/low-c2.jpg",
+          "sha256": "e7208081c099a33af17feb5600c549d22ee2f5ba99ab79503d55d2acbf29dae1",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_9/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node54/low-c3.jpg",
+          "sha256": "61cf3239b4e2578d09ed61e2ea9b6892979007e231636363c20fe1ded4f31959",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_9/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A06",
+      "district": "Flamingo 1",
+      "component": "F1 branded entrance arch",
+      "observed_visual_properties": "F1 ENTRANCE sign on rectangular portal, black/white racing checkers, decorative black tire stacks near support, nearby curved tire-themed arch at separate opening. Distinguish rectangular portal from tire arch.",
+      "geometry_evidence": "Photo-observed relative position only; no verified dimensions.",
+      "confidence_visual": "high",
+      "unresolved": "Photogrammetric fix of portal/arch positions, sign exact lettering and surface licences, both backs.",
+      "views": [
+        {
+          "file": "tour-reference/node54/low-c3.jpg",
+          "sha256": "61cf3239b4e2578d09ed61e2ea9b6892979007e231636363c20fe1ded4f31959",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_9/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node55/low-c2.jpg",
+          "sha256": "cdc1d2ca9a0407f0e0b8df02880fb9a092c1cf141b5135b313f6f74fb7730883",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_12/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node180/low-c3.jpg",
+          "sha256": "c0303f02efd911a253ba723c46e855e2c788d22c18fdca2780ebde8826ff4a8d",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_177/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "F1-A07",
+      "district": "Flamingo 1",
+      "component": "Ice cream kiosk",
+      "observed_visual_properties": "Blue/green Ben & Jerry-themed rectangular kiosk, front serving window, white picket enclosure and artificial-looking green mat patch. Nearby darker food building has broad grey roof.",
+      "geometry_evidence": "Photo observation; no mapped kiosk association confirmed.",
+      "confidence_visual": "high",
+      "unresolved": "Kiosk rear and sides, confirm separate pavilion outline on aerial, actual date of signage.",
+      "views": [
+        {
+          "file": "tour-reference/node54/low-c0.jpg",
+          "sha256": "829553ad868cc38663feefbf4530bc67666d9018fcfd4233c74a4727bfd52c00",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_9/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node55/low-c3.jpg",
+          "sha256": "b7fcc082eba6219e3a9746b28edcbabc22a73cc14e4922d8f98cf12f093ea05e",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_12/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A01",
+      "district": "Riverside One",
+      "component": "The Diner",
+      "observed_visual_properties": "Long low diner frontage silver grey lower wall, horizontal red and blue fascia, large strip windows, raised DINER letters over projecting entrance, picnic tables outside.",
+      "geometry_evidence": "OSM 875606198 footprint and ground quantiles; exact stage elevation/roof heights unmeasured.",
+      "confidence_visual": "high",
+      "unresolved": "Rear elevation, full interior photos and architectural sections, service entrance, roof heights.",
+      "views": [
+        {
+          "file": "tour-reference/node53/low-c2.jpg",
+          "sha256": "7617b0fd4b28895f773557a2e8655c6f066e9542d3de8398c6937ab9bfe713d4",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c0.jpg",
+          "sha256": "905e12406e197c81ca7d975a80ead937daa2543d32c69e0b697d01925ac862f8",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c0_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A02",
+      "district": "Riverside One",
+      "component": "Entertainment Stage pavilion",
+      "observed_visual_properties": "Open audience pavilion dark metal posts/trusses, broad shallow peaked or arched light canopy skin, rear stage and luminous rectangular screen, pale aggregate-looking ground, white molded tub seating and wooden picnic tables.",
+      "geometry_evidence": "OSM 875487609 roof outline; EA DTM beneath roof is ground, not stage deck.",
+      "confidence_visual": "high",
+      "unresolved": "Roof skin section, high/low eaves, stage/deck elevation and backstage enclosure.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c0.jpg",
+          "sha256": "905e12406e197c81ca7d975a80ead937daa2543d32c69e0b697d01925ac862f8",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c0_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c0.jpg",
+          "sha256": "fd9314754acb788cc46629231a31ed4a0b62a4a282b073596046b07f080131f6",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c0_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c2.jpg",
+          "sha256": "06c8d03b0ff4c8e466dd155440e5fed569a2791c4d84b1771b7c87a04ded0dab",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c2_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c3.jpg",
+          "sha256": "a4e845b185ff8ac791b5e7b0a204aebb0f7775da1aa28c0c8592112270f1dafc",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c3_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A03",
+      "district": "Riverside One",
+      "component": "R Bar roof / umbrella candidate",
+      "observed_visual_properties": "Circular light-coloured low conical roof and transparent-looking perimeter wall with repeated dark mullions. Naming requires matching aerial roof centre.",
+      "geometry_evidence": "OSM 875606197 named roof outline, geometry match still needs confirmation.",
+      "confidence_visual": "medium",
+      "unresolved": "Establish exact building identity, footprint via aerial, rear openings, glass and roof details.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c1.jpg",
+          "sha256": "7e9094f459325a53f9878ca5892d073a75e58cd1495b5056bdb218fe193531ba",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c1_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c2.jpg",
+          "sha256": "926a6ef96f024dbb5b0a7a2d3b2cd70d11ea919050b076f662a736d5ea11dc28",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node58/low-c2.jpg",
+          "sha256": "3b2945e9e7172c68bf6dc927d2d5d5eb186e131c1b23c125b92e319c8ebd3b5b",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_14/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A04",
+      "district": "Riverside One",
+      "component": "restaurant frontage beside rockery",
+      "observed_visual_properties": "Large low glazing-fronted restaurant with light-grey pitched roof, darker fascia, repetitive white/silver window mullions, adjacent seating terrace with round cafe tables and metal/tan woven-look chairs.",
+      "geometry_evidence": "Photographs; unnamed 875606193 footprint is candidate only, not assigned.",
+      "confidence_visual": "high",
+      "unresolved": "Confirm named building and footprint, side/rear surfaces, roof height from DSM, restaurant interior.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c0.jpg",
+          "sha256": "905e12406e197c81ca7d975a80ead937daa2543d32c69e0b697d01925ac862f8",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c0_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c1.jpg",
+          "sha256": "7e9094f459325a53f9878ca5892d073a75e58cd1495b5056bdb218fe193531ba",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c1_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c2.jpg",
+          "sha256": "926a6ef96f024dbb5b0a7a2d3b2cd70d11ea919050b076f662a736d5ea11dc28",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c1.jpg",
+          "sha256": "c944a929d4c0670b52b5a338afcacc2b50110e0b2b49403fb83b6a1599570a3a",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c1_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A05",
+      "district": "Riverside One",
+      "component": "food kiosks / plaza street furniture",
+      "observed_visual_properties": "White rectangular kiosks with bright signage, dark grey shallow roof on freestanding kiosk, green/orange bins, planter rectangles with mixed vegetation, picnic tables and small black vending bank.",
+      "geometry_evidence": "Direct views; optional mapped unnamed kiosk candidates listed separately, no automatic identity match.",
+      "confidence_visual": "high",
+      "unresolved": "Reconcile year-specific kiosk placements and known park configuration, eaves, pavement edge.",
+      "views": [
+        {
+          "file": "tour-reference/node53/low-c0.jpg",
+          "sha256": "d493f7e7bbf597634d79d6451631b6f0035399e3951211305894c0273ff38514",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c0_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c1.jpg",
+          "sha256": "5fd64bb8adc043b0efa67e26357c9682b4822b6e269bf6823b18d251fda2cc17",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c1_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c2.jpg",
+          "sha256": "7617b0fd4b28895f773557a2e8655c6f066e9542d3de8398c6937ab9bfe713d4",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c2_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node58/low-c1.jpg",
+          "sha256": "10cecadaa5cdd4f7e7d0006b73e040ea56cd3c2cbbed0b8e80437466e6bd8e1c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_14/c1_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node58/low-c2.jpg",
+          "sha256": "3b2945e9e7172c68bf6dc927d2d5d5eb186e131c1b23c125b92e319c8ebd3b5b",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_14/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "CH-A01",
+      "district": "Cliff Hanger",
+      "component": "rock escarpment and waterfall",
+      "observed_visual_properties": "Warm grey/brown uneven tall rock escarpment, near-vertical fractured faces, irregular dark seams; a water cascade over a prominent ledge into shallow bounded pond.",
+      "geometry_evidence": "Photo inferred 3D form; LiDAR scene return envelope retained in cliff-reference/cliff-lidar-report.json, not individual rock measurements.",
+      "confidence_visual": "high",
+      "unresolved": "Calibrate close side and rear images, locate rock ledges in 3D and exact water outlet geometry, no claim of natural rock material.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c2.jpg",
+          "sha256": "926a6ef96f024dbb5b0a7a2d3b2cd70d11ea919050b076f662a736d5ea11dc28",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c3.jpg",
+          "sha256": "2fe26061d9cf0ad9be1d431bfc13234c0066ce9eda431fb8efef536176422a6c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c3_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c3.jpg",
+          "sha256": "1b3b6b53cbd5eb292eb9fe0dbde9573bf4812cb2605057b88386c1d8d54ff744",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c1.jpg",
+          "sha256": "c944a929d4c0670b52b5a338afcacc2b50110e0b2b49403fb83b6a1599570a3a",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c1_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "CH-A02",
+      "district": "Cliff Hanger",
+      "component": "rock podium and loading bay surround",
+      "observed_visual_properties": "Dark tan/grey weathered rock hood over loading area, flat round-ish platform crown with thin metallic rail, broad arch opening exposes red and white ride carriage.",
+      "geometry_evidence": "Mapped Cliff fence footprint 188998538 only, not actual rock arch.",
+      "confidence_visual": "high",
+      "unresolved": "Top deck outline, arch throat and elevation, structural interface, rear view.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c3.jpg",
+          "sha256": "2fe26061d9cf0ad9be1d431bfc13234c0066ce9eda431fb8efef536176422a6c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c3_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c3.jpg",
+          "sha256": "1b3b6b53cbd5eb292eb9fe0dbde9573bf4812cb2605057b88386c1d8d54ff744",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node58/low-c2.jpg",
+          "sha256": "3b2945e9e7172c68bf6dc927d2d5d5eb186e131c1b23c125b92e319c8ebd3b5b",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_14/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "CH-A03",
+      "district": "Cliff Hanger",
+      "component": "pond wall and visitor circulation",
+      "observed_visual_properties": "Shallow curving pond edging with grey-brown segment/block appearance, white tubular posts/rural-style multi-horizontal rail, elevated white-railed pedestrian deck and approach ramps.",
+      "geometry_evidence": "Photo observed; pond/queue outline and slopes not fully measured.",
+      "confidence_visual": "high",
+      "unresolved": "Aerial delineation of basin, walkways/fence posts, exact bridge width and grades.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c2.jpg",
+          "sha256": "926a6ef96f024dbb5b0a7a2d3b2cd70d11ea919050b076f662a736d5ea11dc28",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c3.jpg",
+          "sha256": "2fe26061d9cf0ad9be1d431bfc13234c0066ce9eda431fb8efef536176422a6c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c3_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c3.jpg",
+          "sha256": "1b3b6b53cbd5eb292eb9fe0dbde9573bf4812cb2605057b88386c1d8d54ff744",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node58/low-c2.jpg",
+          "sha256": "3b2945e9e7172c68bf6dc927d2d5d5eb186e131c1b23c125b92e319c8ebd3b5b",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_14/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "CH-A04",
+      "district": "Cliff Hanger",
+      "component": "operator building visible near rockery",
+      "observed_visual_properties": "Appears tan rectangular masonry-like small structure with muted grey shallow pitched roof. Occluded in general views; do not infer control equipment or room count.",
+      "geometry_evidence": "Photo visual only; booth exact footprint and interior unknown.",
+      "confidence_visual": "medium",
+      "unresolved": "Direct booth face/rear, doors/windows positions, second control station imagery and exact identity.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c3.jpg",
+          "sha256": "2fe26061d9cf0ad9be1d431bfc13234c0066ce9eda431fb8efef536176422a6c",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c3_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node53/low-c3.jpg",
+          "sha256": "1b3b6b53cbd5eb292eb9fe0dbde9573bf4812cb2605057b88386c1d8d54ff744",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_8/c3_l3_0_0.jpg",
+          "source_title": "Flamingo 1",
+          "manifest_hash_matches": true
+        }
+      ]
+    },
+    {
+      "id": "RS-A06",
+      "district": "Riverside One",
+      "component": "plaza pavement material",
+      "observed_visual_properties": "Large warm beige granular-looking plaza surfacing, tonal wear and subtle patches; some areas use reddish rectangular pavers near arcade threshold. Avoid uniform tiles throughout.",
+      "geometry_evidence": "EA DTM gives ground elevation; aerial surface polygon tracing only candidate where not physically surveyed.",
+      "confidence_visual": "high",
+      "unresolved": "Distinguish resin/asphalt/paver material with close-up neutral-light shots, drainage and actual joints; reconcile dates.",
+      "views": [
+        {
+          "file": "tour-reference/node52/low-c0.jpg",
+          "sha256": "905e12406e197c81ca7d975a80ead937daa2543d32c69e0b697d01925ac862f8",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c0_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c1.jpg",
+          "sha256": "7e9094f459325a53f9878ca5892d073a75e58cd1495b5056bdb218fe193531ba",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c1_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node52/low-c2.jpg",
+          "sha256": "926a6ef96f024dbb5b0a7a2d3b2cd70d11ea919050b076f662a736d5ea11dc28",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_15/c2_l3_0_0.jpg",
+          "source_title": "Riverside One",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c0.jpg",
+          "sha256": "fd9314754acb788cc46629231a31ed4a0b62a4a282b073596046b07f080131f6",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c0_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        },
+        {
+          "file": "tour-reference/node146/low-c1.jpg",
+          "sha256": "c944a929d4c0670b52b5a338afcacc2b50110e0b2b49403fb83b6a1599570a3a",
+          "source_url": "https://www.flamingoland.co.uk/panorama_tours/park/tiles_16/c1_l3_0_0.jpg",
+          "source_title": "Riverside One Events Arena",
+          "manifest_hash_matches": true
+        }
+      ]
+    }
+  ]
+}

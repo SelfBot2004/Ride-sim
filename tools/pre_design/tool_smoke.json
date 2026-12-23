@@ -1,0 +1,16 @@
+{
+  "scope": "Synthetic calibrated fixed two-camera geometry smoke only; no real ride reconstruction, no claim of plugin-wide verification",
+  "versions": {
+    "opencv": "4.11.0",
+    "numpy": "2.3.5",
+    "pycolmap": "3.12.6",
+    "scipy": "1.17.0",
+    "pillow": "13.0.0"
+  },
+  "error": {
+    "opencv": 9.057848289240456e-16,
+    "pycolmap": 2.710399819191012e-15,
+    "scipy": 3.868907132645134e-11
+  },
+  "pass": true
+}
