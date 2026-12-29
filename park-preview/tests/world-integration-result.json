@@ -1,0 +1,65 @@
+{
+  "actual_touch_walk_metres": 4.84951829910278,
+  "all_layers_ready": true,
+  "device_test": false,
+  "entry": "main.tscn in Godot 4.8",
+  "grounded_destinations": [
+    {
+      "godot_position_m": [
+        -60.2999992370605,
+        0.901546776294708,
+        154.0
+      ],
+      "ground_y": 0.916156138524229,
+      "name": "Arrival / entrance"
+    },
+    {
+      "godot_position_m": [
+        -37.5299987792969,
+        0.0657912343740463,
+        -49.5299987792969
+      ],
+      "ground_y": 0.0792287393805395,
+      "name": "Hub / Navigator"
+    },
+    {
+      "godot_position_m": [
+        60.060001373291,
+        -0.367500424385071,
+        -207.710006713867
+      ],
+      "ground_y": -0.352891035152425,
+      "name": "Northern rides"
+    },
+    {
+      "godot_position_m": [
+        193.779998779297,
+        1.09356129169464,
+        37.4300003051758
+      ],
+      "ground_y": 1.10699874772536,
+      "name": "Zoo paths"
+    },
+    {
+      "godot_position_m": [
+        96.5999984741211,
+        5.61768627166748,
+        321.380004882812
+      ],
+      "ground_y": 5.63229541954206,
+      "name": "Farm area"
+    },
+    {
+      "godot_position_m": [
+        -134.149993896484,
+        -0.571703612804413,
+        -301.859985351562
+      ],
+      "ground_y": -0.557094258998404,
+      "name": "Holiday village"
+    }
+  ],
+  "note": "QA through real Godot physics; destination centres are preview-only and do not establish real access or route connectivity.",
+  "reset_pass": true,
+  "terrain_chunks": 240
+}

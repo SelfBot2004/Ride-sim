@@ -1,0 +1,2294 @@
+{
+  "schema": "flamingo-building-preview-v1",
+  "frame": {
+    "crs": "EPSG:27700",
+    "vertical_datum": "ODN",
+    "origin_bng_odn_m": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "source_axes": "x east, y north; metres"
+  },
+  "attribution": "\u00a9 OpenStreetMap contributors ODbL 1.0; contains Environment Agency information \u00a9 Environment Agency and/or database right, Open Government Licence v3.0",
+  "source_hashes": {
+    "osm_api_xml": "7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd",
+    "native_2021_dtm": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302"
+  },
+  "scope": "Separate fast playable preview; building shells use strict mapped outlines, not surveyed as-built walls. Closed building stand-ins only block traversal; canopies/elevated sectors remain visually open and non-solid. No licensed signage or actual interior claims.",
+  "buildings": [
+    {
+      "osm_way": "188998167",
+      "name": "Zanzibar complex (atlas B064)",
+      "district": "arrival",
+      "local_polygon_m": [
+        [
+          -19.7604,
+          -133.9306
+        ],
+        [
+          -18.9887,
+          -148.753
+        ],
+        [
+          24.0138,
+          -146.2807
+        ],
+        [
+          19.0801,
+          -81.9468
+        ],
+        [
+          22.4063,
+          -81.8907
+        ],
+        [
+          21.2234,
+          -63.5806
+        ],
+        [
+          17.7212,
+          -63.6396
+        ],
+        [
+          17.1842,
+          -52.2967
+        ],
+        [
+          1.4391,
+          -53.2522
+        ],
+        [
+          3.5615,
+          -78.1574
+        ],
+        [
+          3.859,
+          -86.9001
+        ],
+        [
+          4.8979,
+          -101.3175
+        ],
+        [
+          5.1181,
+          -106.2552
+        ],
+        [
+          6.2539,
+          -120.2257
+        ],
+        [
+          1.1826,
+          -120.4782
+        ],
+        [
+          -4.3279,
+          -125.635
+        ],
+        [
+          -3.8816,
+          -132.7614
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 4.468,
+      "height_basis": "Handoff last-return DSM minus DTM median, source DSM absent from ZIP",
+      "source_checked": "Exact OSM API version and strict reprojection checked",
+      "mode": "solid",
+      "palette": "arrival_sand",
+      "collision": true,
+      "area_m2": 2056.348,
+      "ground_sample_min_odn_m": 23.286,
+      "ground_sample_max_odn_m": 23.812,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "188998169",
+      "name": "Main Entrance building",
+      "district": "arrival",
+      "local_polygon_m": [
+        [
+          -53.0477,
+          -100.4467
+        ],
+        [
+          -58.0923,
+          -102.279
+        ],
+        [
+          -46.8439,
+          -113.9868
+        ],
+        [
+          -28.703,
+          -132.8571
+        ],
+        [
+          -25.6,
+          -130.0113
+        ],
+        [
+          -36.1182,
+          -118.6696
+        ],
+        [
+          -29.0558,
+          -111.9175
+        ],
+        [
+          -33.6876,
+          -107.2767
+        ],
+        [
+          -40.2305,
+          -113.497
+        ],
+        [
+          -42.932,
+          -110.749
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes",
+        "name": "Main Entrance"
+      },
+      "height_m": 3.854,
+      "height_basis": "Handoff last-return DSM minus DTM median, source DSM absent from ZIP",
+      "source_checked": "Exact OSM API version and strict reprojection checked",
+      "mode": "canopy",
+      "palette": "arrival_cream",
+      "collision": false,
+      "area_m2": 257.246,
+      "ground_sample_min_odn_m": 23.401,
+      "ground_sample_max_odn_m": 23.64,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189090533",
+      "name": "Flamingo 1 B033",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          -38.9974,
+          102.5679
+        ],
+        [
+          -39.2461,
+          89.4532
+        ],
+        [
+          -9.6853,
+          88.8942
+        ],
+        [
+          -9.5028,
+          98.5799
+        ],
+        [
+          -17.4965,
+          98.7234
+        ],
+        [
+          -17.4305,
+          102.1635
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes",
+        "source": "bing"
+      },
+      "height_m": 3.28,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "solid",
+      "palette": "hub_white",
+      "collision": true,
+      "area_m2": 360.398,
+      "ground_sample_min_odn_m": 22.614,
+      "ground_sample_max_odn_m": 22.834,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "489165570",
+      "name": "Costcutter and Holiday Village Reception building",
+      "district": "arrival",
+      "local_polygon_m": [
+        [
+          -16.2589,
+          332.6177
+        ],
+        [
+          -15.4523,
+          326.1762
+        ],
+        [
+          -18.0769,
+          326.3101
+        ],
+        [
+          -17.8361,
+          322.4745
+        ],
+        [
+          -15.2146,
+          322.5187
+        ],
+        [
+          -12.3978,
+          300.9195
+        ],
+        [
+          -16.0787,
+          301.0243
+        ],
+        [
+          -15.2862,
+          295.8069
+        ],
+        [
+          -12.1369,
+          295.5038
+        ],
+        [
+          -11.8933,
+          291.5014
+        ],
+        [
+          1.0339,
+          292.7655
+        ],
+        [
+          -2.8012,
+          333.3677
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 5.342,
+      "height_basis": "Handoff last-return DSM minus DTM median, source DSM absent from ZIP",
+      "source_checked": "Exact OSM API version and strict reprojection checked",
+      "mode": "solid",
+      "palette": "arrival_cream",
+      "collision": true,
+      "area_m2": 563.216,
+      "ground_sample_min_odn_m": 22.297,
+      "ground_sample_max_odn_m": 22.65,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875447372",
+      "name": "Flamingo 1 Arcades",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          -71.0497,
+          149.9732
+        ],
+        [
+          -70.22,
+          124.7235
+        ],
+        [
+          -52.4489,
+          125.4236
+        ],
+        [
+          -52.134,
+          130.7376
+        ],
+        [
+          -65.5945,
+          130.5108
+        ],
+        [
+          -65.9254,
+          150.1597
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes",
+        "source": "bing"
+      },
+      "height_m": 2.96,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "solid",
+      "palette": "hub_white",
+      "collision": true,
+      "area_m2": 196.704,
+      "ground_sample_min_odn_m": 22.702,
+      "ground_sample_max_odn_m": 22.851,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702551",
+      "name": "Hub frontage B038",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          28.4614,
+          70.8624
+        ],
+        [
+          28.6244,
+          80.9261
+        ],
+        [
+          18.9331,
+          81.1633
+        ],
+        [
+          -2.1306,
+          81.5093
+        ],
+        [
+          -1.9126,
+          71.285
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "yes",
+        "layer": "1"
+      },
+      "height_m": 6.88,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "upper",
+      "palette": "hub_white",
+      "collision": false,
+      "area_m2": 310.854,
+      "ground_sample_min_odn_m": 22.8,
+      "ground_sample_max_odn_m": 22.879,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702552",
+      "name": "The Hub upper block",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          -9.4529,
+          70.4567
+        ],
+        [
+          -1.8892,
+          70.2838
+        ],
+        [
+          15.0449,
+          70.3356
+        ],
+        [
+          15.4254,
+          47.7716
+        ],
+        [
+          -9.8127,
+          48.0694
+        ],
+        [
+          -9.6253,
+          63.6537
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "yes",
+        "layer": "1"
+      },
+      "height_m": 7.53,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "upper",
+      "palette": "hub_white",
+      "collision": false,
+      "area_m2": 557.967,
+      "ground_sample_min_odn_m": 22.716,
+      "ground_sample_max_odn_m": 22.868,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702575",
+      "name": "Cliff hotdog roof",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          3.4317,
+          166.7765
+        ],
+        [
+          2.5209,
+          167.4066
+        ],
+        [
+          1.8602,
+          168.2858
+        ],
+        [
+          1.5098,
+          169.3372
+        ],
+        [
+          1.5106,
+          170.4502
+        ],
+        [
+          1.8649,
+          171.4912
+        ],
+        [
+          2.5283,
+          172.3816
+        ],
+        [
+          3.4441,
+          173.0091
+        ],
+        [
+          4.5738,
+          173.3287
+        ],
+        [
+          5.7493,
+          173.2483
+        ],
+        [
+          6.8271,
+          172.7768
+        ],
+        [
+          7.6821,
+          171.9788
+        ],
+        [
+          8.2279,
+          170.9418
+        ],
+        [
+          8.3911,
+          169.776
+        ],
+        [
+          8.1559,
+          168.6368
+        ],
+        [
+          7.5467,
+          167.6249
+        ],
+        [
+          6.6394,
+          166.8862
+        ],
+        [
+          5.6021,
+          166.5014
+        ],
+        [
+          4.4938,
+          166.4605
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 3.0,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "canopy",
+      "palette": "hub_white",
+      "collision": false,
+      "area_m2": 36.903,
+      "ground_sample_min_odn_m": 22.883,
+      "ground_sample_max_odn_m": 22.965,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "878590633",
+      "name": "Flamingo 1 roof B029",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          -44.8402,
+          143.0917
+        ],
+        [
+          -37.67,
+          143.0345
+        ],
+        [
+          -37.6063,
+          134.2211
+        ],
+        [
+          -39.5765,
+          134.2324
+        ],
+        [
+          -44.9591,
+          134.2752
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 3.59,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "canopy",
+      "palette": "hub_white",
+      "collision": false,
+      "area_m2": 64.023,
+      "ground_sample_min_odn_m": 22.77,
+      "ground_sample_max_odn_m": 23.091,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "878590635",
+      "name": "Upper Deck",
+      "district": "hub",
+      "local_polygon_m": [
+        [
+          -9.1344,
+          99.9439
+        ],
+        [
+          19.244,
+          99.4765
+        ],
+        [
+          19.0491,
+          87.8207
+        ],
+        [
+          18.9331,
+          81.1633
+        ],
+        [
+          -2.1306,
+          81.5093
+        ],
+        [
+          -9.4455,
+          81.6308
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "yes",
+        "layer": "1"
+      },
+      "height_m": 9.34,
+      "height_basis": "Handoff last-return DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current way, strict OSTN15 and polygon recomputation",
+      "mode": "upper",
+      "palette": "hub_white",
+      "collision": false,
+      "area_m2": 519.887,
+      "ground_sample_min_odn_m": 22.756,
+      "ground_sample_max_odn_m": 22.889,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875487609",
+      "name": "Entertainment Stage mapped roof",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          -81.9509,
+          190.6902
+        ],
+        [
+          -72.6623,
+          173.6851
+        ],
+        [
+          -54.4699,
+          183.4405
+        ],
+        [
+          -64.6788,
+          200.085
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "roof",
+        "name": "Entertainment Stage"
+      },
+      "height_m": 6.02,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "canopy",
+      "palette": "riverside_cream",
+      "collision": false,
+      "area_m2": 391.687,
+      "ground_sample_min_odn_m": 22.689,
+      "ground_sample_max_odn_m": 22.872,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875606193",
+      "name": "Club and Zoo Bar mapped footprint",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          -84.8335,
+          248.3698
+        ],
+        [
+          -43.7857,
+          259.7791
+        ],
+        [
+          -31.8927,
+          214.8053
+        ],
+        [
+          -60.9926,
+          206.6356
+        ],
+        [
+          -63.1075,
+          214.0789
+        ],
+        [
+          -74.2623,
+          210.975
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 4.58,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "solid",
+      "palette": "riverside_cream",
+      "collision": true,
+      "area_m2": 1875.876,
+      "ground_sample_min_odn_m": 22.59,
+      "ground_sample_max_odn_m": 23.099,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875606197",
+      "name": "R Bar mapped roof",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          -24.74,
+          209.1942
+        ],
+        [
+          -25.6502,
+          210.9484
+        ],
+        [
+          -25.9308,
+          212.8914
+        ],
+        [
+          -25.5591,
+          214.8341
+        ],
+        [
+          -24.57,
+          216.5314
+        ],
+        [
+          -23.0719,
+          217.8254
+        ],
+        [
+          -21.238,
+          218.5463
+        ],
+        [
+          -19.3088,
+          218.6456
+        ],
+        [
+          -17.4471,
+          218.1094
+        ],
+        [
+          -15.8565,
+          217.0121
+        ],
+        [
+          -14.7084,
+          215.4623
+        ],
+        [
+          -14.1164,
+          213.6248
+        ],
+        [
+          -14.1492,
+          211.6988
+        ],
+        [
+          -14.7968,
+          209.8738
+        ],
+        [
+          -15.9977,
+          208.3622
+        ],
+        [
+          -17.6241,
+          207.322
+        ],
+        [
+          -19.5404,
+          206.8445
+        ],
+        [
+          -21.5069,
+          207.0228
+        ],
+        [
+          -23.3081,
+          207.8383
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "amenity": "bar",
+        "building": "roof",
+        "name": "R Bar"
+      },
+      "height_m": 3.46,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "canopy",
+      "palette": "riverside_cream",
+      "collision": false,
+      "area_m2": 108.62,
+      "ground_sample_min_odn_m": 22.705,
+      "ground_sample_max_odn_m": 22.844,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875606198",
+      "name": "The Diner mapped footprint",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          -54.0544,
+          179.6858
+        ],
+        [
+          -50.4019,
+          177.0095
+        ],
+        [
+          -56.9006,
+          168.1856
+        ],
+        [
+          -53.803,
+          165.9229
+        ],
+        [
+          -55.729,
+          163.3084
+        ],
+        [
+          -58.8333,
+          165.5822
+        ],
+        [
+          -65.1472,
+          157.0174
+        ],
+        [
+          -69.2358,
+          160.0203
+        ],
+        [
+          -66.0661,
+          164.3251
+        ],
+        [
+          -69.9629,
+          167.1754
+        ],
+        [
+          -62.6736,
+          177.0809
+        ],
+        [
+          -58.321,
+          173.8933
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "layer": "1",
+        "name": "The Diner"
+      },
+      "height_m": 6.0,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "upper",
+      "palette": "diner_cream",
+      "collision": false,
+      "area_m2": 194.086,
+      "ground_sample_min_odn_m": 22.609,
+      "ground_sample_max_odn_m": 22.903,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702563",
+      "name": "Unnamed building mapped footprint",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          175.4606,
+          -349.1946
+        ],
+        [
+          190.479,
+          -356.9095
+        ],
+        [
+          177.4841,
+          -382.0812
+        ],
+        [
+          162.4722,
+          -374.3662
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 6.15,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "solid",
+      "palette": "riverside_cream",
+      "collision": true,
+      "area_m2": 478.186,
+      "ground_sample_min_odn_m": 29.848,
+      "ground_sample_max_odn_m": 30.514,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702566",
+      "name": "Gift shop area mapped footprint",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          135.1806,
+          -375.072
+        ],
+        [
+          139.348,
+          -376.9159
+        ],
+        [
+          140.4734,
+          -374.4039
+        ],
+        [
+          146.1549,
+          -377.0458
+        ],
+        [
+          133.7707,
+          -404.789
+        ],
+        [
+          128.7805,
+          -400.9669
+        ],
+        [
+          134.0226,
+          -389.1814
+        ],
+        [
+          129.7368,
+          -387.2839
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 5.83,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "solid",
+      "palette": "shop_sand",
+      "collision": true,
+      "area_m2": 245.088,
+      "ground_sample_min_odn_m": 29.473,
+      "ground_sample_max_odn_m": 29.873,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702571",
+      "name": "Mansion House historical context (not Mischief Mansion)",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          167.834,
+          -378.9388
+        ],
+        [
+          176.8106,
+          -383.5394
+        ],
+        [
+          165.6484,
+          -405.2077
+        ],
+        [
+          148.4059,
+          -396.3729
+        ],
+        [
+          154.6028,
+          -384.3375
+        ],
+        [
+          162.8689,
+          -388.5828
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 11.13,
+      "height_basis": "Draft DSM minus DTM median (DSM absent)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "solid",
+      "palette": "heritage_stone",
+      "collision": true,
+      "area_m2": 371.551,
+      "ground_sample_min_odn_m": 29.454,
+      "ground_sample_max_odn_m": 30.131,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "876071382",
+      "name": "Holiday sales frontage mapped footprint",
+      "district": "central",
+      "local_polygon_m": [
+        [
+          3.1214,
+          236.6528
+        ],
+        [
+          10.9859,
+          222.8737
+        ],
+        [
+          3.6006,
+          218.6758
+        ],
+        [
+          -4.264,
+          232.4549
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.8,
+      "height_basis": "Authored preview fallback (previous reported median 1.33, not a usable structural height)",
+      "source_checked": "Exact current source linework strictly reprocessed",
+      "mode": "solid",
+      "palette": "riverside_cream",
+      "collision": true,
+      "area_m2": 134.778,
+      "ground_sample_min_odn_m": 22.862,
+      "ground_sample_max_odn_m": 23.027,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "1444846414",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          241.087,
+          -275.499
+        ],
+        [
+          246.565,
+          -275.362
+        ],
+        [
+          246.519,
+          -284.99
+        ],
+        [
+          241.046,
+          -285.038
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.29,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 52.47,
+      "ground_sample_min_odn_m": 31.482,
+      "ground_sample_max_odn_m": 32.285,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189081980",
+      "name": "Unnamed roof (penguin shelter)",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          153.775,
+          -512.629
+        ],
+        [
+          152.207,
+          -513.29
+        ],
+        [
+          150.454,
+          -513.408
+        ],
+        [
+          148.756,
+          -512.936
+        ],
+        [
+          147.311,
+          -511.937
+        ],
+        [
+          146.275,
+          -510.518
+        ],
+        [
+          145.771,
+          -508.835
+        ],
+        [
+          145.852,
+          -507.087
+        ],
+        [
+          146.509,
+          -505.451
+        ],
+        [
+          147.668,
+          -504.129
+        ],
+        [
+          149.2,
+          -503.268
+        ],
+        [
+          150.871,
+          -502.962
+        ],
+        [
+          152.552,
+          -503.201
+        ],
+        [
+          154.072,
+          -503.954
+        ],
+        [
+          155.26,
+          -505.169
+        ],
+        [
+          156.01,
+          -506.692
+        ],
+        [
+          156.228,
+          -508.369
+        ],
+        [
+          155.89,
+          -510.033
+        ],
+        [
+          155.048,
+          -511.505
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "roof",
+        "source": "bing"
+      },
+      "height_m": 7.09,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 84.793,
+      "ground_sample_min_odn_m": 29.454,
+      "ground_sample_max_odn_m": 29.598,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189083580",
+      "name": "Zoo viewing complex",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          149.101,
+          -158.582
+        ],
+        [
+          150.105,
+          -176.338
+        ],
+        [
+          182.839,
+          -175.006
+        ],
+        [
+          181.605,
+          -164.532
+        ],
+        [
+          181.278,
+          -157.159
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes",
+        "source": "bing"
+      },
+      "height_m": 6.61,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 576.687,
+      "ground_sample_min_odn_m": 23.657,
+      "ground_sample_max_odn_m": 26.626,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189087340",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          130.706,
+          -1.89
+        ],
+        [
+          129.54,
+          -17.023
+        ],
+        [
+          149.75,
+          -18.574
+        ],
+        [
+          150.917,
+          -3.44
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "yes",
+        "source": "Bing"
+      },
+      "height_m": 7.72,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 307.664,
+      "ground_sample_min_odn_m": 22.576,
+      "ground_sample_max_odn_m": 22.841,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189088423",
+      "name": "Lion Viewing",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          283.456,
+          77.597
+        ],
+        [
+          282.051,
+          72.331
+        ],
+        [
+          280.034,
+          66.265
+        ],
+        [
+          278.46,
+          61.764
+        ],
+        [
+          260.995,
+          67.245
+        ],
+        [
+          265.991,
+          83.089
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes",
+        "is_in": "Flamingo Land",
+        "layer": "0",
+        "name": "Lion Viewing",
+        "source": "bing"
+      },
+      "height_m": 12.71,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 306.296,
+      "ground_sample_min_odn_m": 22.692,
+      "ground_sample_max_odn_m": 23.057,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189467498",
+      "name": "Mischief Mansion",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          97.532,
+          -289.789
+        ],
+        [
+          96.029,
+          -301.623
+        ],
+        [
+          94.682,
+          -312.229
+        ],
+        [
+          65.359,
+          -308.528
+        ],
+        [
+          68.209,
+          -286.077
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes",
+        "is_in": "Flamingo Land",
+        "name": "Mischief Mansion",
+        "source": "bing",
+        "tourism": "attraction"
+      },
+      "height_m": 4.25,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "mischief_dark",
+      "collision": true,
+      "area_m2": 668.733,
+      "ground_sample_min_odn_m": 27.646,
+      "ground_sample_max_odn_m": 28.738,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "189467499",
+      "name": "Farm kiosk block",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          102.395,
+          -301.137
+        ],
+        [
+          102.868,
+          -308.285
+        ],
+        [
+          113.128,
+          -307.756
+        ],
+        [
+          113.193,
+          -310.448
+        ],
+        [
+          113.313,
+          -315.61
+        ],
+        [
+          94.603,
+          -316.449
+        ],
+        [
+          94.682,
+          -312.229
+        ],
+        [
+          96.029,
+          -301.623
+        ]
+      ],
+      "osm_version": "3",
+      "osm_tags": {
+        "building": "yes",
+        "is_in": "Flamingo Land",
+        "source": "bing",
+        "tourism": "attraction"
+      },
+      "height_m": 4.56,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "shop_sand",
+      "collision": true,
+      "area_m2": 193.991,
+      "ground_sample_min_odn_m": 28.504,
+      "ground_sample_max_odn_m": 29.157,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "551039659",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          145.108,
+          -150.848
+        ],
+        [
+          132.385,
+          -155.425
+        ],
+        [
+          124.954,
+          -134.894
+        ],
+        [
+          137.676,
+          -130.317
+        ],
+        [
+          144.602,
+          -149.454
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes",
+        "source": "Bing"
+      },
+      "height_m": 4.5,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 295.205,
+      "ground_sample_min_odn_m": 23.331,
+      "ground_sample_max_odn_m": 23.781,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "656666285",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          80.723,
+          -371.584
+        ],
+        [
+          81.604,
+          -371.569
+        ],
+        [
+          84.898,
+          -371.536
+        ],
+        [
+          89.914,
+          -371.474
+        ],
+        [
+          90.115,
+          -388.799
+        ],
+        [
+          80.924,
+          -388.909
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.75,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 159.257,
+      "ground_sample_min_odn_m": 28.666,
+      "ground_sample_max_odn_m": 29.181,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "656666289",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          24.459,
+          -418.019
+        ],
+        [
+          34.87,
+          -417.899
+        ],
+        [
+          34.988,
+          -427.602
+        ],
+        [
+          39.626,
+          -427.546
+        ],
+        [
+          39.683,
+          -432.52
+        ],
+        [
+          34.954,
+          -432.577
+        ],
+        [
+          34.987,
+          -435.27
+        ],
+        [
+          24.661,
+          -435.389
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.83,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 203.753,
+      "ground_sample_min_odn_m": 29.731,
+      "ground_sample_max_odn_m": 30.578,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "656666291",
+      "name": "Old Rectory",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          26.914,
+          -439.012
+        ],
+        [
+          43.365,
+          -438.824
+        ],
+        [
+          43.565,
+          -456.472
+        ],
+        [
+          27.12,
+          -456.66
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 10.87,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "heritage_stone",
+      "collision": true,
+      "area_m2": 290.312,
+      "ground_sample_min_odn_m": 29.072,
+      "ground_sample_max_odn_m": 31.074,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875447404",
+      "name": "Dino Shop",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          62.406,
+          -164.052
+        ],
+        [
+          61.9,
+          -162.269
+        ],
+        [
+          61.999,
+          -160.42
+        ],
+        [
+          62.694,
+          -158.705
+        ],
+        [
+          63.91,
+          -157.305
+        ],
+        [
+          65.512,
+          -156.376
+        ],
+        [
+          67.333,
+          -156.023
+        ],
+        [
+          69.171,
+          -156.27
+        ],
+        [
+          70.829,
+          -157.099
+        ],
+        [
+          72.13,
+          -158.435
+        ],
+        [
+          72.928,
+          -160.102
+        ],
+        [
+          73.135,
+          -161.946
+        ],
+        [
+          72.728,
+          -163.755
+        ],
+        [
+          71.757,
+          -165.341
+        ],
+        [
+          70.322,
+          -166.512
+        ],
+        [
+          68.585,
+          -167.164
+        ],
+        [
+          66.733,
+          -167.218
+        ],
+        [
+          64.962,
+          -166.669
+        ],
+        [
+          63.463,
+          -165.57
+        ]
+      ],
+      "osm_version": "4",
+      "osm_tags": {
+        "building": "roof",
+        "name": "Dino Shop",
+        "shop": "gift"
+      },
+      "height_m": 4.94,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "shop_sand",
+      "collision": false,
+      "area_m2": 97.866,
+      "ground_sample_min_odn_m": 23.646,
+      "ground_sample_max_odn_m": 23.767,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702554",
+      "name": "Unnamed roof (Dino-Stone)",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          83.603,
+          -116.917
+        ],
+        [
+          88.943,
+          -125.642
+        ],
+        [
+          78.47,
+          -125.897
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 3.44,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 46.369,
+      "ground_sample_min_odn_m": 23.226,
+      "ground_sample_max_odn_m": 23.571,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702555",
+      "name": "Unnamed roof (Dino-Stone)",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          91.516,
+          -127.379
+        ],
+        [
+          85.543,
+          -118.988
+        ],
+        [
+          96.327,
+          -118.227
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 3.55,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 47.517,
+      "ground_sample_min_odn_m": 23.353,
+      "ground_sample_max_odn_m": 23.532,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702559",
+      "name": "Lion viewing cover",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          259.904,
+          79.658
+        ],
+        [
+          282.051,
+          72.331
+        ],
+        [
+          280.034,
+          66.265
+        ],
+        [
+          257.886,
+          73.603
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "roof",
+        "layer": "2"
+      },
+      "height_m": 3.4,
+      "height_basis": "Authored preview fallback (previous reported median 19.58, not a usable structural height)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 149.018,
+      "ground_sample_min_odn_m": 22.701,
+      "ground_sample_max_odn_m": 23.015,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702562",
+      "name": "Unnamed roof",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          98.029,
+          -390.323
+        ],
+        [
+          118.564,
+          -392.848
+        ],
+        [
+          117.817,
+          -398.882
+        ],
+        [
+          117.387,
+          -402.383
+        ],
+        [
+          96.846,
+          -399.87
+        ],
+        [
+          97.523,
+          -394.383
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 3.34,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 198.929,
+      "ground_sample_min_odn_m": 29.382,
+      "ground_sample_max_odn_m": 29.703,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702564",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          151.704,
+          -370.72
+        ],
+        [
+          161.039,
+          -375.281
+        ],
+        [
+          157.501,
+          -382.486
+        ],
+        [
+          148.166,
+          -377.924
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.6,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 83.393,
+      "ground_sample_min_odn_m": 29.59,
+      "ground_sample_max_odn_m": 30.5,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702565",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          140.946,
+          -370.3
+        ],
+        [
+          147.811,
+          -373.501
+        ],
+        [
+          146.155,
+          -377.046
+        ],
+        [
+          140.473,
+          -374.404
+        ],
+        [
+          139.29,
+          -373.845
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 4.24,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 29.663,
+      "ground_sample_min_odn_m": 29.62,
+      "ground_sample_max_odn_m": 29.908,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702572",
+      "name": "Zoo Shop and caf\u00e9",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          103.075,
+          -328.292
+        ],
+        [
+          119.634,
+          -326.81
+        ],
+        [
+          120.454,
+          -333.641
+        ],
+        [
+          122.35,
+          -359.752
+        ],
+        [
+          124.105,
+          -371.353
+        ],
+        [
+          106.838,
+          -372.646
+        ],
+        [
+          105.212,
+          -359.44
+        ],
+        [
+          94.784,
+          -360.818
+        ],
+        [
+          93.069,
+          -348.516
+        ],
+        [
+          105.001,
+          -347.313
+        ],
+        [
+          104.727,
+          -344.591
+        ],
+        [
+          103.458,
+          -332.047
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.52,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "shop_sand",
+      "collision": true,
+      "area_m2": 887.854,
+      "ground_sample_min_odn_m": 28.671,
+      "ground_sample_max_odn_m": 29.873,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702573",
+      "name": "Bird show cover",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          120.454,
+          -333.641
+        ],
+        [
+          141.534,
+          -332.105
+        ],
+        [
+          141.924,
+          -337.463
+        ],
+        [
+          133.141,
+          -358.969
+        ],
+        [
+          122.35,
+          -359.752
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 10.54,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 446.048,
+      "ground_sample_min_odn_m": 29.595,
+      "ground_sample_max_odn_m": 29.928,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "875702574",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          102.669,
+          -267.877
+        ],
+        [
+          103.846,
+          -280.445
+        ],
+        [
+          112.249,
+          -279.658
+        ],
+        [
+          111.071,
+          -267.09
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 6.1,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 106.529,
+      "ground_sample_min_odn_m": 28.585,
+      "ground_sample_max_odn_m": 29.017,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "876060838",
+      "name": "Unnamed roof",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          104.216,
+          83.404
+        ],
+        [
+          108.971,
+          83.417
+        ],
+        [
+          113.785,
+          83.443
+        ],
+        [
+          113.831,
+          67.963
+        ],
+        [
+          109.037,
+          67.949
+        ],
+        [
+          104.268,
+          67.935
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "building": "roof"
+      },
+      "height_m": 4.86,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "canopy",
+      "palette": "zoo_green",
+      "collision": false,
+      "area_m2": 148.0,
+      "ground_sample_min_odn_m": 22.635,
+      "ground_sample_max_odn_m": 23.215,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "876070696",
+      "name": "Unnamed building",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          158.216,
+          -298.881
+        ],
+        [
+          159.491,
+          -304.491
+        ],
+        [
+          154.363,
+          -305.646
+        ],
+        [
+          153.088,
+          -300.047
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 2.93,
+      "height_basis": "Handoff surface-height median, grade E (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "zoo_green",
+      "collision": true,
+      "area_m2": 30.22,
+      "ground_sample_min_odn_m": 29.919,
+      "ground_sample_max_odn_m": 30.372,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "878590641",
+      "name": "Boma Caf\u00e9",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          201.82,
+          -305.289
+        ],
+        [
+          210.75,
+          -306.741
+        ],
+        [
+          209.828,
+          -312.41
+        ],
+        [
+          200.898,
+          -310.958
+        ]
+      ],
+      "osm_version": "2",
+      "osm_tags": {
+        "amenity": "cafe",
+        "building": "yes",
+        "name": "Boma Caf\u00e9"
+      },
+      "height_m": 3.44,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "shop_sand",
+      "collision": true,
+      "area_m2": 51.963,
+      "ground_sample_min_odn_m": 31.743,
+      "ground_sample_max_odn_m": 31.957,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    },
+    {
+      "osm_way": "878590642",
+      "name": "Farm food kiosk",
+      "district": "zoo",
+      "local_polygon_m": [
+        [
+          46.254,
+          -349.773
+        ],
+        [
+          49.143,
+          -350.07
+        ],
+        [
+          51.897,
+          -352.472
+        ],
+        [
+          52.389,
+          -355.691
+        ],
+        [
+          49.383,
+          -358.88
+        ],
+        [
+          46.591,
+          -359.283
+        ],
+        [
+          45.385,
+          -360.517
+        ],
+        [
+          45.259,
+          -363.491
+        ],
+        [
+          45.652,
+          -365.932
+        ],
+        [
+          48.729,
+          -366.927
+        ],
+        [
+          51.741,
+          -369.146
+        ],
+        [
+          51.899,
+          -373.072
+        ],
+        [
+          48.426,
+          -374.878
+        ],
+        [
+          45.628,
+          -374.925
+        ],
+        [
+          42.346,
+          -372.187
+        ],
+        [
+          42.9,
+          -368.683
+        ],
+        [
+          40.129,
+          -365.324
+        ],
+        [
+          41.084,
+          -359.632
+        ],
+        [
+          42.595,
+          -356.023
+        ]
+      ],
+      "osm_version": "1",
+      "osm_tags": {
+        "building": "yes"
+      },
+      "height_m": 3.77,
+      "height_basis": "Handoff surface-height median, grade A (DSM raster unavailable; not verified ridge/eave)",
+      "source_checked": "Current OSM way independently checked to 0.02m source geometry",
+      "mode": "solid",
+      "palette": "shop_sand",
+      "collision": true,
+      "area_m2": 173.128,
+      "ground_sample_min_odn_m": 28.594,
+      "ground_sample_max_odn_m": 29.332,
+      "accuracy": "Preview shell only (mapped outline; height/material/internals are not independently verified)."
+    }
+  ],
+  "excluded": [
+    {
+      "osm_way": "878590634",
+      "reason": "below grade/raceway layer uncertain"
+    },
+    {
+      "osm_way": "189083573",
+      "reason": "Parrotsphere mesh roof: unknown geometry; not arbitrary solid"
+    },
+    {
+      "osm_way": "189083574",
+      "reason": "Monorail roof: transport ride lane"
+    },
+    {
+      "osm_way": "189087352",
+      "reason": "Lost River Ride roof: separate historical slot"
+    },
+    {
+      "osm_way": "875487623",
+      "reason": "Gallopers roof: attraction lane"
+    },
+    {
+      "osm_way": "875538546",
+      "reason": "Tractor Ride roof: attraction lane"
+    },
+    {
+      "osm_way": "878590640",
+      "reason": "Lost River Gifts: historical water-site clearance"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "format": "float32-le-row-major-x-fastest-z-south",
+  "width": 481,
+  "depth": 497,
+  "spacing_m": 2.0,
+  "min_x": -400.0,
+  "min_z": -392.0,
+  "max_x": 560.0,
+  "max_z": 600.0,
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "axes": [
+    "east",
+    "up",
+    "south"
+  ],
+  "source_crs": "EPSG:27700",
+  "vertical_datum": "ODN",
+  "source_survey_date": "2021-04-18",
+  "source_product": "EA LiDAR Composite DTM 1m",
+  "source_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "source_url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+  "attribution": "Contains Environment Agency information \u00a9 Environment Agency and/or database right. Open Government Licence v3.0.",
+  "method": "Bilinear sample of four native 1m raster cell centres; 2m preview grid interpolation. No extrapolation or fill.",
+  "scope": "Historical bare-earth terrain for playable preview only, not existing ride decks or current verified geometry.",
+  "height_min": -4.178734302520752,
+  "height_max": 21.076541900634766,
+  "full_grid_triangles": 476160,
+  "chunk_size_m": 64,
+  "byte_count": 956228,
+  "data_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "valid_vertices": 239057,
+  "nodata_vertices": 0
+}

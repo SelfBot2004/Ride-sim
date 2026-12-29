@@ -1,0 +1,72 @@
+name: Park preview Android
+on:
+  push:
+    branches: [flamingo-land-playable-preview]
+    paths:
+      - 'park-preview/**'
+      - '.github/workflows/park-preview-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install official Godot 4.8 and matching Android debug template
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl --fail --location --retry 3 "$base/Godot_v4.8-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          curl --fail --location --retry 3 "$base/Godot_v4.8-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          install -m 755 "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/android_debug.apk' 'templates/version.txt' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Configure official Android tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0'
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.config/godot/editor_settings-4.8.tres"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Preview,C=GB'
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Test actual project and export
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/park-artifacts"
+          godot --version
+          godot --headless --editor --path park-preview --quit
+          godot --headless --path park-preview --script tests/world_integration.gd | tee "$RUNNER_TEMP/park-artifacts/integration.log"
+          grep -q WORLD_INTEGRATION_PASS "$RUNNER_TEMP/park-artifacts/integration.log"
+          godot --headless --path park-preview --export-debug Android "$RUNNER_TEMP/park-artifacts/Flamingo-Park-Preview-0.1.0.apk"
+          test -s "$RUNNER_TEMP/park-artifacts/Flamingo-Park-Preview-0.1.0.apk"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/park-artifacts/Flamingo-Park-Preview-0.1.0.apk" | tee "$RUNNER_TEMP/park-artifacts/signature.log"
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging "$RUNNER_TEMP/park-artifacts/Flamingo-Park-Preview-0.1.0.apk" | tee "$RUNNER_TEMP/park-artifacts/package.log"
+          cd "$RUNNER_TEMP/park-artifacts" && sha256sum *.apk > SHA256SUMS.txt
+      - name: Capture actual graphical Godot preview
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FLAMINGO_SCREENSHOT="$RUNNER_TEMP/park-artifacts/preview.png"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 90s xvfb-run -a -s '-screen 0 1280x720x24' godot --path park-preview --resolution 1280x720 --script tests/preview_screenshot.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flamingo-park-preview-android
+          path: ${{ runner.temp }}/park-artifacts/
+          retention-days: 7
