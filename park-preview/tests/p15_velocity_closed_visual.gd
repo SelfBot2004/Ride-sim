@@ -9,7 +9,26 @@ func run()->void:
 		if item.id=="velocity_train":row=item
 	assert(not row.is_empty())
 	assert(row.asset_sha256=="f0e13aee91edac1d77b962f9de2344339fa7569774e1b0e237279ec06997ff9f")
-	assert(FileAccess.get_sha256("res://actual_assets/velocity_train.glb")==row.asset_sha256)
+	# Godot exports the imported Scene rather than raw GLB to the APK. Raw source
+	# bytes are independently pinned during host validation; packaged check must
+	# validate the actual imported scene geometry, not require an absent source file.
+	if FileAccess.file_exists("res://actual_assets/velocity_train.glb"):
+		assert(FileAccess.get_sha256("res://actual_assets/velocity_train.glb")==row.asset_sha256)
+	var source_scene:PackedScene=load("res://actual_assets/velocity_train.glb")
+	assert(source_scene!=null)
+	var instance:Node=source_scene.instantiate()
+	var meshes:Array[Node]=instance.find_children("*","MeshInstance3D",true,false)
+	var triangles:=0
+	var surfaces:=0
+	for n:Node in meshes:
+		var mesh:Mesh=(n as MeshInstance3D).mesh
+		for s:int in range(mesh.get_surface_count()):
+			var arrays:Array=mesh.surface_get_arrays(s)
+			var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+			triangles+=indices.size()/3
+			surfaces+=1
+	assert(meshes.size()==15 and triangles==588348 and surfaces==230)
+	instance.free()
 	assert(row.metrics.triangles==588348 and row.metrics.primitives==230 and row.metrics.mesh_instances==15)
 	assert(row.metrics.animations==0 and row.p15_visual_derivative.motion_admitted==false)
 	var profile=preload("res://scripts/velocity_inspection_profile.gd")
