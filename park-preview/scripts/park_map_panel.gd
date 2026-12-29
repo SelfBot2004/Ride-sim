@@ -56,6 +56,10 @@ class MapCanvas extends Control:
 	var north_bounds := Rect2()
 	var north_relief: Texture2D
 	var context_reliefs:Array[Dictionary]=[]
+	var holiday_reliefs:Array[Dictionary]=[]
+	var holiday_outline_lines:=PackedVector2Array()
+	var holiday_foot_lines:=PackedVector2Array()
+	var holiday_service_lines:=PackedVector2Array()
 	var valid := false
 	var centre := Vector2.ZERO
 	var zoom := 1.0
@@ -163,6 +167,20 @@ class MapCanvas extends Control:
 			var rr:=Rect2(screen_from_world(rect.position),rect.size*scale_px)
 			draw_texture_rect(row.texture,rr,false)
 			draw_rect(rr,Color(0.58,0.67,0.65),false,1.0)
+		for row:Dictionary in holiday_reliefs:
+			var rect:Rect2=row.bounds
+			var rr:=Rect2(screen_from_world(rect.position),rect.size*scale_px)
+			draw_texture_rect(row.texture,rr,false)
+			draw_rect(rr,Color(0.58,0.67,0.65),false,1.0)
+		if not holiday_service_lines.is_empty():draw_multiline(_screen_points(holiday_service_lines),Color(0.69,0.73,0.71,0.85),1.1)
+		if not holiday_foot_lines.is_empty():draw_multiline(_screen_points(holiday_foot_lines),Color(0.88,0.79,0.48,0.95),1.5)
+		if not holiday_outline_lines.is_empty():
+			draw_multiline(_screen_points(holiday_outline_lines),Color(0.70,0.55,0.93,0.9),1.0)
+			var note:="885 OSM caravan outlines • grey/yellow: mapped roads/paths (access unverified)" if not holiday_service_lines.is_empty() else "885 mapped caravan outlines • OSM edits 2025–26 • no 3D models"
+			var font:=ThemeDB.fallback_font
+			var fontsize:=maxi(9,mini(13,int(size.x/47)))
+			draw_rect(Rect2(3,3,mini(int(size.x)-6,int(font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,fontsize).x)+10),fontsize+9),Color(0.04,0.06,0.07,0.9))
+			draw_string(font,Vector2(8,fontsize+5),note,HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-16),fontsize,Color(0.90,0.82,1))
 		for tri in saki_water_triangles:
 			draw_colored_polygon(_screen_points(tri),Color(0.26,0.59,0.67,0.90))
 		for ring in saki_water_rings:
@@ -327,7 +345,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	candidates.clear();ride_rows.clear();route_rows.clear()
-	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear()
+	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear();canvas.holiday_reliefs.clear();canvas.holiday_outline_lines.clear();canvas.holiday_foot_lines.clear();canvas.holiday_service_lines.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("origin")!=ORIGIN:
@@ -352,6 +370,8 @@ func _read_map() -> void:
 		if image!=null and not image.is_empty():canvas.relief=ImageTexture.create_from_image(image)
 	_attach_north_relief(parsed)
 	_attach_context_relief(parsed)
+	_attach_holiday_relief()
+	_attach_holiday_network()
 	_attach_saki_lake()
 	_attach_east_pond()
 	_load_places(parsed)
@@ -537,6 +557,96 @@ func _attach_context_relief(parsed:Dictionary)->void:
 	canvas.context_reliefs=rows
 	for row:Dictionary in rows:canvas.bounds=canvas.bounds.merge(row.bounds)
 	print("CONTEXT_MAP_READY 139296 m2 historical survey surroundings; no new public routes")
+
+func _attach_holiday_relief()->void:
+	if not is_instance_valid(terrain) or canvas.north_relief==null or canvas.context_reliefs.size()!=3:return
+	var pins:Dictionary={"north_west": ["a84d47a28ca5933b49c58fcec3dfe2b97c69004b3e165f61a5ac0fa144fae1d8", 285, 284], "north_east": ["a27e721e304c6d616d87a5fe6c4b3bd5edb46af8d8e6eea1ef919d47b14651f9", 78, 229], "west": ["1b7f721e2510aa213ff4ab6691a14f518bb64c4ac9e2745a201473015ed7ad59", 90, 196]}
+	var mp:="res://data/holiday_terrain_meta.json"
+	var fp:="res://data/holiday_footprints.json"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(fp):return
+	if FileAccess.get_sha256(mp)!="63a675a25a3734631cc26f61813bfd23f1089fffcd16d6ba7216b5a28446b385" or FileAccess.get_sha256(fp)!="f42a17372a44f874b0a83e18f597fb133ede423b6d0f591f7e3e797e2ee8a522":return
+	var mapped:Variant=JSON.parse_string(FileAccess.get_file_as_string(fp))
+	if not mapped is Dictionary or mapped.get("origin")!=ORIGIN or mapped.get("count")!=885:return
+	var rows:Array[Dictionary]=[]
+	for id:String in ["north_west","north_east","west"]:
+		var ext:=terrain.get_node_or_null("HolidayTerrain_"+id)
+		if ext==null or ext.get("terrain_ready")!=true:return
+		var path:="res://data/holiday_terrain_%s.png"%id
+		var tex:Texture2D
+		if ResourceLoader.exists(path):tex=load(path) as Texture2D
+		elif FileAccess.file_exists(path):tex=ImageTexture.create_from_image(Image.load_from_file(path))
+		if tex==null or tex.get_width()!=pins[id][1] or tex.get_height()!=pins[id][2]:return
+		var im:=tex.get_image()
+		if im==null or im.is_empty() or im.is_compressed():return
+		im.convert(Image.FORMAT_RGB8)
+		var hs:=HashingContext.new();hs.start(HashingContext.HASH_SHA256);hs.update(im.get_data())
+		if hs.finish().hex_encode()!=pins[id][0]:return
+		rows.append({"bounds":Rect2(float(ext.min_x),float(ext.min_z),float(ext.max_x-ext.min_x),float(ext.max_z-ext.min_z)),"texture":tex})
+	var lines:=PackedVector2Array()
+	var seen:Dictionary={}
+	for raw:Variant in mapped.get("polygons",[]):
+		if not raw is Dictionary or seen.has(raw.get("osm_id")) or not raw.get("xz") is Array:return
+		var points:=PackedVector2Array()
+		for v:Variant in raw.xz:
+			if not v is Array or v.size()!=2:return
+			var point:=Vector2(float(v[0]),float(v[1]))
+			if not point.is_finite() or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
+			points.append(point)
+		if points.size()<4 or points[0]!=points[-1]:return
+		for i:int in range(points.size()-1):
+			lines.append(points[i]);lines.append(points[i+1])
+		seen[raw.osm_id]=true
+	if seen.size()!=885:return
+	canvas.holiday_reliefs=rows
+	canvas.holiday_outline_lines=lines
+	for row:Dictionary in rows:canvas.bounds=canvas.bounds.merge(row.bounds)
+	print("HOLIDAY_MAP_READY 885 mapped outlines, not 3D structures or access routes")
+
+## OSM map overlay only. No extra physical paths, access or walkability claims.
+func _attach_holiday_network()->void:
+	if canvas.holiday_reliefs.size()!=3 or canvas.holiday_outline_lines.is_empty():return
+	var mp:="res://data/holiday_network.json"
+	if not FileAccess.file_exists(mp) or FileAccess.get_sha256(mp)!="eeaef474f6e0fdeb2d25a7842ca180ff930fee713eecad6391e6abd8732c2402":return
+	if FileAccess.get_sha256(data_path)!="104f7a1b2f2265bae1a0a1426be215e898d60519a3368c3deea84129bb95c20c":return
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
+	var foot:=PackedVector2Array()
+	var service:=PackedVector2Array()
+	var seen:Dictionary={}
+	for row:Variant in d.get("lines",[]):
+		if not row is Dictionary or seen.has(row.get("id")) or not row.get("points") is Array:return
+		if row.get("kind") not in ["pedestrian","vehicle_service"]:return
+		var old_id:="way/"+str(row.id)
+		for previous:Dictionary in canvas.paths:
+			if previous.get("id")==old_id:return
+		var points:=PackedVector2Array()
+		for raw:Variant in row.points:
+			if not raw is Array or raw.size()!=2:return
+			var v:=Vector2(float(raw[0]),float(raw[1]))
+			if not v.is_finite() or not is_finite(float(terrain.call("height_at",v.x,v.y))):return
+			points.append(v)
+		if points.size()<2:return
+		for i:int in range(points.size()-1):
+			var a:Vector2=points[i]
+			var b:Vector2=points[i+1]
+			var n:=maxi(1,ceili(a.distance_to(b)/2.0))
+			for k:int in range(n+1):
+				var v:=a.lerp(b,float(k)/n)
+				if not is_finite(float(terrain.call("height_at",v.x,v.y))):return
+			if row.kind=="pedestrian":
+				foot.append(a);foot.append(b)
+			else:
+				service.append(a);service.append(b)
+		seen[row.id]=true
+	if seen.size()!=53 or foot.size()!=26 or service.size()!=736:return
+	canvas.holiday_foot_lines=foot
+	canvas.holiday_service_lines=service
+	print("HOLIDAY_NETWORK_READY 53 OSM map-only ways; no public access or walkability claim")
+
+func _holiday_contains(p:Vector2)->bool:
+	for row:Dictionary in canvas.holiday_reliefs:
+		if row.bounds.has_point(p):return true
+	return false
 
 func _context_contains(p:Vector2)->bool:
 	for row:Dictionary in canvas.context_reliefs:
@@ -725,6 +835,8 @@ func _select_at(p:Vector2) -> void:
 				message="North-east mapped zoo pond • mapped water; no game destination"
 			elif canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
 				message="Northern EA survey ground • public access unverified"
+			elif _holiday_contains(world_point):
+				message="Holiday Village • historical bare earth and mapped outlines; no structures/access validated"
 			elif _context_contains(world_point):
 				message="Historical surveyed surroundings • public access unverified"
 			elif not canvas.base_bounds.has_point(world_point):

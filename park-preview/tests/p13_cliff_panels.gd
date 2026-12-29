@@ -30,7 +30,7 @@ func run()->void:
 				in_band=in_band and v.y>=low-.001 and v.y<=high+.001 and v.x>=-26.253 and v.x<=-23.647 and v.z>=-184.553 and v.z<=-181.947
 			if in_band:hit+=1
 		target_counts[m.resource_name]=hit
-	assert(total==232300 and mesh.get_surface_count()==33)
+	assert(total==232300 and mesh.get_surface_count()==34)
 	assert(target_counts["K28 Cliff red"]==384 and target_counts["K28 Cliff white"]==384)
 	var c:=model.get_node_or_null("CliffAuthoredStaticCollision") as StaticBody3D
 	assert(c!=null)

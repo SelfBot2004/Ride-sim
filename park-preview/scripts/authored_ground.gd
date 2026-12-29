@@ -39,6 +39,7 @@ static func create_material()->Material:
 	_attach_arrival(out,m,g)
 	_attach_mapped_grass(out,m,g)
 	_attach_pterodactyl_paving(out,m,g)
+	_attach_swoosh_paving(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -111,3 +112,21 @@ static func _attach_pterodactyl_paving(out: ShaderMaterial, base: Dictionary, te
 	out.set_shader_parameter("pterodactyl_span",Vector2(32.0,32.0))
 	out.set_shader_parameter("pterodactyl_paving_enabled",true)
 	print("PTERODACTYL_PAVING_READY ",c.get("raster_area_m2")," m2 mapped concrete-class surface; existing terrain unchanged")
+
+# P21 Swoosh Air photograph-supported mapped hardstanding. Visual-only; no new height, collision or public-access claim.
+static func _attach_swoosh_paving(out:ShaderMaterial,base:Dictionary,terrain:Dictionary)->void:
+	var mp:=DIR+"swoosh_paving_meta.json"
+	var bp:=DIR+"swoosh_paving_mask.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	if FileAccess.get_sha256(mp)!="5d72c15f083fcd6c9960b561e2a0e734f5cc179ec633012869645b6b0627f294" or FileAccess.get_sha256(bp)!="5466c6657e1f2ef8d089a13aceedf88af961c218728d98cd2319a8125b03094a":return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary or c.get("schema")!=1:return
+	if c.get("base_mask_sha256")!=base.get("mask_sha256") or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return
+	if c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false:return
+	if not FileAccess.file_exists("res://actual_assets/paving_collision.bin") or FileAccess.get_sha256("res://actual_assets/paving_collision.bin")!=c.get("authored_paving_sha256"):return
+	var raw:=FileAccess.get_file_as_bytes(bp)
+	if raw.size()!=3136 or c.get("width")!=56 or c.get("depth")!=56 or c.get("spacing_m")!=0.25:return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(56,56,false,Image.FORMAT_R8,raw))
+	out.set_shader_parameter("swoosh_paving_mask",tex)
+	out.set_shader_parameter("swoosh_paving_enabled",true)
+	print("SWOOSH_PAVING_READY ",c.get("raster_area_m2")," m2 source-tagged visual hardstanding, no geometry changes")

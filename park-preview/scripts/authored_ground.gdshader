@@ -19,6 +19,9 @@ uniform bool pterodactyl_paving_enabled = false;
 uniform sampler2D pterodactyl_paving_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 pterodactyl_min = vec2(80.0,78.0);
 uniform vec2 pterodactyl_span = vec2(32.0);
+// Optional P21 Swoosh Air photo-backed warm hardstanding class, exact mapped fenced footprint.
+uniform bool swoosh_paving_enabled = false;
+uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
 uniform sampler2D grass_color : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_rough : filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_normal : hint_normal,filter_linear_mipmap,repeat_enable;
@@ -73,6 +76,12 @@ void fragment(){
 		// Use existing PBR concrete material and existing surveyed ground.
 		mask=mix(mask,vec3(1.0,0.0,1.0),texture(pterodactyl_paving_mask,pterodactyl_uv).r);
 	}
+	float swoosh_weight=0.0;
+	vec2 swoosh_uv=(world_xz-vec2(91.0,6.0))/vec2(14.0,14.0);
+	if(swoosh_paving_enabled && all(greaterThanEqual(swoosh_uv,vec2(0.0))) && all(lessThan(swoosh_uv,vec2(1.0)))) {
+		swoosh_weight=texture(swoosh_paving_mask,swoosh_uv).r;
+		mask=mix(mask,vec3(1.0,0.0,1.0),swoosh_weight);
+	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
 	float asphalt_weight=0.0;
@@ -117,7 +126,9 @@ void fragment(){
 		}
 		if (wp>0.001) {
 			vec2 a=uv/3.4;
-			mixed += wp*sat_color(textureGrad(paving_color,a,ux/3.4,uy/3.4).rgb,0.78,vec3(3.35,3.14,2.80));
+			// Visual approximation of warm, darker weathered hardstanding.
+			vec3 paved_tint=mix(vec3(3.35,3.14,2.80),vec3(1.84,1.38,1.03),swoosh_weight);
+			mixed += wp*sat_color(textureGrad(paving_color,a,ux/3.4,uy/3.4).rgb,0.78,paved_tint);
 			float r=0.7284004;vec3 n=vec3(0.0,0.0,1.0);
 			if(detail_weight>0.001){r=mix(r,textureGrad(paving_rough,a,ux/3.4,uy/3.4).r,detail_weight);n=mix(n,tangent_normal(textureGrad(paving_normal,a,ux/3.4,uy/3.4).rgb,0.37),detail_weight);}
 			rr += wp*r;nn += wp*n;

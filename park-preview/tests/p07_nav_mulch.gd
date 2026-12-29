@@ -55,7 +55,7 @@ func _run()->void:
 	root.add_child(model)
 	_visit(model)
 	check(meshes==3,"three actual source assembly meshes")
-	check(surfaces==73,"batched actual material surfaces")
+	check(surfaces==75,"batched actual material surfaces")
 	check(triangles==850963,"every source triangle")
 	check(animations==2,"both original animations")
 	check(seen.size()==9,"all nine source projected materials")

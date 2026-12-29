@@ -20,6 +20,7 @@ var terrain_ready: bool = false
 var _material: Material
 var _north_extension: Node3D
 var _context_extensions: Array[Node3D]=[]
+var _holiday_extensions: Array[Node3D]=[]
 var _velocity_underpass: RefCounted
 var _zoo_detail: RefCounted
 var _saki_lake: Node3D
@@ -109,6 +110,44 @@ func _ready() -> void:
 		else:
 			for candidate:Node3D in candidates:candidate.free()
 
+	_attach_holiday_terrain()
+
+func _attach_holiday_terrain()->void:
+	if not is_instance_valid(_north_extension) or _context_extensions.size()!=3:return
+	if not FileAccess.file_exists("res://data/holiday_terrain_meta.json") or not ResourceLoader.exists("res://scripts/holiday_terrain.gd"):return
+	var candidates:Dictionary={}
+	for id:String in ["north_west","north_east","west"]:
+		var candidate:=Node3D.new()
+		candidate.name="HolidayTerrain_"+id
+		candidate.set_script(load("res://scripts/holiday_terrain.gd"))
+		if not candidate.call("initialize",self,id):
+			candidate.free()
+			break
+		candidates[id]=candidate
+	var valid:=candidates.size()==3
+	if valid:
+		# Every current terrain seam, exact float32 equality at the common lattice.
+		for x:int in range(-460,-69,2):
+			valid=valid and float(candidates.north_west.call("height_at",x,-392))==height_at(x,-392)
+		for z:int in range(-502,-391,2):
+			valid=valid and float(candidates.north_west.call("height_at",-70,z))==height_at(-70,z)
+		for x:int in range(-70,87,2):
+			valid=valid and float(candidates.north_east.call("height_at",x,-502))==height_at(x,-502)
+		for z:int in range(-392,1,2):
+			valid=valid and float(candidates.west.call("height_at",-460,z))==height_at(-460,z)
+		for z:int in range(-960,-501,2):
+			valid=valid and float(candidates.north_east.call("height_at",-70,z))==float(candidates.north_west.call("height_at",-70,z))
+		for x:int in range(-640,-459,2):
+			valid=valid and float(candidates.west.call("height_at",x,-392))==float(candidates.north_west.call("height_at",x,-392))
+	if valid:
+		for candidate:Node3D in candidates.values():
+			candidate.call("build_verified")
+			_holiday_extensions.append(candidate)
+			add_child(candidate)
+		print("HOLIDAY_TERRAIN_READY 465768 m2 historical bare earth; no new public access or caravan models")
+	else:
+		for candidate:Node3D in candidates.values():candidate.free()
+
 func _load_height_grid() -> bool:
 	var document: Variant = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
 	if not document is Dictionary:
@@ -154,6 +193,9 @@ func height_at(x: float, z: float) -> float:
 			if is_finite(n):return n
 		for context:Node3D in _context_extensions:
 			var h:float=float(context.call("height_at",x,z))
+			if is_finite(h):return h
+		for holiday:Node3D in _holiday_extensions:
+			var h:float=float(holiday.call("height_at",x,z))
 			if is_finite(h):return h
 		return NAN
 	if _zoo_detail!=null and _zoo_detail.call("contains",x,z):
