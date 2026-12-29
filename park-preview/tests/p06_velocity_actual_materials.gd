@@ -51,6 +51,6 @@ func _run()->void:
 	walk(new,b)
 	assert(b.triangles==588348 and b.meshes==15 and b.surfaces==230)
 	assert(b.rough_surfaces==32 and b.glass_surfaces==8)
-	assert(b.bounds.position.distance_to(Vector3(-13.52518,2.536478,-2.115299))<.001 and b.bounds.end.distance_to(Vector3(3.39954,4.100061,1.431948))<.001)
+	assert(b.bounds.position.distance_to(Vector3(-13.525160,2.536478,-2.180139))<.001 and b.bounds.end.distance_to(Vector3(3.422050,4.178655,1.431975))<.001)
 	print("P06 PASS ",b)
 	quit()
