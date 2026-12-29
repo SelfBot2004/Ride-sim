@@ -34,6 +34,7 @@ var sprint_button: Button
 var help_button: Button
 var map_button: Button
 var quality_button: Button
+var menu_button: Button
 var operator_button: Button
 var operator_modal := false
 var map_panel: PanelContainer
@@ -160,6 +161,8 @@ func _build_hud() -> void:
 		action_buttons.append(quality_button)
 	if get_parent().has_method("request_visit_journal"):
 		action_buttons.append(_make_button("VISIT", _request_visit))
+	if get_parent().has_method("request_pause_menu"):
+		menu_button = _make_button("MENU", _request_menu)
 	operator_button = _make_button("OPERATOR", _request_operator)
 	operator_button.visible = _operator_available()
 
@@ -238,7 +241,7 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	instruction_label.visible = help_expanded
 	if help_expanded:
 		y += gap
-		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High • VISIT: local checkpoint journal", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
+		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High • VISIT: local checkpoint journal\nMENU: pause / controls • Desktop P", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
 	message_panel.position = Vector2(x0, y0)
 	message_panel.size = Vector2(width, y + margin)
 	var bh := maxf(48.0, 60.0 * ui_scale)
@@ -268,6 +271,11 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	if movement_finger < 0:
 		stick.centre = Vector2(safe.x + inset + _joystick_radius, view.y - safe.w - inset - _joystick_radius)
 	stick.queue_redraw()
+	if is_instance_valid(menu_button):
+		var mh:=maxf(48.0,50.0*ui_scale)
+		menu_button.position=Vector2(x0,view.y-safe.w-inset-2.0*_joystick_radius-pad-mh)
+		menu_button.size=Vector2(maxf(78.0,100.0*ui_scale),mh)
+		menu_button.add_theme_font_size_override("font_size",maxi(12,roundi(16*ui_scale)))
 	if map_open and is_instance_valid(map_panel):
 		_layout_map(safe, ui_scale)
 
@@ -286,6 +294,8 @@ func _external_ui_at(p: Vector2) -> bool:
 func _button_at(p: Vector2) -> Button:
 	if operator_modal:
 		return null
+	if not map_open and is_instance_valid(menu_button) and menu_button.visible and menu_button.get_global_rect().has_point(p):
+		return menu_button
 	if not map_open and is_instance_valid(operator_button) and operator_button.visible and not operator_button.disabled and operator_button.get_global_rect().has_point(p):
 		return operator_button
 	for button in (map_buttons if map_open else action_buttons):
@@ -343,8 +353,11 @@ func _input(event: InputEvent) -> void:
 				KEY_ESCAPE:
 					if map_open:
 						_close_map()
-					else:
+					elif Input.get_mouse_mode()==Input.MOUSE_MODE_CAPTURED:
 						Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+					else:
+						_request_menu()
+				KEY_P: _request_menu()
 				KEY_R: _reset_spawn()
 				KEY_V: _request_visit()
 				KEY_H: _toggle_help()
@@ -406,6 +419,8 @@ func apply_look(change: Vector2, sensitivity: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and map_open and not operator_modal and not park_map_modal:
 		_close_map()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and not map_open and not operator_modal:
+		_request_menu(true)
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(stick):
 		if movement_finger != -1:
 			end_touch(movement_finger)
@@ -434,6 +449,12 @@ func _operator_available() -> bool:
 	if world.has_method("operator_available"):
 		return bool(world.call("operator_available"))
 	return true
+
+func _request_menu(from_back:bool=false) -> void:
+	if operator_modal or map_open:return
+	if not get_parent().has_method("request_pause_menu"):return
+	_clear_operator_input()
+	get_parent().call("request_pause_menu",from_back,false)
 
 func _request_visit() -> void:
 	if operator_modal or map_open:return
@@ -619,6 +640,7 @@ func _physics_process(delta: float) -> void:
 	if _frame_clock >= 0.25:
 		_frame_clock = 0.0
 		operator_button.visible = _operator_available() and not operator_modal and not map_open
+		if is_instance_valid(menu_button):menu_button.visible=not operator_modal and not map_open
 	var keyboard := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))

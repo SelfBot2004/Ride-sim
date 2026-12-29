@@ -43,6 +43,9 @@ var mouse_origin := Vector2.ZERO
 
 class MapCanvas extends Control:
 	var bounds := Rect2(-400,-392,960,992)
+	var base_bounds := Rect2(-400,-392,960,992)
+	var north_bounds := Rect2()
+	var north_relief: Texture2D
 	var valid := false
 	var centre := Vector2.ZERO
 	var zoom := 1.0
@@ -100,9 +103,13 @@ class MapCanvas extends Control:
 		if not valid:
 			draw_string(ThemeDB.fallback_font,Vector2(16,28),"Map source unavailable",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
 			return
-		var dr := Rect2(screen_from_world(bounds.position),bounds.size*scale_px)
+		var dr := Rect2(screen_from_world(base_bounds.position),base_bounds.size*scale_px)
 		if relief!=null:draw_texture_rect(relief,dr,false)
 		draw_rect(dr,Color(0.58,0.67,0.65),false,1.5)
+		if north_relief!=null:
+			var nr:=Rect2(screen_from_world(north_bounds.position),north_bounds.size*scale_px)
+			draw_texture_rect(north_relief,nr,false)
+			draw_rect(nr,Color(0.58,0.67,0.65),false,1.5)
 		for line in paths:
 			_outline(line.points,Color(0.78,0.77,0.60,0.82) if line.kind=="customer_path" else Color(0.62,0.65,0.63,0.70),1.25)
 		for b in buildings:
@@ -115,6 +122,8 @@ class MapCanvas extends Control:
 			_outline(r.points,tint,2.2 if r.id==selected_ride else 1.5,true)
 		for route in authored_routes:
 			_outline(route.points,Color(0.45,0.96,0.96,0.92),2.5)
+			if zoom>=2.0 and route.has("label"):
+				draw_string(ThemeDB.fallback_font,screen_from_world(route.points[-1])+Vector2(6,-8),str(route.label),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color(0.65,1.0,1.0))
 		for e in extents:
 			var r:Rect2=e.rect
 			var box:=Rect2(screen_from_world(r.position),r.size*scale_px)
@@ -245,7 +254,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	candidates.clear();ride_rows.clear();route_rows.clear()
-	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.relief=null;canvas.valid=false
+	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("origin")!=ORIGIN:
@@ -256,15 +265,18 @@ func _read_map() -> void:
 	if not r.position.is_finite() or not r.size.is_finite() or r.size.x<=0 or r.size.y<=0:message="Map bounds invalid.";return
 	map_data=parsed
 	canvas.bounds=r
+	canvas.base_bounds=r
 	canvas.valid=true
 	canvas.paths=_load_geometry(parsed.get("paths",[]))
 	canvas.buildings=_load_geometry(parsed.get("buildings",[]))
 	ride_rows=_load_geometry(parsed.get("rides",[]))
 	route_rows=_load_geometry(parsed.get("authored_routes",[]))
+	_attach_hub_west_route()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
 	elif FileAccess.file_exists(relief_path):
 		var image:=Image.load_from_file(relief_path)
 		if image!=null and not image.is_empty():canvas.relief=ImageTexture.create_from_image(image)
+	_attach_north_relief(parsed)
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
 	for row:Variant in parsed.get("candidates",[]):
@@ -272,6 +284,55 @@ func _read_map() -> void:
 		var p:=Vector2(float(row.point_xz[0]),float(row.point_xz[1]));var look:=Vector2(float(row.look_xz[0]),float(row.look_xz[1]))
 		if not p.is_finite() or not look.is_finite() or not r.has_point(p):continue
 		var v:Dictionary=row.duplicate();v.point=p;v.look=look;candidates.append(v)
+
+## Optional north coverage only if exact runtime terrain is loaded and data agrees.
+func _attach_north_relief(parsed: Dictionary) -> void:
+	if not is_instance_valid(terrain):return
+	var ext:=terrain.get_node_or_null("NorthTerrainExtension")
+	if ext==null or ext.get("terrain_ready")!=true:return
+	if not FileAccess.file_exists("res://data/north_map_meta.json") or not FileAccess.file_exists("res://data/north_terrain_meta.json"):return
+	var map_meta:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/north_map_meta.json"))
+	var height_meta:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/north_terrain_meta.json"))
+	if not map_meta is Dictionary or not height_meta is Dictionary:return
+	if map_meta.get("schema")!=1 or map_meta.get("origin")!=ORIGIN or height_meta.get("origin_bng_odn_m")!=ORIGIN:return
+	if map_meta.get("source_dtm_sha256")!=height_meta.get("source_sha256") or height_meta.get("source_sha256")!="361668c75a65397180a2884a26aa07504439475598e4c5585783fbbcd09791e4":return
+	if map_meta.get("north_height_sha256")!=height_meta.get("data_sha256") or height_meta.get("data_sha256")!="bb1e467acec59660bf2cce7e3740705c8eb8e0e6d658ec90b23035f98f69b80f":return
+	var prior:Variant=parsed.get("terrain")
+	if not prior is Dictionary:return
+	if map_meta.get("base_height_sha256")!=prior.get("height_data_sha256") or map_meta.get("base_relief_sha256")!=prior.get("relief_sha256"):return
+	if map_meta.get("base_bounds_xz")!=parsed.get("bounds_xz") or map_meta.get("bounds_xz")!=[-70.0,-502.0,86.0,-392.0]:return
+	if map_meta.get("width")!=78 or map_meta.get("height")!=55 or map_meta.get("pixel_size_m")!=2:return
+	var path:="res://data/north_map_relief.png"
+	var tex:Texture2D
+	if ResourceLoader.exists(path):tex=load(path) as Texture2D
+	elif FileAccess.file_exists(path):tex=ImageTexture.create_from_image(Image.load_from_file(path))
+	if tex==null or tex.get_width()!=78 or tex.get_height()!=55:return
+	var im:=tex.get_image()
+	if im==null or im.is_empty() or im.is_compressed():return
+	im.convert(Image.FORMAT_RGB8)
+	var hs:=HashingContext.new();hs.start(HashingContext.HASH_SHA256);hs.update(im.get_data())
+	if hs.finish().hex_encode()!=map_meta.get("rgb_sha256") or map_meta.get("rgb_sha256")!="d5769a981d90b14666b84d23b56e79eec04a7df379154f7d492105367c108573":return
+	canvas.north_bounds=Rect2(-70,-502,156,110)
+	canvas.north_relief=tex
+	# Fit/pan rectangle is only the envelope. Draw each coverage polygon separately.
+	canvas.bounds=canvas.base_bounds.merge(canvas.north_bounds)
+	print("NORTH_MAP_READY 17160 m2 survey ground, no new public routes")
+
+func _attach_hub_west_route()->void:
+	var path:="res://data/hub_west_route.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="4c6e35da89d7393b709f072847659a1c9f53ee087b2d0ea001cc7c0d5558e2c1":return
+	var row:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not row is Dictionary or row.get("schema")!=1 or row.get("origin")!=ORIGIN or row.get("bidirectional_sections")!=232:return
+	if row.get("route_proof_sha256")!="139893215bfdf543388e3fe4ca3f6f1cb1cfdaec5ef963e0b12fbd98b88a711f":return
+	var required:Dictionary={"paving_collision":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83","fence_collision":"45dd7959ff90844be383bc30c595ace1e5ece7cb47a13a3866fdf6a3a73b7056","hub_collision_default":"7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f","navigator_collision":"fe081231a3d9d95e1e18df7ea077f10cfc325948220c8889e6882a6932aaa78d"}
+	if row.get("source_collision_sha256")!=required:return
+	for id:String in required:
+		var collision_path:="res://actual_assets/"+id+".bin"
+		if not FileAccess.file_exists(collision_path) or FileAccess.get_sha256(collision_path)!=required[id]:return
+	var parsed:=_load_geometry([row])
+	if parsed.size()!=1 or parsed[0].points.size()!=116:return
+	route_rows.append(parsed[0])
+	print("HUB_WEST_ROUTE_READY 25.24m bidirectional game-tested route, no real access claim")
 
 func _refresh_models() -> void:
 	available_ids.clear();loaded_ids.clear();missing_ids.clear()
@@ -306,7 +367,10 @@ func _refresh_models() -> void:
 	canvas.rides=ride_rows;canvas.viewpoints=candidates
 	canvas.authored_routes.clear()
 	for route in route_rows:
-		if available_ids.has(str(route.get("required_model",""))):canvas.authored_routes.append(route)
+		var ok:=true
+		var ids:Array=route.get("required_models",[route.get("required_model","")])
+		for id:Variant in ids:ok=ok and available_ids.has(str(id))
+		if ok:canvas.authored_routes.append(route)
 	var resident_count:=0
 	for id in available_ids:
 		if loaded_ids.has(id):resident_count+=1
@@ -326,14 +390,20 @@ func _selected_candidate() -> Dictionary:
 		if v.id==selected:return v
 	return {}
 
-func _can_inspect_hub(v:Dictionary)->bool:
-	if v.get("id","")!="hub_f1" or not is_instance_valid(player):return false
+func _inspection_action(v:Dictionary)->String:
+	if not is_instance_valid(player):return ""
 	var park:=player.get_parent()
-	return is_instance_valid(park) and park.has_method("hub_inspection_available") and bool(park.call("hub_inspection_available"))
+	var area:=str(v.get("id",""))
+	if not is_instance_valid(park) or not park.has_method("model_inspection_available") or not bool(park.call("model_inspection_available",area)):return ""
+	return str(park.call("model_inspection_button",area))
+
+func _can_inspect_hub(v:Dictionary)->bool:
+	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
 func _update_selection() -> void:
 	var v:=_selected_candidate()
-	travel_button.text="INSPECT HUB" if _can_inspect_hub(v) else "GO TO VIEW"
+	var action:=_inspection_action(v)
+	travel_button.text=action if not action.is_empty() else "GO TO VIEW"
 	travel_button.disabled=v.is_empty() or not v.get("available",false) or not is_instance_valid(player) or not player.has_method("teleport_destination")
 	if not message.is_empty():status.text=message
 	elif not v.is_empty():status.text=v.name+(" • entrance" if v.id=="entrance" else (" • loaded" if v.loaded else (" • will stream nearby" if v.available else " • model unavailable")))
@@ -365,6 +435,11 @@ func _select_at(p:Vector2) -> void:
 				for v in candidates:
 					if v.get("ride_id","")==r.id and v.available:selected=v.id;break
 				break
+		if selected_ride.is_empty():
+			if canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
+				message="Northern EA survey ground • public access unverified"
+			elif not canvas.base_bounds.has_point(world_point):
+				message="Outside loaded survey ground"
 	_update_selection()
 
 func _next_view() -> void:
@@ -382,10 +457,10 @@ func _next_view() -> void:
 func _travel() -> void:
 	_refresh_models()
 	var v:=_selected_candidate()
-	if _can_inspect_hub(v):
+	if not _inspection_action(v).is_empty():
 		var park:=player.get_parent()
-		if park.has_method("request_hub_inspection") and bool(park.call("request_hub_inspection")):return
-		message="Hub inspection is currently unavailable."
+		if park.has_method("request_model_inspection") and bool(park.call("request_model_inspection",str(v.id))):return
+		message="Model inspection is currently unavailable."
 		_update_selection()
 		return
 	if v.is_empty() or not v.get("available",false) or not is_instance_valid(player):message="Viewpoint currently unavailable.";_update_selection();return
@@ -454,7 +529,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var legend_h:=maxf(30.0,36.0*scale)
 	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Box: model extent\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL)"
+	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Box: model extent • Dark: no loaded survey\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL)"
 	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var map_top:=y+maxf(bh,roundi(63*scale))+gap
 	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(70.0,legend.position.y-gap-map_top))

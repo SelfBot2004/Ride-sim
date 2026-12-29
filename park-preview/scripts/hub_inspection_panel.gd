@@ -5,6 +5,7 @@ var opened:=false
 var world:Node
 var player:CharacterBody3D
 var inspection:Node
+var area_id: String = "hub_f1"
 var surface:Control
 var title:Label
 var notice:Label
@@ -56,12 +57,13 @@ func _button(t:String,f:Callable)->Button:
 	b.add_theme_stylebox_override("normal",style)
 	surface.add_child(b)
 	return b
-func open_panel(owner_world:Node,modal_player:CharacterBody3D,camera_preview:Node)->bool:
+func open_panel(owner_world:Node,modal_player:CharacterBody3D,camera_preview:Node,area:String="hub_f1")->bool:
 	if opened:return true
 	world=owner_world
 	player=modal_player
 	inspection=camera_preview
-	if not is_instance_valid(player) or not is_instance_valid(inspection) or not world.hub_inspection_available():return false
+	area_id=area
+	if not is_instance_valid(player) or not is_instance_valid(inspection) or not world.model_inspection_available(area_id):return false
 	if not inspection.activate(0):return false
 	_physics_was_enabled=player.is_physics_processing()
 	_hud_was_visible=player.hud.visible
@@ -98,14 +100,15 @@ func close_panel()->void:
 func _exit_tree()->void:
 	if opened:close_panel()
 func _process(_delta:float)->void:
-	if opened and (not is_instance_valid(world) or not world.hub_inspection_available()):
+	if opened and (not is_instance_valid(world) or not world.model_inspection_available(area_id)):
 		close_panel()
 func _refresh()->void:
-	title.text="FLAMINGO 1 / HUB  •  %s (%d/%d)" % [inspection.inspection_label(inspection.active_index()),inspection.active_index()+1,inspection.inspection_count()]
+	title.text="%s  •  %s (%d/%d)" % [world.model_inspection_title(area_id),inspection.inspection_label(inspection.active_index()),inspection.active_index()+1,inspection.inspection_count()]
+	notice.text=world.model_inspection_notice(area_id)
 func _previous()->void:
-	if opened and world.hub_inspection_available() and inspection.previous_view():_refresh()
+	if opened and world.model_inspection_available(area_id) and inspection.previous_view():_refresh()
 func _next()->void:
-	if opened and world.hub_inspection_available() and inspection.next_view():_refresh()
+	if opened and world.model_inspection_available(area_id) and inspection.next_view():_refresh()
 func _layout()->void:
 	var view:=get_viewport().get_visible_rect().size
 	if view.x<160 or view.y<160:view=Vector2(1280,720)

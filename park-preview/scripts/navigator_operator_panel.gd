@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal closed
 
+const RIDER = preload("navigator_rider_camera.gd")
 const PRACTICE = preload("res://scripts/navigator_practice.gd")
 
 const ACTIONS := [
@@ -36,6 +37,12 @@ var error_label: Label
 var practice_label: Label
 var practice_button: Button
 var practice := PRACTICE.new()
+var rider := RIDER.new()
+var rider_open := false
+var rider_button:Button
+var rider_back:Button
+var rider_banner:Panel
+var rider_label:Label
 var _practice_raw := ""
 var _practice_recommended := ""
 var _normal_styles: Dictionary = {}
@@ -67,6 +74,7 @@ func _ready() -> void:
 ## Can be called either before or after adding the CanvasLayer to World.
 ## For player modal integration, pass the existing Player CharacterBody3D.
 func open_panel(visual_controller: Node, modal_player: Node = null) -> void:
+	if rider_open:_leave_rider()
 	if controller != visual_controller:
 		practice = PRACTICE.new()
 	controller = visual_controller
@@ -96,6 +104,7 @@ func close_panel() -> void:
 	if not opened:
 		return
 	opened = false
+	_leave_rider()
 	_pressed_touches.clear()
 	surface.hide()
 	set_process(false)
@@ -109,6 +118,7 @@ func _release_player() -> void:
 
 func _exit_tree() -> void:
 	if opened:
+		_leave_rider()
 		_release_player()
 
 func _process(delta: float) -> void:
@@ -156,6 +166,16 @@ func _build() -> void:
 		highlight.set_border_width_all(2)
 		_highlight_styles[item.id]=highlight
 	practice_button=_new_button("Practice",_toggle_practice)
+	rider_button=_new_button("Seat view",_enter_rider)
+	rider_banner=Panel.new()
+	rider_banner.name="NavigatorRiderBanner"
+	rider_banner.add_theme_stylebox_override("panel",bg.duplicate())
+	surface.add_child(rider_banner)
+	rider_label=_new_label(Color(0.91,0.99,1.0))
+	rider_label.reparent(rider_banner)
+	rider_back=_new_button("Back",_leave_rider)
+	rider_back.reparent(rider_banner)
+	rider_banner.hide()
 	progress_bar = ProgressBar.new()
 	progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	progress_bar.min_value = 0.0
@@ -225,6 +245,8 @@ func _refresh_snapshot() -> void:
 	var before_practice := _practice_raw
 	_snapshot = _read_snapshot()
 	var valid := _valid_snapshot(_snapshot)
+	rider_button.disabled=not rider.available(controller,player)
+	if rider_open and (rider_button.disabled or not is_instance_valid(rider.camera)):_leave_rider()
 	var actual_state: String = str(_snapshot.get("state","")) if valid else ""
 	_state_raw = "State: " + str(STATUS_NAMES.get(actual_state,"Controller unavailable"))
 	state_label.add_theme_color_override("font_color", Color(1.0,0.72,0.42) if actual_state in ["ERROR","STOPPED"] or not valid else Color(0.78,0.98,0.95))
@@ -266,6 +288,23 @@ func _refresh_practice() -> void:
 		for id in buttons.keys():
 			var style:StyleBox=(_highlight_styles[id] if id==recommend else _normal_styles[id])
 			buttons[id].add_theme_stylebox_override("normal",style)
+
+func _enter_rider()->void:
+	if rider_open or not opened or not rider.enter(controller,player):return
+	rider_open=true
+	_pressed_touches.clear()
+	card.hide()
+	rider_banner.show()
+	_layout_for_viewport()
+
+func _leave_rider()->void:
+	if not rider_open:return
+	rider_open=false
+	rider.leave()
+	_pressed_touches.clear()
+	rider_banner.hide()
+	card.show()
+	_layout_for_viewport()
 
 func _toggle_practice() -> void:
 	_snapshot=_read_snapshot()
@@ -337,6 +376,19 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 	_last_layout_view = view
 	_last_layout_safe = safe
 	var scale := clampf(minf(view.x,view.y)/720.0,0.68,1.2)
+	if rider_open:
+		var bw:=minf(410.0*scale,view.x-safe.x-safe.z-16.0)
+		var bh:=maxf(48.0,56.0*scale)
+		rider_banner.position=Vector2(safe.x+8.0,safe.y+8.0)
+		rider_banner.size=Vector2(bw,bh+12.0)
+		rider_back.position=Vector2(bw-90.0,6.0)
+		rider_back.size=Vector2(84.0,bh)
+		rider_back.add_theme_font_size_override("font_size",maxi(14,roundi(17.0*scale)))
+		rider_label.position=Vector2(8.0,8.0)
+		rider_label.size=Vector2(bw-100.0,bh)
+		rider_label.add_theme_font_size_override("font_size",maxi(12,roundi(15.0*scale)))
+		rider_label.text="Seat 01 • Game POV\nAuthored demo only"
+		return
 	var inset := maxf(8.0,14.0*scale)
 	var usable_w := maxf(1.0,view.x - safe.x - safe.z - 2.0*inset)
 	var usable_h := maxf(1.0,view.y - safe.y - safe.w - 2.0*inset)
@@ -350,7 +402,11 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 	close_button.position = Vector2(width-pad-close_w,y)
 	close_button.size = Vector2(close_w,bh)
 	close_button.add_theme_font_size_override("font_size",roundi(17.0*scale))
-	var title_h := _label_layout(title_label,"NAVIGATOR  •  VISUAL OPERATOR",maxf(1.0,inner-close_w-gap),roundi(21.0*scale),Vector2(pad,y),3)
+	var ride_w:=minf(inner*0.25,maxf(80.0,96.0*scale))
+	rider_button.position=Vector2(width-pad-close_w-gap-ride_w,y)
+	rider_button.size=Vector2(ride_w,bh)
+	rider_button.add_theme_font_size_override("font_size",maxi(12,roundi(16.0*scale)))
+	var title_h := _label_layout(title_label,"NAVIGATOR  •  VISUAL OPERATOR",maxf(1.0,inner-close_w-ride_w-2.0*gap),roundi(21.0*scale),Vector2(pad,y),3)
 	y += maxf(title_h,bh)+gap
 	var disclaimer:="Game-only authored clip • no actual ride timing or safety controls." if usable_h<400.0 else "Game-only authored animation preview. No actual ride timing, gates, restraints or safety controls."
 	y += _label_layout(disclaimer_label,disclaimer,inner,roundi(14.0*scale),Vector2(pad,y),3)+gap
@@ -379,6 +435,10 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 	card.position = Vector2(safe.x+inset+maxf(0.0,usable_w-width) if view.x>=view.y else safe.x+inset+(usable_w-width)*0.5,safe.y+inset+maxf(0.0,usable_h-y))
 
 func _button_at(position: Vector2) -> Button:
+	if rider_open:
+		return rider_back if rider_back.get_global_rect().has_point(position) else null
+	if not rider_button.disabled and rider_button.get_global_rect().has_point(position):
+		return rider_button
 	if close_button.get_global_rect().has_point(position):
 		return close_button
 	if not practice_button.disabled and practice_button.get_global_rect().has_point(position):
@@ -407,11 +467,13 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close_panel()
+		if rider_open:_leave_rider()
+		else:close_panel()
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_pressed_touches.clear()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and opened:
-		close_panel()
+		if rider_open:_leave_rider()
+		else:close_panel()

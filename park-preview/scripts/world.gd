@@ -16,8 +16,11 @@ var visual_quality: Node
 var navigator_guide: Node
 var visit_session: Node
 var visit_panel: CanvasLayer
+var pause_menu: CanvasLayer
+var _menu_back_guard_until := 0
 var hub_inspection: Node3D
 var hub_inspection_panel: CanvasLayer
+var _inspection_area := ""
 
 func _ready() -> void:
 	environment_setup()
@@ -59,8 +62,8 @@ func _ready() -> void:
 	visit_session.set_script(preload("res://scripts/visit_session.gd"))
 	add_child(visit_session)
 	visit_session.configure(self,player,actual,terrain,spawn)
-	if visit_session.has_saved and DisplayServer.get_name()!="headless":
-		call_deferred("request_visit_journal")
+	if DisplayServer.get_name()!="headless":
+		call_deferred("request_pause_menu",false,true)
 	boot_complete = true
 	print("FLAMINGO_PREVIEW_READY ",spawn," layers=",layers.keys())
 
@@ -142,13 +145,14 @@ func _model_unloading(id: String, _node: Node3D) -> void:
 	var paving: Node=layers.get("PavingCollision")
 	if is_instance_valid(paving): paving.set_model_active(id,false)
 	if id=="fences": layers["FenceCollision"].set_model_active(false)
-	if id=="hub_f1":close_hub_inspection()
+	var profile:=preload("res://scripts/model_inspection_profiles.gd").get_profile(_inspection_area)
+	if id in profile.get("models",[]):close_hub_inspection()
 	if id!="navigator": return
 	if is_instance_valid(navigator_panel):
 		navigator_panel.close_panel()
 		navigator_panel.queue_free()
 		navigator_panel=null
-	if is_instance_valid(player) and not (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened): player.set_operator_modal(false)
+	if is_instance_valid(player) and not (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened) and not (is_instance_valid(pause_menu) and pause_menu.opened) and not (is_instance_valid(visit_panel) and visit_panel.opened) and not player.park_map_modal: player.set_operator_modal(false)
 	navigator_controller=null
 	if is_instance_valid(visit_session):visit_session.bind_navigator_controller(null)
 
@@ -163,7 +167,7 @@ func operator_available() -> bool:
 	return at.distance_to(booth)<=4.5 and height>=1.28 and height<=2.35
 
 func request_operator() -> void:
-	if not operator_available() or (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened): return
+	if not operator_available() or player.operator_modal or player.map_open or (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened): return
 	if not is_instance_valid(navigator_panel):
 		navigator_panel=CanvasLayer.new()
 		navigator_panel.set_script(preload("res://scripts/navigator_operator_panel.gd"))
@@ -208,7 +212,7 @@ func preview_destinations() -> Array[Dictionary]:
 ## The actual authored-source overview, not a visitor navigation claim.
 func request_park_map() -> bool:
 	if is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened:return false
-	if not FileAccess.file_exists("res://data/park_map_data.json") or not is_instance_valid(player): return false
+	if not FileAccess.file_exists("res://data/park_map_data.json") or not is_instance_valid(player) or player.operator_modal: return false
 	if not is_instance_valid(park_map_panel):
 		var script:=load("res://scripts/park_map_panel.gd") as Script
 		if script==null:return false
@@ -249,6 +253,8 @@ func close_navigator_guide() -> void:
 
 
 func _refresh_guide_modal() -> void:
+	if is_instance_valid(player) and not player.map_open and not player.operator_modal:
+		_menu_back_guard_until=Time.get_ticks_msec()+220
 	if is_instance_valid(navigator_guide):navigator_guide.refresh_modal_visibility()
 
 ## Visit Journal: local canonical gameplay checkpoints and observed progress.
@@ -269,32 +275,76 @@ func record_visit_checkpoint(id:String)->void:
 	if is_instance_valid(visit_session):visit_session.note_checkpoint_selected(id)
 
 
-func hub_inspection_available()->bool:
+func model_inspection_title(area:String)->String:
+	return str(preload("res://scripts/model_inspection_profiles.gd").get_profile(area).get("title","MODEL INSPECTION"))
+
+func model_inspection_notice(area:String)->String:
+	return str(preload("res://scripts/model_inspection_profiles.gd").get_profile(area).get("notice","Static model preview only"))
+
+func model_inspection_button(area:String)->String:
+	return str(preload("res://scripts/model_inspection_profiles.gd").get_profile(area).get("button","INSPECT"))
+
+func model_inspection_available(area:String)->bool:
 	if not is_instance_valid(player):return false
+	var profile:=preload("res://scripts/model_inspection_profiles.gd").get_profile(area)
+	if profile.is_empty() or not ResourceLoader.exists(str(profile.camera_script)):return false
 	var loader:Node=layers.get("ActualModels")
-	if not is_instance_valid(loader) or not loader.loaded_model_ids.has("hub_f1"):return false
-	var hub:Node3D=loader.model_nodes.get("hub_f1")
-	if not is_instance_valid(hub) or not hub.is_inside_tree():return false
-	# Only from the existing Hub game-map viewpoint vicinity (not measured public access).
+	if not is_instance_valid(loader):return false
+	for id:String in profile.models:
+		if not loader.loaded_model_ids.has(id):return false
+		var model:Node3D=loader.model_nodes.get(id)
+		if not is_instance_valid(model) or not model.is_inside_tree():return false
+		if profile.has("collision_node") and not model.has_node(str(profile.collision_node)):return false
 	var at:=Vector2(player.global_position.x,player.global_position.z)
-	return at.distance_to(Vector2(-21.237,-70.592))<=48.0
+	return at.distance_to(profile.point)<=float(profile.range_m)
+
+func hub_inspection_available()->bool:
+	return model_inspection_available("hub_f1")
 
 func request_hub_inspection()->bool:
-	if not hub_inspection_available() or player.operator_modal:return false
+	return request_model_inspection("hub_f1")
+
+func request_model_inspection(area:String)->bool:
+	if not model_inspection_available(area) or player.operator_modal:return false
 	if is_instance_valid(visit_panel) and visit_panel.opened:return false
+	var profile:=preload("res://scripts/model_inspection_profiles.gd").get_profile(area)
+	if is_instance_valid(hub_inspection) and _inspection_area!=area:
+		hub_inspection.queue_free()
+		hub_inspection=null
 	if not is_instance_valid(hub_inspection):
 		hub_inspection=Node3D.new()
-		hub_inspection.set_script(preload("res://scripts/hub_inspection.gd"))
+		hub_inspection.set_script(load(str(profile.camera_script)))
 		add_child(hub_inspection)
+	_inspection_area=area
+	if hub_inspection.has_method("bind_model"):
+		var loader:Node=layers["ActualModels"]
+		if not hub_inspection.bind_model(loader.model_nodes[profile.models[0]]):return false
 	if not is_instance_valid(hub_inspection_panel):
 		hub_inspection_panel=CanvasLayer.new()
 		hub_inspection_panel.set_script(preload("res://scripts/hub_inspection_panel.gd"))
 		add_child(hub_inspection_panel)
 		hub_inspection_panel.closed.connect(_refresh_guide_modal)
 	close_park_map()
-	var ok:bool=hub_inspection_panel.open_panel(self,player,hub_inspection)
+	var ok:bool=hub_inspection_panel.open_panel(self,player,hub_inspection,area)
 	_refresh_guide_modal()
 	return ok
 
 func close_hub_inspection()->void:
 	if is_instance_valid(hub_inspection_panel):hub_inspection_panel.close_panel()
+
+## Offline game main/pause menu; never overlaps another active modal.
+func request_pause_menu(from_back:bool=false,startup:bool=false)->bool:
+	if not is_instance_valid(player) or not is_instance_valid(visit_session):return false
+	# Android broadcasts Back to several nodes. A modal closing during the same
+	# notification must not immediately reopen the main menu.
+	if from_back and Time.get_ticks_msec()<_menu_back_guard_until:return false
+	if is_instance_valid(pause_menu) and pause_menu.opened:return true
+	if player.map_open or player.operator_modal:return false
+	if not is_instance_valid(pause_menu):
+		pause_menu=CanvasLayer.new()
+		pause_menu.set_script(preload("res://scripts/park_pause_menu.gd"))
+		add_child(pause_menu)
+		pause_menu.closed.connect(_refresh_guide_modal)
+	pause_menu.open_menu(self,player,visit_session,startup)
+	_refresh_guide_modal()
+	return true
