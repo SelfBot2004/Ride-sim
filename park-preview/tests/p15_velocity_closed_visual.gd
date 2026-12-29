@@ -8,7 +8,7 @@ func run()->void:
 	for item:Dictionary in manifest.models:
 		if item.id=="velocity_train":row=item
 	assert(not row.is_empty())
-	assert(row.asset_sha256=="f0e13aee91edac1d77b962f9de2344339fa7569774e1b0e237279ec06997ff9f")
+	assert(row.asset_sha256=="ce88bcdcc12f0cb5baff1c6f4e20addaffcc7e6d8055b215b9e7b75df57e21c4")
 	# Godot exports the imported Scene rather than raw GLB to the APK. Raw source
 	# bytes are independently pinned during host validation; packaged check must
 	# validate the actual imported scene geometry, not require an absent source file.
@@ -27,10 +27,10 @@ func run()->void:
 			var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
 			triangles+=indices.size()/3
 			surfaces+=1
-	assert(meshes.size()==15 and triangles==588348 and surfaces==230)
+	assert(meshes.size()==15 and triangles==610780 and surfaces==246)
 	instance.free()
-	assert(row.metrics.triangles==588348 and row.metrics.primitives==230 and row.metrics.mesh_instances==15)
-	assert(row.metrics.animations==0 and row.p15_visual_derivative.motion_admitted==false)
+	assert(row.metrics.triangles==610780 and row.metrics.primitives==246 and row.metrics.mesh_instances==15)
+	assert(row.metrics.animations==0 and row.p16_visual_derivative.motion_admitted==false)
 	var profile=preload("res://scripts/velocity_inspection_profile.gd")
 	var views:Array=profile.VIEWS
 	assert(views.size()==9)
@@ -40,6 +40,6 @@ func run()->void:
 		assert(v.source_clearance_m>=.22 and v.source_visible_fraction>=.30)
 		measured+=1
 	assert(absf(views[8].source_clearance_m-.239372551)<.00001)
-	assert(absf(views[7].source_visible_fraction-.401875)<.00001)
-	print("P15_VELOCITY_CLOSED_VISUAL_PASS ",measured," refreshed detail profile rows; exact signed-source train pin; no motion")
+	assert(absf(views[7].source_visible_fraction-.403125)<.00001)
+	print("P16_VELOCITY_CLOSED_VISUAL_PASS ",measured," refreshed detail profile rows; exact signed-source train pin; no motion")
 	quit()

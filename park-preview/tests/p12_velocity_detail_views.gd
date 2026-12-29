@@ -8,7 +8,7 @@ const VIEWS=preload("res://scripts/velocity_inspection_profile.gd").VIEWS
 const DETAIL_IDS=["front_cowls","cockpit","rear_pads","wheel_face","connector"]
 const ORIGINAL_IDS=["boarding","booth","queue","tunnel"]
 const SOURCE_HASHES={
-	"velocity_train":"f0e13aee91edac1d77b962f9de2344339fa7569774e1b0e237279ec06997ff9f",
+	"velocity_train":"ce88bcdcc12f0cb5baff1c6f4e20addaffcc7e6d8055b215b9e7b75df57e21c4",
 	"velocity_track":"15cc9b7f21df14fa297c79eeeb22bfef1e9cabcff311322c5c4dabb5e4f6c686",
 	"velocity_station":"791c44fc357c6b00aff297a1b90c2793bf51987af4730aa1d5a49fef902edaa4"
 }
