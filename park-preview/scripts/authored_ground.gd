@@ -36,5 +36,30 @@ static func create_material()->Material:
 			var t:=load(path) as Texture2D
 			if t==null or t.get_width()!=2048 or t.get_height()!=2048:return fallback()
 			out.set_shader_parameter(slot+"_"+kind,t)
+	_attach_arrival(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
+
+
+static func _attach_arrival(out: ShaderMaterial, base: Dictionary, terrain: Dictionary) -> void:
+	# Optional reversible layer. Missing or mismatched bytes leave P04 unchanged.
+	var meta_path:=DIR+"arrival_asphalt_meta.json"
+	var data_path:=DIR+"arrival_asphalt_mask.bin"
+	if not FileAccess.file_exists(meta_path) or not FileAccess.file_exists(data_path):return
+	var candidate:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
+	if not candidate is Dictionary:return
+	if candidate.get("schema")!=1 or candidate.get("osm_id")!="way/188998168" or candidate.get("terrain_sha256")!=terrain.get("data_sha256") or candidate.get("base_mask_sha256")!=base.get("mask_sha256"):return
+	if candidate.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m") or candidate.get("height_geometry_changed")!=false or candidate.get("collision_changed")!=false:return
+	if candidate.get("handoff_osm_sha256")!="db70b43685e79336c4b053691c87c37f460bbfa2ff4c46304378b3b96c7968e1" or candidate.get("independent_osm_sha256")!="7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd":return
+	var w:=int(candidate.get("width",0));var h:=int(candidate.get("depth",0))
+	var lo:Variant=candidate.get("min_corner_xz");var hi:Variant=candidate.get("max_corner_xz")
+	if w!=202 or h!=354 or candidate.get("spacing_m")!=0.5 or lo!=[-68.0,145.5] or hi!=[33.0,322.5]:return
+	var b:=FileAccess.get_file_as_bytes(data_path)
+	var sha:=HashingContext.new();sha.start(HashingContext.HASH_SHA256);sha.update(b)
+	if b.size()!=w*h or sha.finish().hex_encode()!=candidate.get("sha256"):return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(w,h,false,Image.FORMAT_R8,b))
+	out.set_shader_parameter("arrival_asphalt_mask",tex)
+	out.set_shader_parameter("arrival_min",Vector2(float(lo[0]),float(lo[1])))
+	out.set_shader_parameter("arrival_span",Vector2(float(hi[0])-float(lo[0]),float(hi[1])-float(lo[1])))
+	out.set_shader_parameter("arrival_asphalt_enabled",true)
+	print("ARRIVAL_ASPHALT_READY ",candidate.get("corrected_area_m2")," m2 mapped material class, no geometry change")

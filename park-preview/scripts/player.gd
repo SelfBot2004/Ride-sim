@@ -33,6 +33,7 @@ var reset_button: Button
 var sprint_button: Button
 var help_button: Button
 var map_button: Button
+var quality_button: Button
 var operator_button: Button
 var operator_modal := false
 var map_panel: PanelContainer
@@ -154,12 +155,16 @@ func _build_hud() -> void:
 	help_button = _make_button("INFO", _toggle_help)
 	map_button = _make_button("MAP", _toggle_map)
 	action_buttons = [reset_button, sprint_button, help_button, map_button]
+	if get_parent().has_method("cycle_graphics_quality"):
+		quality_button=_make_button("GFX: "+str(get_parent().call("quality_label")), _cycle_quality)
+		action_buttons.append(quality_button)
 	operator_button = _make_button("OPERATOR", _request_operator)
 	operator_button.visible = _operator_available()
 
 func _make_button(caption: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = caption
+	b.clip_text = true # prevent button labels from expanding past safe bounds
 	b.focus_mode = Control.FOCUS_NONE
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.035, 0.09, 0.12, 0.90)
@@ -231,11 +236,11 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	instruction_label.visible = help_expanded
 	if help_expanded:
 		y += gap
-		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
+		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High (optional nearby shadows)", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
 	message_panel.position = Vector2(x0, y0)
 	message_panel.size = Vector2(width, y + margin)
 	var bh := maxf(48.0, 60.0 * ui_scale)
-	var bw := maxf(68.0, 100.0 * ui_scale)
+	var bw := maxf(84.0, 100.0 * ui_scale)
 	_joystick_radius = clampf(70.0 * ui_scale, 40.0, 95.0)
 	# Keep the joystick separated from buttons even on portrait and narrow displays.
 	var cols := 4
@@ -404,6 +409,10 @@ func _notification(what: int) -> void:
 		if look_finger != -1:
 			end_touch(look_finger)
 		touch_button_ids.clear()
+
+func _cycle_quality() -> void:
+	if is_instance_valid(quality_button) and get_parent().has_method("cycle_graphics_quality"):
+		quality_button.text="GFX: "+str(get_parent().call("cycle_graphics_quality"))
 
 func _toggle_sprint() -> void:
 	sprint_locked = not sprint_locked
@@ -576,6 +585,7 @@ func teleport_destination(target: Vector3) -> bool:
 	return true
 
 func _reset_spawn() -> void:
+	if get_parent().has_method("close_navigator_guide"):get_parent().call("close_navigator_guide")
 	if map_open:
 		_close_map()
 	position = spawn_position

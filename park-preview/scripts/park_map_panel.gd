@@ -383,6 +383,12 @@ func _travel() -> void:
 		var d:Vector2=v.look-v.point
 		if d.length_squared()>0.01:player.rotation.y=atan2(-d.x,-d.y)
 	close_panel()
+	# Only the actual measured-in-game Navigator queue receives guidance. Other
+	# mapped destinations never acquire synthetic navigation lines.
+	var park:=player.get_parent()
+	if is_instance_valid(park):
+		if v.id=="navigator" and park.has_method("request_navigator_guide"):park.call("request_navigator_guide")
+		elif park.has_method("close_navigator_guide"):park.call("close_navigator_guide")
 
 ## Initial view focuses the available authored destination cluster. FIT retains
 ## the complete source DTM extent, so both detailed and park-wide views exist.

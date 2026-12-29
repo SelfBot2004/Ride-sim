@@ -13,7 +13,12 @@ func run()->void:
 	w.player.position=w.ground_spawn(Vector2(-37.53,-49.53))
 	w.player.velocity=Vector3.ZERO
 	assert(await wait_id(m,"navigator"))
-	assert(w.operator_available())
+	assert(not w.operator_available(),"ground-level player cannot open upper-booth controls")
+	# Exact endpoint previously reached by 333-section actual capsule traversal.
+	w.player.position=Vector3(-35.955486,1.75,-51.797352)
+	w.player.velocity=Vector3.ZERO
+	for i in range(8):await physics_frame
+	assert(w.operator_available(),"authored deck enables game controls")
 	assert(is_instance_valid(w.navigator_controller))
 	var ctrl:Node=w.navigator_controller
 	ctrl.auto_advance=false
@@ -46,5 +51,5 @@ func run()->void:
 	await create_timer(2).timeout
 	assert(not is_instance_valid(w.navigator_controller) and not w.operator_available())
 	assert(not w.player.operator_modal and not is_instance_valid(w.navigator_panel))
-	print("P03_ACTUAL_OPERATOR_INTEGRATION_PASS")
+	print("P05_ACTUAL_OPERATOR_INTEGRATION_PASS")
 	quit(0)

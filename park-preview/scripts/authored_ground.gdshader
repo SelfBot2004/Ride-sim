@@ -4,6 +4,11 @@ shader_type spatial;
 uniform sampler2D evidence_mask : filter_linear, repeat_disable;
 uniform vec2 mask_min = vec2(-400.0,-392.0);
 uniform vec2 mask_size = vec2(961.0,993.0);
+// Optional P05 exact mapped asphalt footprint; no physical surface geometry.
+uniform bool arrival_asphalt_enabled = false;
+uniform sampler2D arrival_asphalt_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 arrival_min = vec2(0.0);
+uniform vec2 arrival_span = vec2(1.0);
 uniform sampler2D grass_color : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_rough : filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_normal : hint_normal,filter_linear_mipmap,repeat_enable;
@@ -32,6 +37,15 @@ vec3 tangent_normal(vec3 n,float strength) {
 	vec2 xy=(n.xy*2.0-1.0)*strength;
 	return normalize(vec3(xy,sqrt(max(1.0-dot(xy,xy),0.001))));
 }
+// Godot adaptation of the existing K33 K10 tarmac-like authored material.
+// Source ramp endpoints, scales and multiply factor retained. Noise function
+// is the existing lightweight Godot equivalent, not exact Blender Perlin.
+float tarmac_fbm(vec2 p) {
+	return (noise2(p)*0.5+noise2(p*2.0)*0.25+noise2(p*4.0)*0.125+noise2(p*8.0)*0.0625+noise2(p*16.0)*0.03125)/0.96875;
+}
+float tarmac_fine(vec2 p) {
+	return (noise2(p)*0.5+noise2(p*2.0)*0.25+noise2(p*4.0)*0.125+noise2(p*8.0)*0.03125)/0.90625;
+}
 void vertex(){
 	vec4 world=MODEL_MATRIX*vec4(VERTEX,1.0);
 	world_xz=world.xz;
@@ -40,6 +54,11 @@ void fragment(){
 	vec2 mask_uv=(world_xz-mask_min+vec2(0.5))/mask_size;
 	vec3 mask=texture(evidence_mask,clamp(mask_uv,vec2(0.0),vec2(1.0))).rgb;
 	float coverage=mask.b;
+	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
+	float asphalt_weight=0.0;
+	if(arrival_asphalt_enabled && all(greaterThanEqual(arrival_uv,vec2(0.0))) && all(lessThanEqual(arrival_uv,vec2(1.0)))) {
+		asphalt_weight=texture(arrival_asphalt_mask,arrival_uv).r;
+	}
 	// Native source color remains at all ranges; fade microscopic normals and use
 	// measured source roughness averages in far terrain to reduce fragment sampling.
 	float detail_weight=1.0-smoothstep(80.0,100.0,distance(world_xz,CAMERA_POSITION_WORLD.xz));
@@ -54,7 +73,7 @@ void fragment(){
 	// Godot image origin top-left, source Blender north-oriented UV origin bottom-left.
 	vec2 uv=vec2(coord.x,-coord.y);
 	vec2 ux=dFdx(uv),uy=dFdy(uv);
-	if (coverage>0.001) {
+	if (coverage>0.001 && asphalt_weight<0.999) {
 		float gp=clamp(mask.r/max(coverage,0.001),0.0,1.0);
 		float rg=clamp(mask.g/max(coverage,0.001),0.0,1.0);
 		float wg=(1.0-gp)*(1.0-rg); float wr=(1.0-gp)*rg; float wp=gp;
@@ -89,6 +108,33 @@ void fragment(){
 		col=mix(col,clamp(mixed,vec3(0.0),vec3(1.0)),coverage);
 		roughness=mix(roughness,clamp(rr,0.0,1.0),coverage);
 		normal_map=normalize(mix(normal_map,normalize(nn),coverage));
+	}
+	// Dark warm aggregate from K33 authored ramp (roughness 0.94).
+	// The full mapped polygon is a material class, not an as-built texture.
+	vec2 asphalt_meter=vec2(world_xz.x,-world_xz.y);
+	float asphalt_pixel=max(length(dFdx(asphalt_meter)),length(dFdy(asphalt_meter)));
+	if(asphalt_weight>0.001) {
+		float broad=tarmac_fbm(asphalt_meter*2.8);
+		float fine_visibility=1.0-smoothstep(0.004,0.020,asphalt_pixel);
+		float fine=0.5;
+		if(fine_visibility>0.001) {
+			fine=mix(0.5,tarmac_fine(asphalt_meter*78.0),fine_visibility);
+		}
+		vec3 asphalt_col=mix(vec3(0.1434982,0.1266091,0.1160292),vec3(0.2299903,0.2029214,0.1859645),broad);
+		asphalt_col*=mix(vec3(1.0),mix(vec3(0.70,0.71,0.72),vec3(1.20,1.19,1.17),fine),0.58);
+		vec3 asphalt_n=vec3(0.0,0.0,1.0);
+		if(fine_visibility>0.01){
+			// Same authored 0.44 bump strength and 0.025m source node distance;
+			// visual normal only, never displacement or physics.
+			float h0=tarmac_fine(asphalt_meter*78.0);
+			float hy=tarmac_fine((asphalt_meter+vec2(0.0,0.004))*78.0);
+			float hx=tarmac_fine((asphalt_meter+vec2(0.004,0.0))*78.0);
+			vec2 slope=(vec2(hx,hy)-h0)*(0.44*0.025/0.004)*fine_visibility;
+			asphalt_n=normalize(vec3(-slope,1.0));
+		}
+		col=mix(col,asphalt_col,asphalt_weight);
+		roughness=mix(roughness,0.94,asphalt_weight);
+		normal_map=normalize(mix(normal_map,asphalt_n,asphalt_weight));
 	}
 	ALBEDO=col;ROUGHNESS=roughness;NORMAL_MAP=normal_map*0.5+0.5;NORMAL_MAP_DEPTH=1.0;METALLIC=0.0;
 }

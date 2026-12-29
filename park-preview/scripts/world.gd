@@ -12,6 +12,8 @@ var boot_complete := false
 var navigator_controller: Node
 var navigator_panel: Node
 var park_map_panel: Node
+var visual_quality: Node
+var navigator_guide: Node
 
 func _ready() -> void:
 	environment_setup()
@@ -25,6 +27,11 @@ func _ready() -> void:
 	if actual == null:
 		push_error("Actual model loader failed")
 		return
+	visual_quality=Node.new()
+	visual_quality.name="VisualQuality"
+	visual_quality.set_script(preload("res://scripts/visual_quality.gd"))
+	add_child(visual_quality)
+	visual_quality.configure(self,get_node("SoftDaylight"))
 	actual.model_loaded.connect(_model_loaded)
 	actual.model_unloading.connect(_model_unloading)
 	_add_layer("FenceCollision", "res://scripts/fence_collision.gd")
@@ -94,6 +101,7 @@ func environment_setup() -> void:
 
 ## Actual authored Navigator visual controller, never real park operating logic.
 func _model_loaded(id: String, node: Node3D) -> void:
+	if is_instance_valid(visual_quality): visual_quality.track(id,node)
 	var paving: Node=layers.get("PavingCollision")
 	if is_instance_valid(paving): paving.set_model_active(id,true)
 	if id=="fences": layers["FenceCollision"].set_model_active(true)
@@ -118,6 +126,7 @@ func _model_loaded(id: String, node: Node3D) -> void:
 	print("NAVIGATOR_GAME_CONTROLLER_READY")
 
 func _model_unloading(id: String, _node: Node3D) -> void:
+	if is_instance_valid(visual_quality): visual_quality.untrack(id)
 	var paving: Node=layers.get("PavingCollision")
 	if is_instance_valid(paving): paving.set_model_active(id,false)
 	if id=="fences": layers["FenceCollision"].set_model_active(false)
@@ -131,10 +140,13 @@ func _model_unloading(id: String, _node: Node3D) -> void:
 
 func operator_available() -> bool:
 	if not is_instance_valid(navigator_controller) or not is_instance_valid(player): return false
-	# Candidate ride vicinity, not a claim of an authentic public operating point.
+	# Only enable the game visual controls from the actual authored upper
+	# loading/booth level, reachable through the validated model queue. This
+	# is game location gating, never real ride access or safety logic.
 	var at:=Vector2(player.global_position.x,player.global_position.z)
 	var booth:=Vector2(-34.080966,-52.944269) # actual authored booth base centre
-	return at.distance_to(booth)<=10.0
+	var height:=player.global_position.y
+	return at.distance_to(booth)<=4.5 and height>=1.28 and height<=2.35
 
 func request_operator() -> void:
 	if not operator_available(): return
@@ -142,6 +154,7 @@ func request_operator() -> void:
 		navigator_panel=CanvasLayer.new()
 		navigator_panel.set_script(preload("res://scripts/navigator_operator_panel.gd"))
 		add_child(navigator_panel)
+		navigator_panel.closed.connect(_refresh_guide_modal)
 	# Aim at the centre of the existing artwork so the operator sees movement.
 	# This is a game camera convenience, not a real booth sightline reconstruction.
 	var target := Vector3(-26.509755,6.705104,-50.717229)
@@ -151,6 +164,7 @@ func request_operator() -> void:
 		player.look_pitch=clampf(atan2(direction.y,Vector2(direction.x,direction.z).length()),-1.45,1.45)
 		player.camera.rotation.x=player.look_pitch
 	navigator_panel.open_panel(navigator_controller,player)
+	_refresh_guide_modal()
 
 func ground_spawn(xz: Vector2) -> Vector3:
 	if terrain==null:
@@ -186,9 +200,38 @@ func request_park_map() -> bool:
 		park_map_panel=CanvasLayer.new()
 		park_map_panel.set_script(script)
 		add_child(park_map_panel)
+		park_map_panel.closed.connect(_refresh_guide_modal)
 	park_map_panel.open_panel(layers["ActualModels"],terrain,player,spawn)
+	_refresh_guide_modal()
 	return true
 
 func close_park_map() -> void:
 	if is_instance_valid(park_map_panel):
 		park_map_panel.close_panel()
+
+
+func quality_label() -> String:
+	return visual_quality.quality_label() if is_instance_valid(visual_quality) else "FAST"
+
+func cycle_graphics_quality() -> String:
+	return visual_quality.cycle() if is_instance_valid(visual_quality) else "FAST"
+
+
+func request_navigator_guide() -> bool:
+	if not is_instance_valid(player) or not FileAccess.file_exists("res://data/navigator_guide_data.json"): return false
+	if not is_instance_valid(navigator_guide):
+		var script:=load("res://scripts/navigator_queue_guide.gd") as Script
+		if script==null:return false
+		navigator_guide=CanvasLayer.new()
+		navigator_guide.set_script(script)
+		add_child(navigator_guide)
+	navigator_guide.open_guide(player,layers["ActualModels"],self)
+	return true
+
+func close_navigator_guide() -> void:
+	if is_instance_valid(navigator_guide):
+		navigator_guide.close_guide()
+
+
+func _refresh_guide_modal() -> void:
+	if is_instance_valid(navigator_guide):navigator_guide.refresh_modal_visibility()
