@@ -1,5 +1,6 @@
 extends Node3D
 ## Instantiates distinct preview layers in strict terrain-first order.
+## Source-derived authored visual integration, never generic stand-ins.
 ## This is not the K36 authoring master and not real park operating software.
 const START_XZ := Vector2(-60.3, 154.0)
 
@@ -15,10 +16,11 @@ func _ready() -> void:
 	if terrain == null or not terrain.has_method("height_at"):
 		push_error("Terrain must provide height_at before preview can start.")
 		return
-	for spec: Array in [["Paths","res://scripts/paths.gd"],["Buildings","res://scripts/buildings.gd"],["Rides","res://scripts/rides.gd"],["EnvironmentProps","res://scripts/environment_props.gd"]]:
-		if _add_layer(spec[0], spec[1]) == null:
-			push_error("Incomplete preview layer "+str(spec[0]))
-			return
+	# User's latest direction: actual authored assets only. P01 generic layers are retained
+	# as historical source, but are not instantiated in this build.
+	if _add_layer("ActualModels", "res://scripts/actual_models.gd") == null:
+		push_error("Actual model loader failed")
+		return
 	var h: float = terrain.call("height_at",START_XZ.x,START_XZ.y)
 	if not is_finite(h):
 		push_error("Spawn has no valid terrain")
@@ -83,6 +85,13 @@ func environment_setup() -> void:
 	add_child(sun)
 
 ## Game-only exploration helper: actual mapped ground, not real pedestrian access.
+# No operating ride is enabled in this art-integration build.
+func operator_available() -> bool:
+	return false
+
+func request_operator() -> void:
+	pass
+
 func ground_spawn(xz: Vector2) -> Vector3:
 	if terrain==null:
 		return Vector3.INF

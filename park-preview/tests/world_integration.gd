@@ -17,7 +17,9 @@ func run() -> void:
 	for i in range(12):
 		await physics_frame
 	check(world.boot_complete, "complete boot")
-	check(world.layers.size()==5, "all five world layers")
+	check(world.layers.size()==2 and world.layers.has("Terrain") and world.layers.has("ActualModels"), "terrain and actual authored loader only")
+	for title in ["Paths","Buildings","Rides","EnvironmentProps"]:
+		check(world.get_node_or_null(title)==null,"no P01 stand-in layer "+title)
 	var p: CharacterBody3D=world.player
 	var terrain=world.terrain
 	check(terrain.terrain_ready and terrain.chunk_count==240,"real terrain ready")

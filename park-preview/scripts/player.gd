@@ -21,10 +21,11 @@ var spawn_yaw := 0.0
 var camera: Camera3D
 var terrain: Node
 var hud: Control
-var message_panel: PanelContainer
+var message_panel: Panel
 var headline: Label
 var instruction_label: Label
 var position_label: Label
+var credits_label: Label
 var action_buttons: Array[Button] = []
 var external_touch_exclusions: Array[Control] = []
 var touch_button_ids: Dictionary = {}
@@ -32,11 +33,13 @@ var reset_button: Button
 var sprint_button: Button
 var help_button: Button
 var map_button: Button
+var operator_button: Button
+var operator_modal := false
 var map_panel: PanelContainer
 var map_buttons: Array[Button] = []
 var map_open := false
 var stick: TouchStick
-var help_expanded := true
+var help_expanded := false
 var _layout_size := Vector2.ZERO
 var _joystick_radius := 60.0
 var _frame_clock := 0.0
@@ -104,7 +107,7 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(hud)
-	message_panel = PanelContainer.new()
+	message_panel = Panel.new()
 	message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035, 0.075, 0.105, 0.88)
@@ -116,28 +119,29 @@ func _build_hud() -> void:
 	panel_style.content_margin_top = 8
 	panel_style.content_margin_bottom = 8
 	message_panel.add_theme_stylebox_override("panel", panel_style)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 3)
-	message_panel.add_child(column)
 	headline = Label.new()
-	headline.text = "FLAMINGO LAND  •  EXPLORATION PREVIEW"
+	headline.text = "FLAMINGO LAND  •  PREVIEW"
 	headline.add_theme_color_override("font_color", Color(0.90, 0.99, 0.99))
 	headline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(headline)
+	headline.clip_text = true
+	message_panel.add_child(headline)
 	instruction_label = Label.new()
-	instruction_label.text = "Left finger: move  ·  Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\n© OpenStreetMap contributors (ODbL) · EA LiDAR (OGL v3.0)"
-	instruction_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	instruction_label.text = "Left finger: move  ·  Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map"
+	instruction_label.clip_text = true
 	instruction_label.add_theme_color_override("font_color", Color(0.75, 0.86, 0.90))
 	instruction_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(instruction_label)
+	message_panel.add_child(instruction_label)
 	position_label = Label.new()
-	position_label.text = "Approximate geometry • Rides are visual placeholders"
-	position_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	position_label.text = "Actual model integration • Incomplete park"
+	position_label.clip_text = true
 	position_label.add_theme_color_override("font_color", Color(0.96, 0.81, 0.49))
 	position_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(position_label)
+	message_panel.add_child(position_label)
+	credits_label = Label.new()
+	credits_label.clip_text = true
+	credits_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	credits_label.add_theme_color_override("font_color", Color(0.70, 0.83, 0.86))
+	message_panel.add_child(credits_label)
 	hud.add_child(message_panel)
 	stick = TouchStick.new()
 	stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -148,6 +152,8 @@ func _build_hud() -> void:
 	help_button = _make_button("INFO", _toggle_help)
 	map_button = _make_button("MAP", _toggle_map)
 	action_buttons = [reset_button, sprint_button, help_button, map_button]
+	operator_button = _make_button("OPERATOR", _request_operator)
+	operator_button.visible = _operator_available()
 
 func _make_button(caption: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -173,31 +179,82 @@ func _layout_hud() -> void:
 	var view := get_viewport().get_visible_rect().size
 	if view.x <= 0.0 or view.y <= 0.0:
 		return
-	_layout_size = view
 	var safe := safe_margins_for(view, Vector2(DisplayServer.screen_get_size()), Rect2(DisplayServer.get_display_safe_area()))
+	layout_hud_for(view, safe)
+
+## Layout is explicit rather than Container minimum-size driven. At first frame
+## auto-wrapping Containers can measure labels at zero width, expanding to the
+## full viewport height. Labels are wrapped only after the usable width is known.
+func _measured_label(label: Label, raw: String, width: float, font_size: int, offset: Vector2) -> float:
+	label.add_theme_font_size_override("font_size", font_size)
+	var font := label.get_theme_font("font")
+	var wrapped := PackedStringArray()
+	for paragraph in raw.split("\n"):
+		var line := ""
+		for word in paragraph.split(" ", false):
+			var candidate := word if line.is_empty() else line + " " + word
+			if not line.is_empty() and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+				wrapped.append(line)
+				line = word
+			else:
+				line = candidate
+		wrapped.append(line)
+	label.text = "\n".join(wrapped)
+	var spacing := float(label.get_theme_constant("line_spacing"))
+	var lines := maxi(1, wrapped.size())
+	var height := ceilf(font.get_height(font_size) * lines + spacing * (lines - 1)) + 1.0
+	label.position = offset
+	label.size = Vector2(width, height)
+	return height
+
+func layout_hud_for(view: Vector2, safe: Vector4) -> void:
+	_layout_size = view
 	var ui_scale := clampf(minf(view.x, view.y) / 720.0, 0.68, 1.4)
 	var inset := maxf(8.0, 14.0 * ui_scale)
 	var pad := 8.0 * ui_scale
 	var x0 := safe.x + inset
 	var y0 := safe.y + inset
-	var width := maxf(152.0, minf(view.x - safe.x - safe.z - 2.0 * inset, 475.0 * ui_scale))
+	var usable := maxf(1.0, view.x - safe.x - safe.z - 2.0 * inset)
+	var width := minf(usable, (475.0 if help_expanded else 360.0) * ui_scale)
+	var margin := maxf(6.0, 10.0 * ui_scale)
+	var text_width := maxf(1.0, width - 2.0 * margin)
+	var y := margin
+	var gap := maxf(2.0, 3.0 * ui_scale)
+	y += _measured_label(headline, "FLAMINGO LAND  •  PREVIEW", text_width, roundi(18.0 * ui_scale), Vector2(margin, y)) + gap
+	y += _measured_label(position_label, "Actual model integration • Incomplete park", text_width, roundi(13.0 * ui_scale), Vector2(margin, y)) + gap
+	var credit_text := "© OpenStreetMap contributors · EA LiDAR"
+	if help_expanded:
+		credit_text = "© OpenStreetMap contributors (ODbL 1.0) · Environment Agency LiDAR (OGL v3.0)"
+	y += _measured_label(credits_label, credit_text, text_width, roundi(12.0 * ui_scale), Vector2(margin, y))
+	instruction_label.visible = help_expanded
+	if help_expanded:
+		y += gap
+		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
 	message_panel.position = Vector2(x0, y0)
-	message_panel.size = Vector2(width, 0.0)
-	headline.add_theme_font_size_override("font_size", roundi(18.0 * ui_scale))
-	instruction_label.add_theme_font_size_override("font_size", roundi(14.0 * ui_scale))
-	position_label.add_theme_font_size_override("font_size", roundi(13.0 * ui_scale))
+	message_panel.size = Vector2(width, y + margin)
 	var bh := maxf(48.0, 60.0 * ui_scale)
 	var bw := maxf(68.0, 100.0 * ui_scale)
-	var usable := view.x - safe.x - safe.z - 2.0 * inset
-	bw = minf(bw, maxf(44.0, (usable - pad * 3.0) / 4.0))
+	_joystick_radius = clampf(70.0 * ui_scale, 40.0, 95.0)
+	# Keep the joystick separated from buttons even on portrait and narrow displays.
+	var cols := 4
+	if 4.0 * bw + 3.0 * pad + 2.0 * _joystick_radius + pad > usable:
+		cols = 2
+	bw = minf(bw, maxf(42.0, (usable - float(cols - 1) * pad - 2.0 * _joystick_radius - pad) / float(cols)))
 	var bx := view.x - safe.z - inset - bw
 	var by := view.y - safe.w - inset - bh
 	for n in range(action_buttons.size()):
 		var button := action_buttons[n]
-		button.position = Vector2(bx - float(n) * (bw + pad), by)
+		button.position = Vector2(bx - float(n % cols) * (bw + pad), by - floorf(float(n) / cols) * (bh + pad))
 		button.size = Vector2(bw, bh)
 		button.add_theme_font_size_override("font_size", maxi(12, roundi(17.0 * ui_scale)))
-	_joystick_radius = clampf(70.0 * ui_scale, 40.0, 95.0)
+	var opw := minf(usable, maxf(95.0, 126.0 * ui_scale))
+	var opx := view.x - safe.z - inset - opw
+	var opy := y0
+	if opx < message_panel.position.x + message_panel.size.x + pad:
+		opy = message_panel.position.y + message_panel.size.y + pad
+	operator_button.position = Vector2(opx, opy)
+	operator_button.size = Vector2(opw, bh)
+	operator_button.add_theme_font_size_override("font_size", maxi(12, roundi(15.0 * ui_scale)))
 	stick.radius = _joystick_radius
 	if movement_finger < 0:
 		stick.centre = Vector2(safe.x + inset + _joystick_radius, view.y - safe.w - inset - _joystick_radius)
@@ -218,6 +275,10 @@ func _external_ui_at(p: Vector2) -> bool:
 	return false
 
 func _button_at(p: Vector2) -> Button:
+	if operator_modal:
+		return null
+	if not map_open and is_instance_valid(operator_button) and operator_button.visible and not operator_button.disabled and operator_button.get_global_rect().has_point(p):
+		return operator_button
 	for button in (map_buttons if map_open else action_buttons):
 		if is_instance_valid(button) and not button.disabled and button.get_global_rect().has_point(p):
 			return button
@@ -233,7 +294,7 @@ func _input(event: InputEvent) -> void:
 			if button != null:
 				touch_button_ids[touch.index] = button
 				get_viewport().set_input_as_handled()
-			elif map_open:
+			elif map_open or operator_modal:
 				get_viewport().set_input_as_handled()
 			elif begin_touch(touch.index, touch.position):
 				get_viewport().set_input_as_handled()
@@ -257,13 +318,13 @@ func _input(event: InputEvent) -> void:
 			return
 		if mouse.device == InputEvent.DEVICE_ID_EMULATION:
 			get_viewport().set_input_as_handled()
-		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and _button_at(mouse.position) == null and not map_open:
+		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and _button_at(mouse.position) == null and not map_open and not operator_modal:
 			if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		if motion.device != InputEvent.DEVICE_ID_EMULATION and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		if not operator_modal and motion.device != InputEvent.DEVICE_ID_EMULATION and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			apply_look(motion.relative, MOUSE_SENSITIVITY)
 	elif event is InputEventKey:
 		var key := event as InputEventKey
@@ -281,7 +342,7 @@ func _input(event: InputEvent) -> void:
 ## Touches on each half are independently latched by finger ID; crossing the midline
 ## never changes roles. Additional fingers cannot steal either control.
 func begin_touch(finger_id: int, p: Vector2) -> bool:
-	if map_open or finger_id == movement_finger or finger_id == look_finger:
+	if map_open or operator_modal or finger_id == movement_finger or finger_id == look_finger:
 		return false
 	if p.x < _layout_size.x * 0.48:
 		if movement_finger != -1:
@@ -345,11 +406,47 @@ func _toggle_sprint() -> void:
 
 func _toggle_help() -> void:
 	help_expanded = not help_expanded
-	instruction_label.visible = help_expanded
-	message_panel.size.y = 0.0
+	help_button.text = "CLOSE" if help_expanded else "INFO"
+	_layout_hud()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
+func _operator_available() -> bool:
+	var world := get_parent()
+	if not is_instance_valid(world) or not world.has_method("request_operator"):
+		return false
+	if world.has_method("operator_available"):
+		return bool(world.call("operator_available"))
+	return true
+
+func _request_operator() -> void:
+	if not _operator_available() or operator_modal or map_open:
+		return
+	_clear_operator_input()
+	get_parent().call("request_operator")
+
+func _clear_operator_input() -> void:
+	if movement_finger != -1:
+		end_touch(movement_finger)
+	if look_finger != -1:
+		end_touch(look_finger)
+	touch_button_ids.clear()
+	velocity.x = 0.0
+	velocity.z = 0.0
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+## World calls this while its own operator UI is displayed. External controls
+## registered above still receive input; free movement/look are suspended.
+func set_operator_modal(open: bool) -> void:
+	operator_modal = open
+	if open:
+		if map_open:
+			_close_map()
+		_clear_operator_input()
+	operator_button.visible = _operator_available() and not open
+
 func _toggle_map() -> void:
+	if operator_modal:
+		return
 	if map_open:
 		_close_map()
 		return
@@ -478,11 +575,15 @@ func _ground_at(p: Vector3) -> float:
 	return NAN
 
 func _physics_process(delta: float) -> void:
+	_frame_clock += delta
+	if _frame_clock >= 0.25:
+		_frame_clock = 0.0
+		operator_button.visible = _operator_available() and not operator_modal and not map_open
 	var keyboard := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	)
-	var input_axis := Vector2.ZERO if map_open else (keyboard + move_axis).limit_length()
+	var input_axis := Vector2.ZERO if map_open or operator_modal else (keyboard + move_axis).limit_length()
 	var direction := transform.basis * Vector3(input_axis.x, 0.0, input_axis.y)
 	var speed := SPRINT_SPEED if sprint_locked or Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
 	var target := direction * speed

@@ -10,6 +10,12 @@ func check(ok: bool, caption: String) -> void:
 		failures.append(caption)
 		push_error(caption)
 class FakeWorld extends Node3D:
+	var available := false
+	var requests := 0
+	func operator_available() -> bool:
+		return available
+	func request_operator() -> void:
+		requests += 1
 	func preview_destinations() -> Array[Dictionary]:
 		return [{"name": "Test district", "position": Vector3(10.0, 2.0, 10.0)}, {"name":"Outside", "position": Vector3(31.0, 0.0, 0.0)}]
 func _initialize() -> void:
@@ -38,6 +44,39 @@ func _run() -> void:
 	check(player.get_node("BodyCapsule").position.y > 0.8, "feet origin capsule")
 	check(player.get_node("PlayerCamera").position.y > 1.5, "camera above ground")
 	var size: Vector2 = root.get_visible_rect().size
+	# Regress the P01 oversized-info-card render using actual Control rects after
+	# multiple scene frames; then run the same layout with portrait safe margins.
+	for i in range(4):
+		await process_frame
+	check(not player.help_expanded and player.message_panel.size.y < size.y * 0.25, "initial default compact info card does not fill screen")
+	check(not player.operator_button.visible, "operator hidden when authentic asset unavailable")
+	for sample in [[Vector2(1280,720),Vector4(60,20,36,28)], [Vector2(360,800),Vector4(12,34,12,25)]]:
+		var sample_size: Vector2 = sample[0]
+		var insets: Vector4 = sample[1]
+		var allowed := Rect2(Vector2(insets.x,insets.y), sample_size - Vector2(insets.x+insets.z,insets.y+insets.w))
+		player.layout_hud_for(sample_size,insets)
+		await process_frame
+		var compact: Rect2 = player.message_panel.get_global_rect()
+		check(allowed.encloses(compact) and compact.size.y < sample_size.y * 0.25, "portrait/landscape info card compact and inside safe area")
+		check(not player.instruction_label.visible and player.credits_label.visible, "compact mode hides only instructions")
+		var panel_bounds := Rect2(Vector2.ZERO,player.message_panel.size)
+		check(panel_bounds.encloses(player.headline.get_rect()) and panel_bounds.encloses(player.position_label.get_rect()) and panel_bounds.encloses(player.credits_label.get_rect()), "compact labels all fit panel")
+		player.help_expanded = true
+		player.layout_hud_for(sample_size,insets)
+		await process_frame
+		var expanded: Rect2 = player.message_panel.get_global_rect()
+		check(allowed.encloses(expanded) and expanded.size.y > compact.size.y and expanded.size.y < sample_size.y * 0.45, "expanded info remains compact in safe area")
+		check(player.instruction_label.visible and "ODbL 1.0" in player.credits_label.text.replace("\n", " ") and "OGL v3.0" in player.credits_label.text.replace("\n", " "), "expanded controls and license details accessible")
+		var joy := Rect2(player.stick.centre-Vector2.ONE*player.stick.radius,Vector2.ONE*player.stick.radius*2)
+		for button in player.action_buttons:
+			var bounds: Rect2 = button.get_global_rect()
+			check(allowed.encloses(bounds) and bounds.size.y >= 48.0 and not joy.intersects(bounds), "safe-area action controls do not overlap joystick")
+		player.help_expanded = false
+		player.layout_hud_for(sample_size,insets)
+		await process_frame
+		check(player.message_panel.size.y <= compact.size.y+1.0, "info shrinks after toggle")
+		print("HUD ",sample_size," compact ",compact.size," expanded ",expanded.size)
+	player._layout_hud()
 	var a := Vector2(size.x * 0.2, size.y * 0.5)
 	var b := Vector2(size.x * 0.8, size.y * 0.5)
 	check(player.begin_touch(2, a), "movement finger accepted")
@@ -131,6 +170,20 @@ func _run() -> void:
 	check(not player.teleport_destination(Vector3(100,0,0)), "invalid direct teleport refused")
 	player.reset_button.pressed.emit()
 	check(player.position.is_equal_approx(Vector3(0.0,0.15,0.0)), "map teleport preserves entrance reset")
+	world.available = true
+	for i in range(20):
+		await physics_frame
+	check(player.operator_button.visible, "operator visible only on availability")
+	player.operator_button.pressed.emit()
+	check(world.requests == 1, "optional interface requests root operator")
+	player.set_operator_modal(true)
+	check(not player.operator_button.visible and not player.begin_touch(55,a), "operator modal suspends touch locomotion")
+	player.set_operator_modal(false)
+	check(player.operator_button.visible, "operator closing restores conditional button")
+	world.available = false
+	for i in range(20):
+		await physics_frame
+	check(not player.operator_button.visible, "operator hidden after availability removed")
 	var result := "PASS player touch/physics/HUD tests" if failures.is_empty() else "FAIL: " + str(failures)
 	print(result)
 	quit(0 if failures.is_empty() else 1)

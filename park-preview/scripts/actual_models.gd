@@ -1,0 +1,209 @@
+extends Node3D
+## Loads only allow-listed existing authored real-park model exports.
+## Missing models remain absent. No placeholder generation.
+const MANIFEST := "res://actual_assets/manifest.json"
+const LOAD_DISTANCE := 115.0
+const UNLOAD_DISTANCE := 165.0
+var loaded_model_ids: Array[String] = []
+var missing_model_ids: Array[String] = []
+var mesh_instances := 0
+var model_nodes: Dictionary = {}
+var model_mesh_counts: Dictionary = {}
+var vegetation_stats: Dictionary = {}
+var records: Array[Dictionary] = []
+var manifest_valid := false
+var _elapsed := 0.0
+var _pending: Dictionary = {}
+var _test_mode := false
+
+func _ready() -> void:
+	if not FileAccess.file_exists(MANIFEST):
+		print("ACTUAL_MODELS: no private manifest; terrain-only public source")
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if not data is Dictionary or data.get("schema") != 1 or data.get("origin") != [477811.6840217991,480005.8051896143,23.0] or not data.get("models") is Array:
+		push_error("Invalid actual-model manifest. No model loaded.")
+		return
+	manifest_valid=true
+	var seen: Dictionary={}
+	for row: Variant in data["models"]:
+		if not row is Dictionary:
+			continue
+		var id:=str(row.get("id",""))
+		var path:=str(row.get("path",""))
+		var bounds: Variant=row.get("bounds_xz")
+		if id.is_empty() or seen.has(id) or not path.begins_with("res://actual_assets/") or not path.ends_with(".glb") or ".." in path or row.get("kind")!="authored_actual_recreation" or not bounds is Array or bounds.size()!=4:
+			push_warning("Skipping invalid authored model record: "+id)
+			continue
+		var box:=Rect2(float(bounds[0]),float(bounds[1]),float(bounds[2])-float(bounds[0]),float(bounds[3])-float(bounds[1]))
+		if box.size.x<0 or box.size.y<0 or not box.position.is_finite() or not box.size.is_finite():
+			continue
+		seen[id]=true
+		row["bounds_rect"]=box
+		if not ResourceLoader.exists(path,"PackedScene"):
+			missing_model_ids.append(id)
+			continue
+		records.append(row)
+	print("ACTUAL_MODELS manifest valid; records=",records.size()," absent=",missing_model_ids)
+
+func _process(delta: float) -> void:
+	if _test_mode or not manifest_valid: return
+	# At most one asynchronous zone load at any time; don't stall player movement.
+	if not _pending.is_empty():
+		var path:=str(_pending["path"])
+		var status:=ResourceLoader.load_threaded_get_status(path)
+		if status==ResourceLoader.THREAD_LOAD_LOADED:
+			var resource:=ResourceLoader.load_threaded_get(path)
+			_instantiate(_pending,resource)
+			_pending={}
+		elif status==ResourceLoader.THREAD_LOAD_FAILED or status==ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			missing_model_ids.append(str(_pending["id"]))
+			_pending={}
+	_elapsed+=delta
+	if _elapsed<0.25:return
+	_elapsed=0.0
+	var player:=get_parent().get_node_or_null("Player") as Node3D
+	if player==null:return
+	var at:=Vector2(player.global_position.x,player.global_position.z)
+	var best: Dictionary={}
+	var best_distance:=INF
+	for row in records:
+		var id:=str(row["id"]); var box:Rect2=row["bounds_rect"]
+		var dist:=distance_to_box(at,box)
+		if model_nodes.has(id):
+			if dist>UNLOAD_DISTANCE:
+				_unload(id)
+			continue
+		if missing_model_ids.has(id) or not _pending.is_empty():continue
+		if dist<=LOAD_DISTANCE and dist<best_distance:
+			best_distance=dist
+			best=row
+	if not best.is_empty():
+		var err:=ResourceLoader.load_threaded_request(str(best["path"]),"PackedScene",true)
+		if err==OK:_pending=best
+		else:missing_model_ids.append(str(best["id"]))
+
+static func distance_to_box(at: Vector2, box: Rect2) -> float:
+	return at.distance_to(Vector2(clampf(at.x,box.position.x,box.end.x),clampf(at.y,box.position.y,box.end.y)))
+
+func _instantiate(row: Dictionary, res: Resource) -> void:
+	var id:=str(row["id"])
+	if model_nodes.has(id):return
+	if not res is PackedScene:
+		missing_model_ids.append(id)
+		return
+	var inst: Node=(res as PackedScene).instantiate()
+	if not inst is Node3D:
+		inst.free()
+		missing_model_ids.append(id)
+		return
+	inst.name="Actual_"+id
+	inst.set_meta("source_master_hash",row.get("source_master_hash",""))
+	inst.set_meta("accuracy","Authored actual recreation candidate; dimensional verification pending")
+	# World-space glTF already in Godot X east, Y up, Z south.
+	add_child(inst)
+	var distance:=clampf(float(row.get("visibility_end_m",240.0)),80.0,450.0)
+	var n:=0
+	if row.get("batch_kind")=="static_vegetation":
+		n=_batch_vegetation(inst)
+	else:
+		n=_setup_visual(inst,distance)
+	mesh_instances+=n
+	model_mesh_counts[id]=n
+	loaded_model_ids.append(id)
+	model_nodes[id]=inst
+	print("ACTUAL_MODEL_LOADED ",id," meshes=",n)
+
+func _unload(id: String) -> void:
+	if not model_nodes.has(id):return
+	model_nodes[id].queue_free()
+	model_nodes.erase(id)
+	mesh_instances-=int(model_mesh_counts.get(id,0))
+	model_mesh_counts.erase(id)
+	loaded_model_ids.erase(id)
+
+func _setup_visual(node: Node, distance: float) -> int:
+	var n:=0
+	if node is MeshInstance3D:
+		var m:=node as MeshInstance3D
+		if m.mesh!=null:
+			n+=1
+			m.visibility_range_end=distance
+			m.visibility_range_end_margin=24.0
+			# Matching geometry remains intact; expensive per-instance shadow passes
+			# will be profiled before enabling on physical A15.
+			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		n+=_setup_visual(child,distance)
+	return n
+
+
+## Native Godot MultiMesh batching of the actual authored static trees/plantings.
+## The glTF mesh instances and transforms remain identical, not replacement art.
+func _batch_vegetation(inst: Node3D) -> int:
+	var nodes: Array[MeshInstance3D]=[]
+	_collect_meshes(inst,nodes)
+	var groups: Dictionary={}
+	var preserved:=0
+	var original_count:=0
+	for node in nodes:
+		if node.mesh==null:continue
+		original_count+=1
+		var has_overrides:=node.material_override!=null
+		for i in range(node.get_surface_override_material_count()):
+			has_overrides=has_overrides or node.get_surface_override_material(i)!=null
+		if has_overrides or not node.skin==null:
+			preserved+=_setup_visual(node,125.0)
+			continue
+		var local:Transform3D=inst.global_transform.affine_inverse()*node.global_transform
+		var tile:=Vector2i(floori(local.origin.x/64.0),floori(local.origin.z/64.0))
+		var key:=str(node.mesh.get_instance_id())+":"+str(tile)
+		if not groups.has(key): groups[key]={"mesh":node.mesh,"tile":tile,"transforms":[],"nodes":[]}
+		groups[key]["transforms"].append(local)
+		groups[key]["nodes"].append(node)
+	var instanced:=0
+	for key in groups:
+		var group:Dictionary=groups[key]
+		var tile:Vector2i=group["tile"]
+		var centre:=Vector3(tile.x*64.0+32.0,0,tile.y*64.0+32.0)
+		var transforms:Array=group["transforms"]
+		var m:=MultiMesh.new()
+		m.transform_format=MultiMesh.TRANSFORM_3D
+		m.mesh=group["mesh"]
+		m.instance_count=transforms.size()
+		for j in range(transforms.size()):
+			var t:Transform3D=transforms[j]
+			t.origin-=centre
+			m.set_instance_transform(j,t)
+		var batch:=MultiMeshInstance3D.new()
+		batch.multimesh=m
+		batch.position=centre
+		batch.visibility_range_end=125.0
+		batch.visibility_range_end_margin=16.0
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.add_child(batch)
+		instanced+=transforms.size()
+		# Detach the mesh resource from original nodes without removing child transforms.
+		for node in group["nodes"]:node.mesh=null
+	vegetation_stats={"original_mesh_instances":original_count,"native_batches":groups.size(),"batched_instances":instanced,"preserved_meshes":preserved}
+	assert(instanced+preserved==original_count)
+	print("ACTUAL_VEGETATION_BATCH ",JSON.stringify(vegetation_stats))
+	return groups.size()+preserved
+
+func _collect_meshes(node:Node,arr:Array[MeshInstance3D])->void:
+	if node is MeshInstance3D:arr.append(node)
+	for ch in node.get_children():_collect_meshes(ch,arr)
+
+## Offline QA only: instantiates each available model sequentially, validates
+## import and unload accounting without keeping every high-detail zone resident.
+func validate_each_model_for_test() -> Dictionary:
+	_test_mode=true
+	var results:Dictionary={}
+	for row in records:
+		var id:=str(row["id"])
+		_instantiate(row,ResourceLoader.load(str(row["path"]),"PackedScene",ResourceLoader.CACHE_MODE_IGNORE))
+		results[id]=int(model_mesh_counts.get(id,0))
+		_unload(id)
+		await get_tree().process_frame
+	assert(model_nodes.is_empty() and mesh_instances==0)
+	return results
