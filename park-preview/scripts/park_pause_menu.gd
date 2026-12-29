@@ -13,6 +13,7 @@ var card:Panel
 var title:Label
 var status:Label
 var body:Label
+var gamepad_help:=false
 var footer:Label
 var close_button:Button
 var tabs:Dictionary={}
@@ -97,6 +98,7 @@ func _build()->void:
 	buttons.journal=_button("JOURNAL",_open_journal)
 	buttons.graphics=_button("GFX: FAST",_cycle_graphics)
 	buttons.copy=_button("COPY REPORT",_copy_report)
+	buttons.pad_help=_button("GAMEPAD",_toggle_pad_help)
 
 func _label(tint:Color)->Label:
 	var l:=Label.new();l.clip_text=true;l.mouse_filter=Control.MOUSE_FILTER_IGNORE;l.add_theme_color_override("font_color",tint);card.add_child(l);return l
@@ -107,6 +109,10 @@ func _button(caption:String,action:Callable)->Button:
 	var disabled:=normal.duplicate() as StyleBoxFlat;disabled.bg_color=Color(0.06,0.10,0.12);disabled.border_color=Color(0.17,0.24,0.26)
 	b.add_theme_stylebox_override("normal",normal);b.add_theme_stylebox_override("pressed",pressed);b.add_theme_stylebox_override("hover",pressed);b.add_theme_stylebox_override("disabled",disabled)
 	b.pressed.connect(action);card.add_child(b);return b
+
+func _toggle_pad_help()->void:
+	gamepad_help=not gamepad_help
+	_refresh()
 
 func _journal()->Dictionary:
 	if not is_instance_valid(visit) or not visit.has_method("get_view"):return {}
@@ -139,7 +145,11 @@ func _refresh(relayout:bool=true)->void:
 		"controls":
 			status.text="Touch controls • all game-only"
 			body.text="Left finger: move  |  Right finger: look\nWALK/RUN pace • MAP: existing model views\nVISIT: local checkpoint • OPERATOR: authored deck\nMENU or Android Back: pause walking\nDesktop: WASD, click look, P menu, Esc frees cursor"
-			active_buttons=[buttons.graphics]
+			if gamepad_help:
+				status.text="Controller • standard Godot button layout"
+				body.text="Move/look: left/right sticks • L3 run\nStart menu • X map • Y visit\nD-pad menus • A select • B back\nMap: right stick pointer, A select\nA near ride: game-only action"
+			buttons.pad_help.text="TOUCH / PC" if gamepad_help else "GAMEPAD"
+			active_buttons=[buttons.graphics,buttons.pad_help]
 			buttons.graphics.disabled=not _has_world("cycle_graphics_quality")
 			buttons.graphics.text="GFX: "+str(park.call("quality_label")) if _has_world("quality_label") else "Graphics"
 		"performance":

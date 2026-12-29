@@ -10,6 +10,7 @@ const MAX_PITCH := 1.45
 const MOUSE_SENSITIVITY := 0.0024
 const TOUCH_SENSITIVITY := 3.0
 
+var gamepad:=preload("res://scripts/gamepad_input.gd").new()
 var movement_finger: int = -1
 var look_finger: int = -1
 var move_anchor := Vector2.ZERO
@@ -85,6 +86,7 @@ func _ready() -> void:
 	camera.far = 280.0
 	camera.current = true
 	add_child(camera)
+	Input.joy_connection_changed.connect(_joy_connection_changed)
 	_build_hud()
 	get_viewport().size_changed.connect(_layout_hud)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -244,7 +246,7 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	instruction_label.visible = help_expanded
 	if help_expanded:
 		y += gap
-		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High • VISIT: local checkpoint journal\nMENU: pause / controls • Desktop P", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
+		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High • VISIT: local checkpoint journal\nMENU: pause / controls • Desktop P\nGamepad: left/right sticks • Start menu", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
 	message_panel.position = Vector2(x0, y0)
 	message_panel.size = Vector2(width, y + margin)
 	var bh := maxf(48.0, 60.0 * ui_scale)
@@ -311,8 +313,15 @@ func _button_at(p: Vector2) -> Button:
 			return button
 	return null
 
+func _joy_connection_changed(id:int,connected:bool)->void:
+	if not connected:gamepad.drop_device(id)
+
 func _input(event: InputEvent) -> void:
+	if gamepad.handle(self,event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch:
+		if event.pressed:gamepad.clear_focus()
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			if _external_ui_at(touch.position):
@@ -430,6 +439,8 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and not map_open and not operator_modal:
 		_request_menu(true)
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(stick):
+		gamepad.reset_sticks()
+		gamepad.clear_focus()
 		if movement_finger != -1:
 			end_touch(movement_finger)
 		if look_finger != -1:
@@ -481,6 +492,8 @@ func _request_operator() -> void:
 	get_parent().call("request_operator")
 
 func _clear_operator_input() -> void:
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	if movement_finger != -1:
 		end_touch(movement_finger)
 	if look_finger != -1:
@@ -494,6 +507,8 @@ func _clear_operator_input() -> void:
 ## registered above still receive input; free movement/look are suspended.
 func set_operator_modal(open: bool) -> void:
 	operator_modal = open
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	if open:
 		if map_open:
 			_close_map()
@@ -503,6 +518,8 @@ func set_operator_modal(open: bool) -> void:
 
 func set_park_map_modal(open: bool) -> void:
 	park_map_modal=open
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	map_open=open
 	if open:
 		_clear_operator_input()
@@ -519,6 +536,8 @@ func _toggle_map() -> void:
 	if world.has_method("request_park_map") and bool(world.call("request_park_map")):
 		return
 	map_open = true
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if movement_finger != -1:
@@ -599,6 +618,8 @@ func _centre_map(safe: Vector4) -> void:
 	)
 
 func _close_map() -> void:
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	if park_map_modal:
 		park_map_modal=false
 		map_open=false
@@ -613,6 +634,8 @@ func _close_map() -> void:
 		map_panel = null
 
 func teleport_destination(target: Vector3) -> bool:
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	var ground := _ground_at(target)
 	if not is_finite(ground):
 		return false
@@ -632,6 +655,8 @@ func teleport_destination(target: Vector3) -> bool:
 	return true
 
 func _reset_spawn() -> void:
+	gamepad.reset_sticks()
+	gamepad.clear_focus()
 	if get_parent().has_method("close_underpass_walk_guide"):get_parent().call("close_underpass_walk_guide")
 	if get_parent().has_method("close_hub_walk_guide"):get_parent().call("close_hub_walk_guide")
 	if get_parent().has_method("close_entrance_walk_guide"):get_parent().call("close_entrance_walk_guide")
@@ -656,6 +681,9 @@ func _ground_at(p: Vector3) -> float:
 	return NAN
 
 func _physics_process(delta: float) -> void:
+	gamepad.tick(self,delta)
+	if not map_open and not operator_modal and look_finger<0:
+		apply_look(gamepad.look_axis(),gamepad.LOOK_RATE*delta)
 	_frame_clock += delta
 	if _frame_clock >= 0.25:
 		_frame_clock = 0.0
@@ -666,7 +694,7 @@ func _physics_process(delta: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	)
-	var input_axis := Vector2.ZERO if map_open or operator_modal else (keyboard + move_axis).limit_length()
+	var input_axis := Vector2.ZERO if map_open or operator_modal else (keyboard + (move_axis if movement_finger>=0 else gamepad.move_axis())).limit_length()
 	var direction := transform.basis * Vector3(input_axis.x, 0.0, input_axis.y)
 	var speed := SPRINT_SPEED if sprint_locked or Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
 	var target := direction * speed

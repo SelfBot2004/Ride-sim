@@ -3,7 +3,7 @@ func _initialize()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned:=false
  for row:Dictionary in manifest.models:
-  if row.id=="cliff":pinned=row.asset_sha256=="98e2940a0f67660db84e5bd689b60bcedf3ff8870b90847e978204a269e71099"
+  if row.id=="cliff":pinned=row.asset_sha256=="41f3a893bfbbf576e36cc5f80bab361ba2036c9b0a58089666e62bccc7269c7e"
  assert(pinned)
  assert(FileAccess.get_sha256("res://actual_assets/cliff_collision.bin")=="65ea2ce58108b2ffcaefebf938d5ba1cfad4cf034fc29aec2830dc511751a84e")
  var node:Node=(load("res://actual_assets/cliff.glb") as PackedScene).instantiate()

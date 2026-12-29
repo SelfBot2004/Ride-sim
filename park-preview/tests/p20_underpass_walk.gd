@@ -7,6 +7,9 @@ var grounded:=0
 var sections:=0
 func _initialize()->void:call_deferred("run")
 func step_to(target:Vector3,guide:bool=false)->bool:
+	# P25 routes synthetic stick movement through the real touch ownership API.
+	if p.movement_finger<0:assert(p.begin_touch(99,Vector2(10,300)))
+	assert(p.movement_finger==99)
 	for _tick:int in 240:
 		await physics_frame
 		var d:=Vector3(target.x-p.position.x,0,target.z-p.position.z)
@@ -39,6 +42,7 @@ func run()->void:
 	for i:int in 25:await physics_frame
 	assert(not w.request_underpass_walk_guide(),"Exterior beyond endpoint must reject")
 	assert(await step_to(pts[0]),"Exterior entrance blocked")
+	assert(p.end_touch(99))
 	for i:int in 18:await physics_frame
 	assert(w.underpass_walk_available())
 	for i:int in 18:await physics_frame
@@ -70,6 +74,7 @@ func run()->void:
 			sections+=1
 		for i:int in 12:
 			await physics_frame
+		assert(p.end_touch(99))
 		assert(g.phase=="ARRIVED","Guide never completed "+str(g.snapshot()))
 		assert(g.station_m==g.total_m and not g.target_point().is_finite())
 		if direction==1:
