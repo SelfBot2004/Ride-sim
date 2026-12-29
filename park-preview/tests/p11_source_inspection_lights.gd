@@ -46,7 +46,7 @@ func run()->void:
 		var panel:Node=w.hub_inspection_panel
 		var g:Node3D=w.hub_inspection.get_node("AuthoredK33InspectionAreaLights")
 		area_check(g,area)
-		for i in range(4):
+		for i in range(5 if area=="cliff" else 4):
 			var source_view:bool=(area=="hub_f1" and i in [1,2]) or (area=="cliff" and i==2)
 			check(g.visible==source_view,"only selected actual view illuminated")
 			check(w.player.operator_modal and not w.player.is_physics_processing(),"player frozen")
