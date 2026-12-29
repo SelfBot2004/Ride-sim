@@ -75,6 +75,7 @@ class MapCanvas extends Control:
 	var saki_water_rings: Array[PackedVector2Array] = []
 	var east_pond_triangles: Array[PackedVector2Array] = []
 	var east_pond_ring:=PackedVector2Array()
+	var mapped_water_edges:Array[Dictionary]=[]
 	var selected := ""
 	var selected_ride := ""
 	var player_xz := Vector2.INF
@@ -181,6 +182,10 @@ class MapCanvas extends Control:
 			var fontsize:=maxi(9,mini(13,int(size.x/47)))
 			draw_rect(Rect2(3,3,mini(int(size.x)-6,int(font.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,fontsize).x)+10),fontsize+9),Color(0.04,0.06,0.07,0.9))
 			draw_string(font,Vector2(8,fontsize+5),note,HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-16),fontsize,Color(0.90,0.82,1))
+		for row:Dictionary in mapped_water_edges:
+			if row.kind=="water_fill":
+				draw_colored_polygon(_screen_points(row.ring),Color(0.26,0.59,0.67,0.90))
+			_outline(row.ring,Color(0.44,0.83,0.89,0.9) if row.kind!="wetplay_outline" else Color(0.33,0.79,0.80,0.9),1.2,true)
 		for tri in saki_water_triangles:
 			draw_colored_polygon(_screen_points(tri),Color(0.26,0.59,0.67,0.90))
 		for ring in saki_water_rings:
@@ -345,7 +350,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	candidates.clear();ride_rows.clear();route_rows.clear()
-	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear();canvas.holiday_reliefs.clear();canvas.holiday_outline_lines.clear();canvas.holiday_foot_lines.clear();canvas.holiday_service_lines.clear()
+	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.mapped_water_edges.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear();canvas.holiday_reliefs.clear();canvas.holiday_outline_lines.clear();canvas.holiday_foot_lines.clear();canvas.holiday_service_lines.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("origin")!=ORIGIN:
@@ -374,6 +379,7 @@ func _read_map() -> void:
 	_attach_holiday_network()
 	_attach_saki_lake()
 	_attach_east_pond()
+	_attach_mapped_water_edges()
 	_load_places(parsed)
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
@@ -487,6 +493,49 @@ func _attach_east_pond()->void:
 	if ring.size()!=21:return
 	canvas.east_pond_triangles=faces
 	canvas.east_pond_ring=ring
+## P22 OSM edges that independently agree with already-authored water or rubber-pad geometry.
+## No water depth, collision, current survey or route claim. Stale removed rides are held.
+func _attach_mapped_water_edges()->void:
+	if not is_instance_valid(terrain):return
+	var path:="res://data/mapped_water_edges.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="94e5d6d5886a165ebe904a867e71c8aa3d5b7d7c2a2b44689086f97a67ef3763":return
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary:return
+	var pinned:=false
+	for model:Variant in mf.get("models",[]):
+		if model is Dictionary and model.get("id")=="water" and model.get("asset_sha256")==d.get("source_water_glb_sha256") and model.get("metrics",{}).get("triangles")==14584:pinned=true;break
+	if not pinned or not ResourceLoader.exists("res://actual_assets/water.glb"):return
+	if FileAccess.file_exists("res://actual_assets/water.glb") and FileAccess.get_sha256("res://actual_assets/water.glb")!=d.get("source_water_glb_sha256"):return
+	var seen:Dictionary={}
+	var rows:Array[Dictionary]=[]
+	for raw:Variant in d.get("records",[]):
+		if not raw is Dictionary or seen.has(raw.get("id")) or raw.get("kind") not in ["water_fill","water_outline","wetplay_outline"]:return
+		var ring:=PackedVector2Array()
+		for v:Variant in raw.get("xz",[]):
+			if not v is Array or v.size()!=2:return
+			var q:=Vector2(float(v[0]),float(v[1]))
+			if not q.is_finite() or not canvas.base_bounds.has_point(q) or not is_finite(float(terrain.call("height_at",q.x,q.y))):return
+			ring.append(q)
+		if ring.size()<4 or ring[0]!=ring[-1]:return
+		ring.remove_at(ring.size()-1)
+		var twice:=0.0
+		for i:int in range(ring.size()):twice+=ring[i].cross(ring[(i+1)%ring.size()])
+		if absf(absf(twice)*0.5-float(raw.area))>0.06:return
+		if Geometry2D.triangulate_polygon(ring).is_empty():return
+		if raw.kind=="water_fill" and (float(raw.any_overlap_fraction)!=1.0 or int(raw.rubber_inside_cells)!=0):return
+		rows.append({"id":raw.id,"kind":raw.kind,"label":raw.label,"ring":ring,"area":raw.area})
+		seen[raw.id]=true
+	if seen.size()!=6:return
+	canvas.mapped_water_edges=rows
+	print("MAPPED_WATER_EDGES_READY 3 mapped water footprints, 3 outline-only basins / wet-play areas; map visual only")
+
+func _mapped_water_label(p:Vector2)->String:
+	for row:Dictionary in canvas.mapped_water_edges:
+		if Geometry2D.is_point_in_polygon(p,row.ring):return row.label
+	return ""
+
 func _east_pond_contains(p:Vector2)->bool:
 	return canvas.east_pond_ring.size()==21 and Geometry2D.is_point_in_polygon(p,canvas.east_pond_ring)
 
@@ -833,6 +882,8 @@ func _select_at(p:Vector2) -> void:
 				message="Saki Monkey island lake • mapped water; no game destination"
 			elif _east_pond_contains(world_point):
 				message="North-east mapped zoo pond • mapped water; no game destination"
+			elif not _mapped_water_label(world_point).is_empty():
+				message=_mapped_water_label(world_point)+" • mapped only; no game destination"
 			elif canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
 				message="Northern EA survey ground • public access unverified"
 			elif _holiday_contains(world_point):
@@ -1018,7 +1069,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var legend_h:=maxf(30.0,36.0*scale)
 	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: water • Green/purple: mapped places\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: mapped places\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
 	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var map_top:=y+maxf(bh,roundi(63*scale))+gap
 	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))
