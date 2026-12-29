@@ -40,6 +40,9 @@ var touch_moved := false
 var mouse_down := false
 var mouse_moved := false
 var mouse_origin := Vector2.ZERO
+var directory_open := false
+var directory_page := 0
+var directory_rows: Array[Dictionary] = []
 
 class MapCanvas extends Control:
 	var bounds := Rect2(-400,-392,960,992)
@@ -58,9 +61,39 @@ class MapCanvas extends Control:
 	var viewpoints: Array[Dictionary] = []
 	var extents: Array[Dictionary] = []
 	var authored_routes: Array[Dictionary] = []
+	var saki_water_triangles: Array[PackedVector2Array] = []
+	var saki_water_rings: Array[PackedVector2Array] = []
 	var selected := ""
 	var selected_ride := ""
 	var player_xz := Vector2.INF
+	var directory_open := false
+	var directory_page := 0
+	var directory_rows: Array[Dictionary] = []
+	const DIR_HEADER := 24.0
+	const DIR_ROW := 48.0
+	func rows_per_page()->int:
+		return maxi(1, mini(10, floori((size.y-DIR_HEADER)/DIR_ROW)))
+	func directory_page_count()->int:
+		return maxi(1, ceili(float(directory_rows.size())/float(rows_per_page())))
+	func directory_index_at(p:Vector2)->int:
+		if not Rect2(Vector2.ZERO,size).has_point(p) or p.y<DIR_HEADER:return -1
+		var slot:=floori((p.y-DIR_HEADER)/DIR_ROW)
+		if slot>=rows_per_page():return -1
+		var i:=directory_page*rows_per_page()+slot
+		return i if i<directory_rows.size() else -1
+	func _draw_directory()->void:
+		var font:=ThemeDB.fallback_font
+		draw_string(font,Vector2(12,18),"ATTRACTIONS  •  %d / %d" % [directory_page+1,directory_page_count()],HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
+		var first:=directory_page*rows_per_page()
+		for i in range(first,mini(directory_rows.size(),first+rows_per_page())):
+			var row:=directory_rows[i]
+			var y:=DIR_HEADER+(i-first)*DIR_ROW
+			var rect:=Rect2(4,y,size.x-8,DIR_ROW-3)
+			draw_rect(rect,Color(0.09,0.16,0.17))
+			var tint:=Color(0.7,0.75,0.74) if not row.available else Color(0.45,0.95,0.85)
+			draw_string(font,Vector2(13,y+19),str(row.name),HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),16,Color.WHITE)
+			draw_string(font,Vector2(13,y+37),str(row.status),HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),12,tint)
+			draw_string(font,Vector2(size.x-22,y+27),"›",HORIZONTAL_ALIGNMENT_LEFT,-1,20,tint)
 	func fit() -> void:
 		centre = bounds.get_center()
 		zoom = 1.0
@@ -101,6 +134,9 @@ class MapCanvas extends Control:
 		draw_polyline(q,tint,width,true)
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.055,0.08,0.09))
+		if directory_open:
+			_draw_directory()
+			return
 		if not valid:
 			draw_string(ThemeDB.fallback_font,Vector2(16,28),"Map source unavailable",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
 			return
@@ -116,6 +152,10 @@ class MapCanvas extends Control:
 			var rr:=Rect2(screen_from_world(rect.position),rect.size*scale_px)
 			draw_texture_rect(row.texture,rr,false)
 			draw_rect(rr,Color(0.58,0.67,0.65),false,1.0)
+		for tri in saki_water_triangles:
+			draw_colored_polygon(_screen_points(tri),Color(0.26,0.59,0.67,0.90))
+		for ring in saki_water_rings:
+			_outline(ring,Color(0.44,0.83,0.89),1.2,true)
 		for line in paths:
 			_outline(line.points,Color(0.78,0.77,0.60,0.82) if line.kind=="customer_path" else Color(0.62,0.65,0.63,0.70),1.25)
 		for b in buildings:
@@ -177,6 +217,7 @@ func open_panel(actual_loader: Node, ground: Node, modal_player: Node, entry: Ve
 func _show_panel() -> void:
 	_pending=false
 	opened=true
+	directory_open=false;directory_page=0;canvas.directory_open=false
 	selected=""; selected_ride=""; message=""
 	touch_buttons.clear();map_touches.clear();touch_origins.clear()
 	surface.show()
@@ -195,6 +236,7 @@ func _show_panel() -> void:
 func close_panel() -> void:
 	if not opened:return
 	opened=false
+	directory_open=false;canvas.directory_open=false
 	surface.hide()
 	set_process(false);set_process_input(false)
 	touch_buttons.clear();map_touches.clear();touch_origins.clear()
@@ -226,8 +268,8 @@ func _build() -> void:
 	detail=_label(Color(0.74,0.84,0.85))
 	canvas=MapCanvas.new();canvas.name="ScaledMap";canvas.clip_contents=true;canvas.mouse_filter=Control.MOUSE_FILTER_STOP
 	surface.add_child(canvas)
-	close_button=_button("BACK",close_panel)
-	toolbar=[_button("−",_zoom_button.bind(0.75)),_button("+",_zoom_button.bind(1.333333)),_button("FIT",_fit),_button("NEXT VIEW",_next_view)]
+	close_button=_button("BACK",_back_action)
+	toolbar=[_button("−",_zoom_button.bind(0.75)),_button("+",_zoom_button.bind(1.333333)),_button("FIT",_fit),_button("RIDES",_toggle_directory)]
 	travel_button=_button("GO TO VIEW",_travel)
 	toolbar.append(travel_button)
 	travel_button.disabled=true
@@ -260,7 +302,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	candidates.clear();ride_rows.clear();route_rows.clear()
-	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear()
+	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("origin")!=ORIGIN:
@@ -284,6 +326,7 @@ func _read_map() -> void:
 		if image!=null and not image.is_empty():canvas.relief=ImageTexture.create_from_image(image)
 	_attach_north_relief(parsed)
 	_attach_context_relief(parsed)
+	_attach_saki_lake()
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
 	for row:Variant in parsed.get("candidates",[]):
@@ -291,6 +334,45 @@ func _read_map() -> void:
 		var p:=Vector2(float(row.point_xz[0]),float(row.point_xz[1]));var look:=Vector2(float(row.look_xz[0]),float(row.look_xz[1]))
 		if not p.is_finite() or not look.is_finite() or not r.has_point(p):continue
 		var v:Dictionary=row.duplicate();v.point=p;v.look=look;candidates.append(v)
+
+## Paint only the separately admitted mapped water extent. The islet is
+## omitted using the same constrained triangles, not a filled bounding box.
+func _attach_saki_lake()->void:
+	if not is_instance_valid(terrain):return
+	var lake:=terrain.get_node_or_null("SakiMonkeyIslandLake")
+	if lake==null or float(lake.get("source_area_m2"))<1836.8:return
+	var path:="res://data/saki_lake_mesh.json"
+	var meta_path:="res://data/saki_lake_meta.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="bddf687479f8164336c83c8927fc3adbf9f35ae4c5d94531fedf62c0294e05af":return
+	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=41 or d.get("indices",[]).size()!=123:return
+	var vertices:=PackedVector2Array()
+	for pair:Variant in d.vertices_xz:
+		if not pair is Array or pair.size()!=2:return
+		var pt:=Vector2(float(pair[0]),float(pair[1]))
+		if not pt.is_finite():return
+		vertices.append(pt)
+	var faces:Array[PackedVector2Array]=[]
+	for i in range(0,d.indices.size(),3):
+		var face:=PackedVector2Array()
+		for n in range(i,i+3):
+			var ix:=int(d.indices[n])
+			if ix<0 or ix>=vertices.size():return
+			face.append(vertices[ix])
+		faces.append(face)
+	var rings:Array[PackedVector2Array]=[]
+	for row:Variant in md.get("rings_xz",[]):
+		var ring:=PackedVector2Array()
+		for pair:Variant in row:ring.append(Vector2(float(pair[0]),float(pair[1])))
+		if ring.size()<3:return
+		rings.append(ring)
+	if rings.size()!=2:return
+	canvas.saki_water_triangles=faces
+	canvas.saki_water_rings=rings
+func _saki_water_contains(p:Vector2)->bool:
+	return canvas.saki_water_rings.size()==2 and Geometry2D.is_point_in_polygon(p,canvas.saki_water_rings[0]) and not Geometry2D.is_point_in_polygon(p,canvas.saki_water_rings[1])
 
 ## Optional north coverage only if exact runtime terrain is loaded and data agrees.
 func _attach_north_relief(parsed: Dictionary) -> void:
@@ -451,6 +533,12 @@ func _selected_hub_walk() -> Dictionary:
 	return {}
 
 func _update_selection() -> void:
+	_sync_directory()
+	if directory_open:
+		travel_button.disabled=true
+		status.text="Choose a mapped attraction or available game viewpoint"
+		detail.text="Selecting a row centres the map. It never moves you."
+		return
 	var walk:=_selected_hub_walk()
 	if selected=="hub_west_plaza":
 		travel_button.text="GUIDE WALK"
@@ -477,6 +565,10 @@ func _update_selection() -> void:
 	canvas.queue_redraw()
 
 func _select_at(p:Vector2) -> void:
+	if directory_open:
+		var i:=canvas.directory_index_at(p)
+		if i>=0:_select_directory(i)
+		return
 	message=""
 	var best:Dictionary={};var d:=25.0
 	for v in candidates:
@@ -504,7 +596,9 @@ func _select_at(p:Vector2) -> void:
 					if v.get("ride_id","")==r.id and v.available:selected=v.id;break
 				break
 		if selected_ride.is_empty():
-			if canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
+			if _saki_water_contains(world_point):
+				message="Saki Monkey island lake • mapped water; no game destination"
+			elif canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
 				message="Northern EA survey ground • public access unverified"
 			elif _context_contains(world_point):
 				message="Historical surveyed surroundings • public access unverified"
@@ -579,8 +673,68 @@ func _focus_model_views() -> void:
 	canvas.zoom=clampf(target_scale/fit_scale,1.0,4.0)
 	canvas.recompute()
 
-func _fit()->void:canvas.fit()
-func _zoom_button(factor:float)->void:canvas.zoom_at(factor,canvas.size*0.5)
+## The directory uses the exact saved OSM outline inventory plus the admitted
+## game viewpoints. Entries are not new geometry, travel or operation claims.
+func _rebuild_directory()->void:
+	directory_rows.clear()
+	for r:Dictionary in ride_rows:
+		var a:=false
+		var target:=""
+		for v:Dictionary in candidates:
+			if v.get("ride_id","")==r.id and v.get("available",false):
+				a=true;target=v.id;break
+		var box:=Rect2(r.points[0],Vector2.ZERO)
+		for p:Vector2 in r.points:box=box.expand(p)
+		directory_rows.append({"id":r.id,"ride":r.id,"candidate":target,"point":box.get_center(),"name":r.name,"available":a,"status":"Game viewpoint available" if a else "Mapped outline only • no game destination"})
+	for v:Dictionary in candidates:
+		if not v.get("available",false) or not str(v.get("ride_id","")).is_empty():continue
+		directory_rows.append({"id":v.id,"ride":"","candidate":v.id,"point":v.point,"name":v.name,"available":true,"status":"Game viewpoint available"})
+	for route:Dictionary in canvas.authored_routes:
+		if route.id=="hub_west_plaza":
+			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":"Hub plaza walk","available":true,"status":"Game-tested walking guide"})
+	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
+	canvas.directory_rows=directory_rows
+func _sync_directory()->void:
+	canvas.directory_open=directory_open
+	if directory_open:
+		_rebuild_directory()
+		directory_page=clampi(directory_page,0,canvas.directory_page_count()-1)
+		canvas.directory_page=directory_page
+	toolbar[0].text="PREV" if directory_open else "−"
+	toolbar[1].text="NEXT" if directory_open else "+"
+	toolbar[2].text="FIRST" if directory_open else "FIT"
+	toolbar[3].text="MAP" if directory_open else "RIDES"
+	toolbar[0].disabled=directory_open and directory_page<=0
+	toolbar[1].disabled=directory_open and directory_page>=canvas.directory_page_count()-1
+	toolbar[2].disabled=directory_open and directory_page<=0
+	canvas.queue_redraw()
+func _toggle_directory()->void:
+	directory_open=not directory_open
+	if directory_open:
+		touch_buttons.clear();map_touches.clear();touch_origins.clear();mouse_down=false
+		directory_page=0
+	_update_selection()
+func _back_action()->void:
+	if directory_open:_toggle_directory()
+	else:close_panel()
+func _select_directory(i:int)->void:
+	if i<0 or i>=directory_rows.size():return
+	var row:=directory_rows[i]
+	selected=str(row.candidate);selected_ride=str(row.ride);message=""
+	directory_open=false
+	canvas.centre=row.point
+	canvas.zoom=maxf(canvas.zoom,4.0)
+	canvas.recompute()
+	_update_selection()
+func _fit()->void:
+	if directory_open:
+		directory_page=0;_sync_directory()
+	else:canvas.fit()
+func _zoom_button(factor:float)->void:
+	if directory_open:
+		directory_page+=1 if factor>1.0 else -1
+		_sync_directory()
+	else:canvas.zoom_at(factor,canvas.size*0.5)
 
 static func safe_insets(view:Vector2,screen:Vector2,safe:Rect2)->Vector4:
 	if screen.x<=0 or screen.y<=0 or safe.size.x<=0 or safe.size.y<=0:return Vector4.ZERO
@@ -613,11 +767,12 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var legend_h:=maxf(30.0,36.0*scale)
 	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Box: model extent • Dark: no loaded survey\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL)"
+	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Dark: no loaded survey\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
 	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var map_top:=y+maxf(bh,roundi(63*scale))+gap
-	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(70.0,legend.position.y-gap-map_top))
+	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))
 	canvas.recompute()
+	if directory_open:_sync_directory()
 
 func _button_at(p:Vector2)->Button:
 	for b:Button in toolbar+[close_button]:
@@ -643,7 +798,9 @@ func _input(event:InputEvent)->void:
 				map_touches.erase(event.index);touch_origins.erase(event.index)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
-		if map_touches.has(event.index):
+		if directory_open and map_touches.has(event.index):
+			if (event.position-canvas.position).distance_to(touch_origins[event.index])>7:touch_moved=true
+		elif map_touches.has(event.index):
 			var p:Vector2=event.position-canvas.position
 			var old:Vector2=map_touches[event.index]
 			if map_touches.size()>=2:
@@ -662,8 +819,12 @@ func _input(event:InputEvent)->void:
 	elif event is InputEventMouseButton:
 		if event.device==InputEvent.DEVICE_ID_EMULATION:get_viewport().set_input_as_handled();return
 		if canvas.get_global_rect().has_point(event.position) or mouse_down:
-			if event.button_index==MOUSE_BUTTON_WHEEL_UP and event.pressed:canvas.zoom_at(1.18,event.position-canvas.position)
-			elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN and event.pressed:canvas.zoom_at(0.85,event.position-canvas.position)
+			if event.button_index==MOUSE_BUTTON_WHEEL_UP and event.pressed:
+				if directory_open:_zoom_button(0.75)
+				else:canvas.zoom_at(1.18,event.position-canvas.position)
+			elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+				if directory_open:_zoom_button(1.333333)
+				else:canvas.zoom_at(0.85,event.position-canvas.position)
 			elif event.button_index==MOUSE_BUTTON_LEFT:
 				if event.pressed:mouse_down=true;mouse_moved=false;mouse_origin=event.position
 				elif mouse_down:
@@ -672,12 +833,12 @@ func _input(event:InputEvent)->void:
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and mouse_down:
 		if event.position.distance_to(mouse_origin)>7:mouse_moved=true
-		if mouse_moved:canvas.pan(event.relative)
+		if mouse_moved and not directory_open:canvas.pan(event.relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode==KEY_ESCAPE:close_panel();get_viewport().set_input_as_handled()
+		if event.keycode==KEY_ESCAPE:_back_action();get_viewport().set_input_as_handled()
 
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:close_panel()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:_back_action()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT:
 		touch_buttons.clear();map_touches.clear();touch_origins.clear();mouse_down=false

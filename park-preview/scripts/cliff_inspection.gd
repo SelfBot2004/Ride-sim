@@ -1,6 +1,7 @@
 extends Node3D
 ## Source-model camera only: no teleport, public/employee access or real ride operation.
 signal inspection_changed(active:bool,index:int,label:String)
+const SOURCE_LIGHTS = preload("res://scripts/authored_inspection_lights.gd")
 const LABEL_NOTICE := "Static authored Cliff Hanger model • queue traversal on HOLD • no ride motion"
 const VIEWS:Array[Dictionary]=[
 	{"id":"cliff_approach","label":"Queue and arch exterior","camera":Vector3(-12.8,2.75,-163.0),"target":Vector3(-27.5,6.1,-184.1),"fov":54.0,"fill":false},
@@ -9,6 +10,7 @@ const VIEWS:Array[Dictionary]=[
 	{"id":"cliff_tower","label":"Elevated crown inspection (camera only)","camera":Vector3(-14.5,49.5,-174.5),"target":Vector3(-24.95,58.4,-183.25),"fov":38.0,"fill":false}
 ]
 var _camera:Camera3D
+var _authored_lights:Node3D
 var _previous:WeakRef
 var _model:WeakRef
 var _active_index:int=-1
@@ -18,6 +20,8 @@ func _ready()->void:
 	_camera.near=.08
 	_camera.far=160.
 	add_child(_camera)
+	_authored_lights=SOURCE_LIGHTS.create("cliff")
+	add_child(_authored_lights)
 	set_process(false)
 func bind_model(model:Node3D)->bool:
 	if is_active():exit_inspection()
@@ -44,6 +48,7 @@ func activate(index:int)->bool:
 	_camera.global_position=v.camera
 	_camera.look_at(v.target,Vector3.UP)
 	_camera.fov=v.fov
+	SOURCE_LIGHTS.set_active(_authored_lights,v.id=="cliff_booth")
 	_camera.make_current()
 	_active_index=index
 	set_process(true)
@@ -55,6 +60,7 @@ func previous_view()->bool:
 	return activate(inspection_count()-1) if not is_active() else activate(posmod(_active_index-1,inspection_count()))
 func exit_inspection()->bool:
 	if not is_active():return false
+	SOURCE_LIGHTS.set_active(_authored_lights,false)
 	_camera.clear_current(false)
 	var original:Camera3D=_previous.get_ref() if _previous!=null else null
 	_previous=null

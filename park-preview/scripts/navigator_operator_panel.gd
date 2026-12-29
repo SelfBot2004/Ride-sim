@@ -41,6 +41,10 @@ var rider := RIDER.new()
 var rider_open := false
 var rider_button:Button
 var rider_back:Button
+var rider_previous:Button
+var rider_next:Button
+var rider_action:Button
+var _rider_action_id:=""
 var rider_banner:Panel
 var rider_label:Label
 var _practice_raw := ""
@@ -51,6 +55,7 @@ var progress_bar: ProgressBar
 var close_button: Button
 var buttons: Dictionary = {}
 var _pressed_touches: Dictionary = {}
+var _rider_action_touches:Dictionary={}
 var _snapshot: Dictionary = {}
 var _action_error := ""
 var _pending_open := false
@@ -87,7 +92,7 @@ func _show_bound() -> void:
 	_pending_open = false
 	opened = true
 	_action_error = ""
-	_pressed_touches.clear()
+	_pressed_touches.clear();_rider_action_touches.clear()
 	surface.show()
 	if is_instance_valid(player):
 		if player.has_method("register_touch_exclusion"):
@@ -105,7 +110,7 @@ func close_panel() -> void:
 		return
 	opened = false
 	_leave_rider()
-	_pressed_touches.clear()
+	_pressed_touches.clear();_rider_action_touches.clear()
 	surface.hide()
 	set_process(false)
 	set_process_input(false)
@@ -175,6 +180,12 @@ func _build() -> void:
 	rider_label.reparent(rider_banner)
 	rider_back=_new_button("Back",_leave_rider)
 	rider_back.reparent(rider_banner)
+	rider_previous=_new_button("< Seat",_change_rider_seat.bind(-1))
+	rider_previous.reparent(rider_banner)
+	rider_next=_new_button("Seat >",_change_rider_seat.bind(1))
+	rider_next.reparent(rider_banner)
+	rider_action=_new_button("Load",_rider_visual_action)
+	rider_action.reparent(rider_banner)
 	rider_banner.hide()
 	progress_bar = ProgressBar.new()
 	progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -273,6 +284,7 @@ func _refresh_snapshot() -> void:
 	error_label.visible = not _error_raw.is_empty()
 	practice.observe(_snapshot)
 	_refresh_practice()
+	if rider_open:_refresh_rider_controls()
 	if before_state != _state_raw or before_progress != _progress_raw or before_error != _error_raw or before_practice != _practice_raw:
 		_layout_for_viewport()
 
@@ -292,16 +304,52 @@ func _refresh_practice() -> void:
 func _enter_rider()->void:
 	if rider_open or not opened or not rider.enter(controller,player):return
 	rider_open=true
-	_pressed_touches.clear()
+	_pressed_touches.clear();_rider_action_touches.clear()
 	card.hide()
 	rider_banner.show()
+	_refresh_rider_controls()
 	_layout_for_viewport()
+
+## The camera selector never moves the player or changes the existing authored
+## animation state. The contextual button delegates to this panel's same
+## previously allowed, game-only visual requests; no new ride controls.
+func _change_rider_seat(delta:int)->void:
+	if rider_open and rider.change_seat(delta,controller):_refresh_rider_controls()
+
+func _refresh_rider_controls()->void:
+	if not rider_open:return
+	var state:=str(_snapshot.get("state","UNBOUND"))
+	var labels:Dictionary={"IDLE":["load","Load"],"LOADING":["","Loading"],"READY":["start","Play"],"RUNNING":["stop","Pause"],"STOPPED":["start","Resume"],"COMPLETE":["unload","Finish"]}
+	var choice:Array=labels.get(state,["","Unavailable"])
+	_rider_action_id=str(choice[0])
+	rider_action.text=str(choice[1])
+	rider_action.disabled=true
+	for item in ACTIONS:
+		if item.id==_rider_action_id and _valid_snapshot(_snapshot) and _snapshot.get(item.flag)==true and controller.has_method(item.method):rider_action.disabled=false
+	rider_previous.disabled=rider.seat_count()<2
+	rider_next.disabled=rider.seat_count()<2
+	var seat_title:="Seat %02d / %d  •  Game POV" % [rider.seat_number(),rider.seat_count()]
+	var hint:="Authored demo only  •  "+str(STATUS_NAMES.get(state,"Unavailable"))
+	rider_label.text=seat_title+"\n"+hint
+
+func _rider_visual_action()->void:
+	if not rider_open:return
+	# Refresh again on tap; an authored clip can finish during touch hold.
+	# Never turn an originally-selected Pause into a surprise Finish.
+	var selected:=_rider_action_id
+	_snapshot=_read_snapshot()
+	_refresh_rider_controls()
+	if rider_action.disabled or _rider_action_id!=selected:return
+	for item in ACTIONS:
+		if item.id==selected:
+			_request(item)
+			return
 
 func _leave_rider()->void:
 	if not rider_open:return
 	rider_open=false
 	rider.leave()
-	_pressed_touches.clear()
+	_pressed_touches.clear();_rider_action_touches.clear()
 	rider_banner.hide()
 	card.show()
 	_layout_for_viewport()
@@ -377,17 +425,25 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 	_last_layout_safe = safe
 	var scale := clampf(minf(view.x,view.y)/720.0,0.68,1.2)
 	if rider_open:
-		var bw:=minf(410.0*scale,view.x-safe.x-safe.z-16.0)
+		var bw:=minf(570.0*scale,view.x-safe.x-safe.z-16.0)
 		var bh:=maxf(48.0,56.0*scale)
+		var pad:=8.0
+		var gap:=6.0
+		var text_size:=maxi(11,roundi(15.0*scale))
+		var lh:=ceilf(rider_label.get_theme_font("font").get_height(text_size)*2+4.0)
+		rider_label.position=Vector2(pad,pad)
+		rider_label.size=Vector2(bw-2.0*pad,lh)
+		rider_label.add_theme_font_size_override("font_size",text_size)
+		var rider_buttons:Array[Button]=[rider_previous,rider_next,rider_action,rider_back]
+		var button_w:=(bw-2.0*pad-3.0*gap)/4.0
+		var header_h:=pad+lh+gap
+		for i in range(rider_buttons.size()):
+			var rb:Button=rider_buttons[i]
+			rb.position=Vector2(pad+i*(button_w+gap),header_h)
+			rb.size=Vector2(button_w,bh)
+			rb.add_theme_font_size_override("font_size",maxi(11,roundi(15.0*scale)))
 		rider_banner.position=Vector2(safe.x+8.0,safe.y+8.0)
-		rider_banner.size=Vector2(bw,bh+12.0)
-		rider_back.position=Vector2(bw-90.0,6.0)
-		rider_back.size=Vector2(84.0,bh)
-		rider_back.add_theme_font_size_override("font_size",maxi(14,roundi(17.0*scale)))
-		rider_label.position=Vector2(8.0,8.0)
-		rider_label.size=Vector2(bw-100.0,bh)
-		rider_label.add_theme_font_size_override("font_size",maxi(12,roundi(15.0*scale)))
-		rider_label.text="Seat 01 • Game POV\nAuthored demo only"
+		rider_banner.size=Vector2(bw,header_h+bh+pad)
 		return
 	var inset := maxf(8.0,14.0*scale)
 	var usable_w := maxf(1.0,view.x - safe.x - safe.z - 2.0*inset)
@@ -436,7 +492,9 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 
 func _button_at(position: Vector2) -> Button:
 	if rider_open:
-		return rider_back if rider_back.get_global_rect().has_point(position) else null
+		for b:Button in [rider_previous,rider_next,rider_action,rider_back]:
+			if not b.disabled and b.get_global_rect().has_point(position):return b
+		return null
 	if not rider_button.disabled and rider_button.get_global_rect().has_point(position):
 		return rider_button
 	if close_button.get_global_rect().has_point(position):
@@ -456,10 +514,13 @@ func _input(event: InputEvent) -> void:
 			var selected := _button_at(event.position)
 			if selected != null:
 				_pressed_touches[event.index] = selected
+				if selected==rider_action:_rider_action_touches[event.index]=_rider_action_id
 		elif _pressed_touches.has(event.index):
 			var selected: Button = _pressed_touches[event.index]
 			_pressed_touches.erase(event.index)
-			if not event.canceled and not selected.disabled and selected.get_global_rect().has_point(event.position):
+			var same_action:bool=selected!=rider_action or _rider_action_touches.get(event.index,"")==_rider_action_id
+			_rider_action_touches.erase(event.index)
+			if same_action and not event.canceled and not selected.disabled and selected.get_global_rect().has_point(event.position):
 				selected.pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
@@ -473,7 +534,7 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_pressed_touches.clear()
+		_pressed_touches.clear();_rider_action_touches.clear()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and opened:
 		if rider_open:_leave_rider()
 		else:close_panel()

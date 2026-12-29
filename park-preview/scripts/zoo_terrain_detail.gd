@@ -28,6 +28,7 @@ func initialize(t:Node3D)->bool:
 	if d.get("origin_bng_odn_m")!=[477811.6840217991,480005.8051896143,23.0] or d.get("terrain_sha256")!="b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76":return false
 	# Protected source meshes were checked against these exact P09 hashes.
 	# A later incompatible geometry change leaves the fine grid disabled.
+	if not FileAccess.file_exists("res://actual_assets/manifest.json"):return false
 	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
 	if not m is Dictionary or not d.get("model_hashes") is Dictionary:return false
 	var hashes:Dictionary={}

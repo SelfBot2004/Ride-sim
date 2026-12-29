@@ -13,7 +13,9 @@ func run()->void:
 	for v in panel.candidates:
 		if v.id=="navigator":nav=v;break
 	assert(not nav.is_empty() and nav.available)
-	assert(panel.canvas.authored_routes.size()==1)
+	var route_ids:Array[String]=[]
+	for r in panel.canvas.authored_routes:route_ids.append(str(r.id))
+	assert(route_ids.has("navigator_queue") and route_ids.has("hub_west_plaza"))
 	panel.selected="navigator"
 	panel._update_selection()
 	assert(not panel.travel_button.disabled)

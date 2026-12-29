@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "label": "Saki Monkey island lake",
+  "scope": "Mapped October 2026 OS polygon, OSM island hole and historical April 2021 water-surface proxy. Visual only, no water depth, swimming, access or operations claim.",
+  "source_osm_sha256": "7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd",
+  "source_grid_sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa",
+  "source_osm_way": "way/1444847984",
+  "source_osm_version": "2",
+  "source_osm_timestamp": "2025-10-26T07:47:35Z",
+  "source_osm_url": "https://www.openstreetmap.org/way/1444847984",
+  "source_os_edition": "October 2026",
+  "source_os_product": "OS OpenMap Local (generalised 1:10000 vector)",
+  "source_os_id": "AA1B6FA6-FDC4-4EF7-8618-3D1457C76D18",
+  "source_os_archive_md5": "040bbea5a91aebbfec3b4ac43c9ae3cc",
+  "source_os_archive_sha256": "6399af3d2d068705cc8295a4c97f6214d2bf18d4f89d626bb86e5d73246179a8",
+  "source_os_url": "https://api.os.uk/downloads/v1/products/OpenMapLocal/downloads?area=SE&format=ESRI%C2%AE+Shapefile&redirect",
+  "source_os_licence": "Contains Ordnance Survey data \u00a9 Crown copyright and database right 2026. OS OpenData Licence (OGL), \u00a9 OpenStreetMap contributors (ODbL) for island hole.",
+  "source_ea_licence": "Contains Environment Agency copyright and/or database right 2022; Open Government Licence v3.0.",
+  "source_dtm_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "source_first_dsm_sha256": "70226ca20e0e30099ee9ca5a2830f3c1130022523c40ed0042305c23e816644b",
+  "source_last_dsm_sha256": "1d7ac2d288872db56b47f4817b26e7657ab975b07fcf48402aa5be527d59467f",
+  "source_first_epoch_sha256": "ba75ca0b943e44a9426e6863b48d890641d951eb873d430c4cac0d8385cd90ac",
+  "source_last_epoch_sha256": "932c20fef78c3bf182a44c3b400a6f9cdf10e062ff65c1dfc92d4334e0212a6a",
+  "source_ea_epoch": "2021-04-18",
+  "source_ea_polygon_id": "P_10747",
+  "source_ea_vertical_accuracy_rmse_m": 0.15,
+  "source_ea_dtm_url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+  "source_first_dsm_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs",
+  "source_last_dsm_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-last-return-dsm-1m/wcs",
+  "official_corroboration": [
+    "https://www.flamingoland.co.uk/blog/new-white-faced-saki-monkey/",
+    "https://www.flamingoland.co.uk/blog/saki-monkeys-at-flamingo-land/",
+    "https://www.flamingoland.co.uk/map/index.php"
+  ],
+  "outer_area_m2": 1927.1737500026647,
+  "island_hole_area_m2": 90.35731947852764,
+  "net_area_m2": 1836.8164305237588,
+  "mapped_boundary_is_generalised": true,
+  "origin_transform": "EPSG:4326 geographic / ETRS-like to EPSG:27700 using verified inverse OSTN15 grid; no image or source document copied.",
+  "dtm_interior_cells": 1302,
+  "concordant_cells": 739,
+  "selection": ">2.5m from mapped boundary, abs FZ-LZ<0.03m, abs DTM-LZ<0.05m; excludes high canopy.",
+  "concordant_quantile_ODN_m": {
+    "DTM": [
+      27.68899917602539,
+      27.709999084472656,
+      27.725000381469727,
+      27.729000091552734,
+      27.731000900268555,
+      27.733199691772462,
+      27.736000061035156
+    ],
+    "FZ": [
+      27.694002151489258,
+      27.70780029296875,
+      27.72100067138672,
+      27.73000144958496,
+      27.733001708984375,
+      27.740001678466797,
+      27.746002197265625
+    ],
+    "LZ": [
+      27.693802070617675,
+      27.707000732421875,
+      27.72100067138672,
+      27.73000144958496,
+      27.733001708984375,
+      27.740001678466797,
+      27.74510097503662
+    ]
+  },
+  "observed_median_proxy_odn_m": 27.729999542236328,
+  "display_bias_m": 0.05,
+  "render_level_odn_m": 27.77999954223633,
+  "render_level_local_y_m": 4.779999542236329,
+  "native_interior_visible_fraction": 0.999231950844854,
+  "native_full_visible_fraction": 0.9651226158038148,
+  "model_hashes": {
+    "paving": "12c0548c1b4f400212e4f939f0829b90596edc580fedae51645f7d7016e409de",
+    "water": "ee71a8e90310d215b878cf3d065fe75189dadfe57b699074bee2e2a6a5a62534",
+    "vegetation": "933549095bea5830e22d4b68efa088d7ec069d8dc9b85b20f560729647d1691c"
+  },
+  "actual_geometry_overlap_audit": {
+    "paving": {
+      "projected_triangles": 73,
+      "projected_area_sum_m2": 39.29445007416052,
+      "lowest_vertex_y_m": 7.652060031890869,
+      "highest_vertex_y_m": 8.274140357971191,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 0
+    },
+    "water": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 0
+    },
+    "vegetation": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 77
+    }
+  },
+  "preserved_base_ground_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "preserved_p10_detail_sha256": "09a4f4c81c1312be866498c3cab17701a9fde617a19224d922d069fefb8a7667",
+  "material_source": "P09 water.glb original authored nominal dark green blue pond material, 0.03 metallicFactor, 0.24 roughnessFactor, rgba linear [0.04,0.16,0.18,1]. No current water color verified.",
+  "rings_xz": [
+    [
+      [
+        265.195978200878,
+        426.035189614282
+      ],
+      [
+        273.3259782008827,
+        432.535189614282
+      ],
+      [
+        274.5059782008757,
+        432.4451896143146
+      ],
+      [
+        277.765978200885,
+        429.8651896142983
+      ],
+      [
+        282.5259782008943,
+        432.965189614275
+      ],
+      [
+        294.31597820087336,
+        438.3851896143169
+      ],
+      [
+        296.5059782008757,
+        440.285189614282
+      ],
+      [
+        298.195978200878,
+        443.58518961427035
+      ],
+      [
+        299.1059782009106,
+        446.9751896142843
+      ],
+      [
+        298.70597820088733,
+        449.16518961428665
+      ],
+      [
+        293.56597820087336,
+        455.5451896142913
+      ],
+      [
+        292.70597820088733,
+        462.42518961429596
+      ],
+      [
+        288.2559782008757,
+        464.105189614289
+      ],
+      [
+        279.8459782009013,
+        461.895189614268
+      ],
+      [
+        267.55597820086405,
+        453.1851896143053
+      ],
+      [
+        255.16597820090828,
+        448.4551896142657
+      ],
+      [
+        252.37597820087103,
+        444.92518961429596
+      ],
+      [
+        247.95597820088733,
+        442.26518961426336
+      ],
+      [
+        245.16597820090828,
+        441.49518961430294
+      ],
+      [
+        243.56597820087336,
+        441.6151896142983
+      ],
+      [
+        243.06597820087336,
+        443.105189614289
+      ],
+      [
+        242.15597820089897,
+        443.105189614289
+      ],
+      [
+        229.48597820085706,
+        437.6951896143146
+      ],
+      [
+        225.11597820086172,
+        436.8851896143169
+      ],
+      [
+        219.41597820090828,
+        437.105189614289
+      ],
+      [
+        217.40597820089897,
+        435.91518961428665
+      ],
+      [
+        216.39597820088966,
+        434.0251896142727
+      ],
+      [
+        216.48597820085706,
+        428.035189614282
+      ],
+      [
+        217.98597820085706,
+        423.0251896142727
+      ],
+      [
+        223.98597820085706,
+        417.715189614275
+      ],
+      [
+        227.79597820085473,
+        415.8051896143006
+      ],
+      [
+        231.0959782009013,
+        415.49518961430294
+      ],
+      [
+        242.02597820089431,
+        419.4451896143146
+      ],
+      [
+        253.77597820089431,
+        421.105189614289
+      ],
+      [
+        256.55597820086405,
+        421.895189614268
+      ]
+    ],
+    [
+      [
+        283.302107361611,
+        450.12885055155493
+      ],
+      [
+        283.60079173883423,
+        444.2586057878798
+      ],
+      [
+        275.515796388383,
+        441.8578960170271
+      ],
+      [
+        271.8873008454102,
+        447.5841443215031
+      ],
+      [
+        273.90360320493346,
+        450.68852202023845
+      ],
+      [
+        278.65253695234424,
+        453.3460081915837
+      ]
+    ]
+  ],
+  "mesh_sha256": "88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f",
+  "mesh_vertices": 41,
+  "mesh_triangles": 41,
+  "triangulation_area_m2": 1836.8171195187606,
+  "triangulation_excess_m2": 0.000991603341072178,
+  "triangulation_missing_m2": 0.0003026061235593925,
+  "triangulation_overlap_m2": 0.0,
+  "island_hole_overlap_m2": 0.00017950204702424268,
+  "P10_terrain_samples_025m": 29380,
+  "P10_water_plane_above_terrain_fraction": 0.912933968686181
+}

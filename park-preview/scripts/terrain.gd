@@ -21,6 +21,7 @@ var _material: Material
 var _north_extension: Node3D
 var _context_extensions: Array[Node3D]=[]
 var _zoo_detail: RefCounted
+var _saki_lake: Node3D
 
 func _ready() -> void:
 	if terrain_ready:
@@ -39,6 +40,15 @@ func _ready() -> void:
 	terrain_ready = true
 	if _zoo_detail!=null:
 		print("ZOO_SURVEY_DETAIL_READY: ",_zoo_detail.get("chunk_count")," historical native-detail chunks")
+	# Independent surveyed lake visual. No collision or terrain edits.
+	if FileAccess.file_exists("res://data/saki_lake_mesh.json") and ResourceLoader.exists("res://scripts/saki_lake.gd"):
+		var lake:=Node3D.new()
+		lake.name="SakiMonkeyIslandLake"
+		lake.set_script(load("res://scripts/saki_lake.gd"))
+		if lake.call("initialize",self):
+			_saki_lake=lake
+			add_child(lake)
+		else:lake.free()
 	# Optional evidence-only terrain; fail closed to original bounds when absent or invalid.
 	if FileAccess.file_exists("res://data/north_terrain_meta.json") and ResourceLoader.exists("res://scripts/north_terrain.gd"):
 		var candidate := Node3D.new()
