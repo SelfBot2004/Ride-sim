@@ -14,6 +14,9 @@ func run()->void:
 			assert(tex!=null and tex.get_width()==2048 and tex.get_height()==2048)
 	var mask:Texture2D=m.get_shader_parameter("evidence_mask")
 	assert(mask.get_width()==961 and mask.get_height()==993)
-	assert(t.near_triangles==476160 and t.mid_triangles==134160 and t.far_triangles==52440)
-	print("P04_GROUND_MAIN_PASS mask=",mask.get_width(),"x",mask.get_height()," actual source textures 9, terrain indices unchanged")
+	if t._zoo_detail!=null:
+		assert(t.near_triangles==513024 and t.mid_triangles==134928 and t.far_triangles==53208)
+	else:
+		assert(t.near_triangles==476160 and t.mid_triangles==134160 and t.far_triangles==52440)
+	print("P04_GROUND_MAIN_PASS mask=",mask.get_width(),"x",mask.get_height()," actual source textures 9, terrain indices verified for active survey detail")
 	quit()

@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "format": "float32-le-row-major-x-fastest-z-south",
+  "scope": "Historical 2021 native 1m raster bilinear resampling for zoo slope within existing ground, game visual and heightfield collision only. No new structures, paths, current accessibility or operational claim.",
+  "source_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "historic_source_sha256": "c523574ef2efddf198a11eb2c3e7fd01b3795b8a8b4f8c46269f92b68783bebd",
+  "historical_date": "2013-11-19 to 2014-03-19 (OSTN02/OSGM02, corroboration only, not blended)",
+  "source_survey_date": "2021-04-18",
+  "source_vertical_accuracy_rmse_m": 0.15,
+  "source_url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+  "historical_urls": [
+    "https://environment.data.gov.uk/tiles/collections/survey/lidar_tiles_dtm/2014/0.5/SE7575",
+    "https://environment.data.gov.uk/tiles/collections/survey/lidar_tiles_dtm/2014/0.5/SE7580"
+  ],
+  "attribution": "Contains Environment Agency copyright and/or database right; Open Government Licence v3.0. \u00a9 OpenStreetMap contributors (ODbL) for exclusion regions, not surface geometry.",
+  "official_corroboration": {
+    "accessibility_guide": "https://www.flamingoland.co.uk/downloads/Accessibility_Guide.pdf#page=7",
+    "finding": "Park explicitly identifies incline in Tigers and Sea Lion Show district (not a dimensional survey).",
+    "adjacency": "https://www.flamingoland.co.uk/blog/red-pandas-arrive-at-flamingo-land-resort/"
+  },
+  "terrain_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "map_data_sha256": "104f7a1b2f2265bae1a0a1426be215e898d60519a3368c3deea84129bb95c20c",
+  "surface_mask_sha256": "283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f",
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "base_bounds_xz": [
+    -400,
+    -392,
+    560,
+    600
+  ],
+  "bounds_xz": [
+    112,
+    120,
+    304,
+    248
+  ],
+  "width": 193,
+  "depth": 129,
+  "spacing_m": 1,
+  "chunks": 6,
+  "byte_count": 99588,
+  "data_sha256": "09a4f4c81c1312be866498c3cab17701a9fde617a19224d922d069fefb8a7667",
+  "model_hashes": {
+    "paving": "12c0548c1b4f400212e4f939f0829b90596edc580fedae51645f7d7016e409de",
+    "water": "ee71a8e90310d215b878cf3d065fe75189dadfe57b699074bee2e2a6a5a62534",
+    "fences": "5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc",
+    "vegetation": "933549095bea5830e22d4b68efa088d7ec069d8dc9b85b20f560729647d1691c"
+  },
+  "protected_model_projection": {
+    "paving": {
+      "primitives_intersecting_roi": 18,
+      "projected_triangles": 10923
+    },
+    "water": {
+      "primitives_intersecting_roi": 2,
+      "projected_triangles": 480
+    },
+    "fences": {
+      "primitives_intersecting_roi": 2,
+      "projected_triangles": 2604
+    },
+    "vegetation": {
+      "primitives_intersecting_roi": 366,
+      "projected_triangles": 0
+    }
+  },
+  "mapped_protection": {
+    "mapped_paths": 3099,
+    "mapped_buildings": 1285,
+    "mapped_rides": 0,
+    "visual_paving": 8123,
+    "visual_water": 421,
+    "visual_fences": 169,
+    "visual_vegetation": 4516,
+    "authored_paving_gravel": 10480
+  },
+  "protected_total_nodes": 18656,
+  "legacy_coarse_vertices_retained": 6305,
+  "outer_seam_nodes_retained": 640,
+  "native_eligible_nodes": 4714,
+  "new_nonzero_delta_nodes": 4713,
+  "changed_metrics": {
+    "rmse_m": 0.020659716127477128,
+    "p95_abs_m": 0.03619978576898575,
+    "max_abs_m": 0.24741601943969727
+  },
+  "legacy_error_against_native_all": {
+    "rmse_m": 0.026852693017670994,
+    "p95_abs_m": 0.04446858912706375,
+    "max_abs_m": 0.5014867782592773
+  },
+  "refined_error_against_native_all": {
+    "rmse_m": 0.025303206437857488,
+    "p95_abs_m": 0.04019133001565933,
+    "max_abs_m": 0.5014867782592773
+  },
+  "legacy_error_against_native_eligible": {
+    "rmse_m": 0.020659716127477128,
+    "p95_abs_m": 0.03619978576898575,
+    "max_abs_m": 0.24741601943969727
+  },
+  "refined_error_against_native_eligible": {
+    "rmse_m": 0.0,
+    "p95_abs_m": 0.0,
+    "max_abs_m": 0.0
+  },
+  "survey_relief": [
+    {
+      "survey": "2014",
+      "min_ODN": 22.37755584716797,
+      "max_ODN": 31.05955696105957,
+      "relief_m": 8.682001113891602
+    },
+    {
+      "survey": "2021",
+      "min_ODN": 22.56300926208496,
+      "max_ODN": 31.149734497070312,
+      "relief_m": 8.586725234985352
+    }
+  ],
+  "historic_vs_native_correlation": 0.9898611439821787,
+  "historic_minus_native_centered_std_m": 0.30650439858436584,
+  "near_triangles_delta": 36864,
+  "exclusion_notes": "2m+ conservative raster supercover and extra 1m interpolation ring around P09 actual GLB projected primitives, vegetation AABBs and existing source material/OSM mapping. Distances are computational hold margins, not real-world pathway widths. No data from 2014 enters the candidate.",
+  "max_delta_sample": {
+    "x": 243,
+    "z": 177,
+    "legacy_h": 2.224160671234131,
+    "native_h": 2.471576690673828,
+    "signed_delta_m": 0.24741601943969727
+  }
+}

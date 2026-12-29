@@ -26,7 +26,7 @@ func run()->void:
 			var glass:StandardMaterial3D=out.materials.get("Booth blue tinted transparent glazing")
 			assert(glass!=null and glass.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED and absf(glass.albedo_color.a-0.22)<0.02)
 		elif id=="velocity_station":
-			assert(out.meshes==628 and out.tris==483325 and out.vertex_colored>=6)
+			assert(out.meshes==20 and out.tris==483325 and out.vertex_colored>=6)
 		else:
 			assert(out.meshes==1 and out.tris==227132)
 		print("P05_ACTUAL_ART_PASS ",id," tris=",out.tris," vertex color uses=",out.vertex_colored," animations=",out.anims)

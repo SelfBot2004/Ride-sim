@@ -5,6 +5,7 @@ const ROUTE_HASH := "4c6e35da89d7393b709f072847659a1c9f53ee087b2d0ea001cc7c0d555
 const COLLISIONS := {"paving_collision":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83","fence_collision":"45dd7959ff90844be383bc30c595ace1e5ece7cb47a13a3866fdf6a3a73b7056","hub_collision_default":"7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f","navigator_collision":"fe081231a3d9d95e1e18df7ea077f10cfc325948220c8889e6882a6932aaa78d"}
 const REQUIRED_MODELS := ["hub_context","hub_f1","paving","fences","navigator"]
 var toward_west := true
+var completion_serial := 0
 
 func _build()->void:
 	super._build()
@@ -71,6 +72,11 @@ func update_position(pos:Vector3,delta:float)->void:
 	super.update_position(pos,delta)
 	if phase=="DECK":
 		phase="ARRIVED"
+		if old_phase=="TRACKING" and opened and _navigator_resident():
+			completion_serial+=1
+			var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
+			if is_instance_valid(journal) and journal.has_method("record_hub_walk_completed"):
+				journal.call("record_hub_walk_completed",self,completion_serial)
 	elif old_phase=="TRACKING" and phase=="WAITING":
 		off_route=false
 

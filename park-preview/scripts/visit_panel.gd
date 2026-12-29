@@ -52,6 +52,10 @@ func open_panel(visit:Node,subject:CharacterBody3D)->void:
 
 func close_panel()->void:
 	if not opened:return
+	# A startup save must be explicitly resolved. Closing this panel from the
+	# startup menu otherwise bypasses Continue/Entrance leaving subsequent play untracked.
+	if is_instance_valid(session) and session.get("awaiting_continue")==true:
+		_refresh();return
 	opened=false;surface.hide();set_process_input(false);touches.clear()
 	if is_instance_valid(session) and session.has_signal("changed") and session.changed.is_connected(_refresh):session.changed.disconnect(_refresh)
 	if is_instance_valid(player):player.set_operator_modal(false)
@@ -84,7 +88,7 @@ func _refresh()->void:
 	var v:Dictionary=session.get_view()
 	title_label.text="CONTINUE YOUR VISIT" if v.awaiting_continue else "VISIT JOURNAL"
 	checkpoint_label.text="Checkpoint: "+str(v.checkpoint_name)+(" • unavailable" if not v.can_resume else "")
-	stats_label.text="Ground walked: %.0f m\nAvailable viewpoints visited: %d / %d\nNavigator queue walks: %d\nNavigator visual demos: %d" % [float(v.walk_m),int(v.visited),int(v.available),int(v.navigator_queue_walks),int(v.navigator_visual_cycles)]
+	stats_label.text="Ground walked: %.0f m\nAvailable viewpoints visited: %d / %d\nNavigator queue walks: %d\nHub plaza walks: %d\nNavigator visual demos: %d" % [float(v.walk_m),int(v.visited),int(v.available),int(v.navigator_queue_walks),int(v.hub_plaza_walks),int(v.navigator_visual_cycles)]
 	message_label.text=str(v.feedback)
 	if v.awaiting_continue and message_label.text.is_empty():message_label.text="Your local visit is ready. Continue or choose Entrance."
 	elif message_label.text.is_empty():message_label.text="Unsaved visit changes" if v.dirty else ("Visit saved locally" if v.has_saved else "No saved visit yet")
@@ -92,6 +96,7 @@ func _refresh()->void:
 	resume_button.disabled=not v.can_resume
 	entrance_button.disabled=not v.can_entrance
 	save_button.disabled=v.awaiting_continue
+	close_button.disabled=v.awaiting_continue
 	_layout_for_view()
 
 static func safe_insets(view:Vector2,screen:Vector2,safe:Rect2)->Vector4:
@@ -119,7 +124,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var y:=pad
 	y+=_label_rect(title_label,inner,y,pad,maxi(15,roundi(21*scale)),1)+gap
 	y+=_label_rect(checkpoint_label,inner,y,pad,maxi(13,roundi(17*scale)),1)+gap
-	y+=_label_rect(stats_label,inner,y,pad,maxi(12,roundi(16*scale)),4)+gap
+	y+=_label_rect(stats_label,inner,y,pad,maxi(12,roundi(16*scale)),5)+gap
 	y+=_label_rect(message_label,inner,y,pad,maxi(11,roundi(14*scale)),2)+gap
 	y+=_label_rect(hint_label,inner,y,pad,maxi(10,roundi(12*scale)),2)+gap
 	var bh:=maxf(48.0,56.0*scale);var cols:=4 if inner>=410.0*scale else 2

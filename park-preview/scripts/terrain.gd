@@ -20,6 +20,7 @@ var terrain_ready: bool = false
 var _material: Material
 var _north_extension: Node3D
 var _context_extensions: Array[Node3D]=[]
+var _zoo_detail: RefCounted
 
 func _ready() -> void:
 	if terrain_ready:
@@ -28,10 +29,16 @@ func _ready() -> void:
 		push_error("Terrain: invalid or missing source height grid. No geometry created.")
 		return
 	_material = preload("res://scripts/authored_ground.gd").create_material()
+	if FileAccess.file_exists("res://data/zoo_terrain_detail_meta.json") and ResourceLoader.exists("res://scripts/zoo_terrain_detail.gd"):
+		var detail:RefCounted=load("res://scripts/zoo_terrain_detail.gd").new()
+		if detail.call("initialize",self):
+			_zoo_detail=detail
 	for z0: int in range(0, depth - 1, CHUNK_CELLS):
 		for x0: int in range(0, width - 1, CHUNK_CELLS):
 			_build_chunk(x0, z0, mini(CHUNK_CELLS, width - 1 - x0), mini(CHUNK_CELLS, depth - 1 - z0))
 	terrain_ready = true
+	if _zoo_detail!=null:
+		print("ZOO_SURVEY_DETAIL_READY: ",_zoo_detail.get("chunk_count")," historical native-detail chunks")
 	# Optional evidence-only terrain; fail closed to original bounds when absent or invalid.
 	if FileAccess.file_exists("res://data/north_terrain_meta.json") and ResourceLoader.exists("res://scripts/north_terrain.gd"):
 		var candidate := Node3D.new()
@@ -113,6 +120,12 @@ func height_at(x: float, z: float) -> float:
 			var h:float=float(context.call("height_at",x,z))
 			if is_finite(h):return h
 		return NAN
+	if _zoo_detail!=null and _zoo_detail.call("contains",x,z):
+		return float(_zoo_detail.call("height_at",x,z))
+	return _base_height_at(x,z)
+
+func _base_height_at(x:float,z:float)->float:
+	if heights.is_empty() or not is_finite(x) or not is_finite(z) or x<min_x or x>max_x or z<min_z or z>max_z:return NAN
 	var gx: float = (x - min_x) / spacing
 	var gz: float = (z - min_z) / spacing
 	var ix: int = clampi(floori(gx), 0, width - 2)
@@ -201,6 +214,9 @@ func _lod_indices(cw: int, cd: int, step: int) -> PackedInt32Array:
 	return result
 
 func _build_chunk(x0: int,z0: int,cw: int,cd: int) -> void:
+	if _zoo_detail!=null and _zoo_detail.call("has_chunk",self,x0,z0,cw,cd):
+		_zoo_detail.call("build_chunk",self,x0,z0,_material)
+		return
 	var stride: int=cw+1
 	var n: int=stride*(cd+1)
 	var verts:=PackedVector3Array();verts.resize(n)
