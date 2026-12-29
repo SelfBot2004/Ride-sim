@@ -607,6 +607,7 @@ func teleport_destination(target: Vector3) -> bool:
 		end_touch(movement_finger)
 	if look_finger != -1:
 		end_touch(look_finger)
+	if get_parent().has_method("close_hub_walk_guide"):get_parent().call("close_hub_walk_guide")
 	position = Vector3(target.x, ground + 0.15, target.z)
 	velocity = Vector3.ZERO
 	look_pitch = 0.0
@@ -615,6 +616,7 @@ func teleport_destination(target: Vector3) -> bool:
 	return true
 
 func _reset_spawn() -> void:
+	if get_parent().has_method("close_hub_walk_guide"):get_parent().call("close_hub_walk_guide")
 	if get_parent().has_method("close_navigator_guide"):get_parent().call("close_navigator_guide")
 	if map_open:
 		_close_map()

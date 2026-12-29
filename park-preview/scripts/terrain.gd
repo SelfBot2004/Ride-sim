@@ -19,6 +19,7 @@ var far_triangles: int = 0
 var terrain_ready: bool = false
 var _material: Material
 var _north_extension: Node3D
+var _context_extensions: Array[Node3D]=[]
 
 func _ready() -> void:
 	if terrain_ready:
@@ -41,6 +42,29 @@ func _ready() -> void:
 			add_child(candidate)
 		else:
 			candidate.free()
+
+
+	# Three pinned, non-overlapping historical survey strips. Mount as one unit.
+	if FileAccess.file_exists("res://data/context_terrain_meta.json") and ResourceLoader.exists("res://scripts/context_terrain.gd"):
+		var candidates:Array[Node3D]=[]
+		for id:String in ["west","east","south"]:
+			var candidate:=Node3D.new()
+			candidate.name="ContextTerrain_"+id
+			candidate.set_script(load("res://scripts/context_terrain.gd"))
+			if not candidate.call("initialize",self,id):
+				candidate.free()
+				break
+			candidates.append(candidate)
+		var valid:bool=candidates.size()==3
+		if valid:
+			for z:float in [600.0,602.0,604.0]:
+				valid=valid and float(candidates[0].call("height_at",-400.0,z))==float(candidates[2].call("height_at",-400.0,z))
+				valid=valid and float(candidates[1].call("height_at",560.0,z))==float(candidates[2].call("height_at",560.0,z))
+		if valid:
+			_context_extensions=candidates
+			for candidate:Node3D in candidates:add_child(candidate)
+		else:
+			for candidate:Node3D in candidates:candidate.free()
 
 func _load_height_grid() -> bool:
 	var document: Variant = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
@@ -83,7 +107,11 @@ func height_at(x: float, z: float) -> float:
 		return NAN
 	if x<min_x or x>max_x or z<min_z or z>max_z:
 		if is_instance_valid(_north_extension):
-			return float(_north_extension.call("height_at",x,z))
+			var n:float=float(_north_extension.call("height_at",x,z))
+			if is_finite(n):return n
+		for context:Node3D in _context_extensions:
+			var h:float=float(context.call("height_at",x,z))
+			if is_finite(h):return h
 		return NAN
 	var gx: float = (x - min_x) / spacing
 	var gz: float = (z - min_z) / spacing

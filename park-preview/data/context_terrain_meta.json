@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "format": "float32-le-row-major-x-fastest-z-south",
+  "crs": "EPSG:27700",
+  "vertical_datum": "ODN",
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "source_product": "EA LiDAR Composite DTM 1m",
+  "source_survey_date": "2021-04-18",
+  "source_url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+  "source_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "attribution": "Contains Environment Agency information \u00a9 Environment Agency and/or database right. Open Government Licence v3.0.",
+  "scope": "Historical surveyed bare-earth surroundings only; no current land use, park boundary, public access, attractions, road/path surfaces or landscaping inferred.",
+  "spacing_m": 2.0,
+  "base_height_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "base_bounds_xz": [
+    -400,
+    -392,
+    560,
+    600
+  ],
+  "rects": [
+    {
+      "id": "west",
+      "bounds_xz": [
+        -460,
+        -392,
+        -400,
+        604
+      ],
+      "height_width": 31,
+      "height_depth": 499,
+      "height_file": "context_terrain_west.bin",
+      "height_bytes": 61876,
+      "height_sha256": "0fe02ab01e8e7a2026e88295335a0d85fa2c72f25140653c5db57035e9e330a7",
+      "min_y": -0.5750336647033691,
+      "max_y": 20.074134826660156,
+      "area_m2": 59760,
+      "triangles": 29880,
+      "relief_file": "context_terrain_west.png",
+      "relief_rgb_sha256": "1d5641f24a9b75f40848eb4ab43866eb4ff8f29f7469358f01a64113845d9d54",
+      "relief_png_sha256": "f311e10fc78ccac36c4e09ea229ed8a50805dbc66d77bf3cd26f10cbfc00cae1",
+      "relief_width": 30,
+      "relief_height": 498
+    },
+    {
+      "id": "east",
+      "bounds_xz": [
+        560,
+        -392,
+        636,
+        604
+      ],
+      "height_width": 39,
+      "height_depth": 499,
+      "height_file": "context_terrain_east.bin",
+      "height_bytes": 77844,
+      "height_sha256": "0511367b9e755883d5efacbba226b5f2466864f65b4cda32d18ecc9733053e9f",
+      "min_y": -3.3880691528320312,
+      "max_y": 2.11087703704834,
+      "area_m2": 75696,
+      "triangles": 37848,
+      "relief_file": "context_terrain_east.png",
+      "relief_rgb_sha256": "75de3a3270a4512fb90f5f6861d94718660cc3e58d0ebea071224d584085e8fb",
+      "relief_png_sha256": "a5d8b664bac377a261585ea9fc8b0af33ffa650f105ac5c04b8eb459ef05ae20",
+      "relief_width": 38,
+      "relief_height": 498
+    },
+    {
+      "id": "south",
+      "bounds_xz": [
+        -400,
+        600,
+        560,
+        604
+      ],
+      "height_width": 481,
+      "height_depth": 3,
+      "height_file": "context_terrain_south.bin",
+      "height_bytes": 5772,
+      "height_sha256": "f78453485ccf23da6a2e392184634dceda3640aa3552386968c72e8e8c9817e3",
+      "min_y": -0.4689529538154602,
+      "max_y": 19.186141967773438,
+      "area_m2": 3840,
+      "triangles": 1920,
+      "relief_file": "context_terrain_south.png",
+      "relief_rgb_sha256": "b28892b49b4d209985181e2acf8525d38988e11aea29d84ff13332f020a37f37",
+      "relief_png_sha256": "d8d86badaf086f5de73cea5e59ad351c895725ac96d404ff5aaedee8ba954e1b",
+      "relief_width": 480,
+      "relief_height": 2
+    }
+  ],
+  "base_grid_matches_all_vertices": true,
+  "base_seam_vertices": 1475,
+  "strip_corner_seam_vertices": 6,
+  "seam_max_difference_m": 0.0,
+  "extension_area_m2": 139296,
+  "extension_triangles": 69648
+}

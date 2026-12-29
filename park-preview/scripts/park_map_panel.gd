@@ -46,6 +46,7 @@ class MapCanvas extends Control:
 	var base_bounds := Rect2(-400,-392,960,992)
 	var north_bounds := Rect2()
 	var north_relief: Texture2D
+	var context_reliefs:Array[Dictionary]=[]
 	var valid := false
 	var centre := Vector2.ZERO
 	var zoom := 1.0
@@ -110,6 +111,11 @@ class MapCanvas extends Control:
 			var nr:=Rect2(screen_from_world(north_bounds.position),north_bounds.size*scale_px)
 			draw_texture_rect(north_relief,nr,false)
 			draw_rect(nr,Color(0.58,0.67,0.65),false,1.5)
+		for row:Dictionary in context_reliefs:
+			var rect:Rect2=row.bounds
+			var rr:=Rect2(screen_from_world(rect.position),rect.size*scale_px)
+			draw_texture_rect(row.texture,rr,false)
+			draw_rect(rr,Color(0.58,0.67,0.65),false,1.0)
 		for line in paths:
 			_outline(line.points,Color(0.78,0.77,0.60,0.82) if line.kind=="customer_path" else Color(0.62,0.65,0.63,0.70),1.25)
 		for b in buildings:
@@ -121,7 +127,7 @@ class MapCanvas extends Control:
 			if r.id==selected_ride:tint=Color(1.0,0.94,0.60)
 			_outline(r.points,tint,2.2 if r.id==selected_ride else 1.5,true)
 		for route in authored_routes:
-			_outline(route.points,Color(0.45,0.96,0.96,0.92),2.5)
+			_outline(route.points,Color(1.0,0.94,0.60) if route.id==selected else Color(0.45,0.96,0.96,0.92),4.0 if route.id==selected else 2.5)
 			if zoom>=2.0 and route.has("label"):
 				draw_string(ThemeDB.fallback_font,screen_from_world(route.points[-1])+Vector2(6,-8),str(route.label),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color(0.65,1.0,1.0))
 		for e in extents:
@@ -254,7 +260,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	candidates.clear();ride_rows.clear();route_rows.clear()
-	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false
+	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("origin")!=ORIGIN:
@@ -277,6 +283,7 @@ func _read_map() -> void:
 		var image:=Image.load_from_file(relief_path)
 		if image!=null and not image.is_empty():canvas.relief=ImageTexture.create_from_image(image)
 	_attach_north_relief(parsed)
+	_attach_context_relief(parsed)
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
 	for row:Variant in parsed.get("candidates",[]):
@@ -317,6 +324,43 @@ func _attach_north_relief(parsed: Dictionary) -> void:
 	# Fit/pan rectangle is only the envelope. Draw each coverage polygon separately.
 	canvas.bounds=canvas.base_bounds.merge(canvas.north_bounds)
 	print("NORTH_MAP_READY 17160 m2 survey ground, no new public routes")
+
+## Context relief corresponds only to admitted terrain strips; no new paths or viewpoints.
+func _attach_context_relief(parsed:Dictionary)->void:
+	if not is_instance_valid(terrain):return
+	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/context_terrain_meta.json")) if FileAccess.file_exists("res://data/context_terrain_meta.json") else null
+	if not md is Dictionary or md.get("origin_bng_odn_m")!=ORIGIN or md.get("source_sha256")!="e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302":return
+	var prior:Variant=parsed.get("terrain")
+	if not prior is Dictionary or prior.get("height_data_sha256")!=md.get("base_height_sha256"):return
+	var pins:Dictionary={
+		"west": ["1d5641f24a9b75f40848eb4ab43866eb4ff8f29f7469358f01a64113845d9d54", 30, 498],
+		"east": ["75de3a3270a4512fb90f5f6861d94718660cc3e58d0ebea071224d584085e8fb", 38, 498],
+		"south": ["b28892b49b4d209985181e2acf8525d38988e11aea29d84ff13332f020a37f37", 480, 2],
+	}
+	var rows:Array[Dictionary]=[]
+	for id:String in ["west","east","south"]:
+		var ext:=terrain.get_node_or_null("ContextTerrain_"+id)
+		if ext==null or ext.get("terrain_ready")!=true:return
+		var path:="res://data/context_terrain_%s.png"%id
+		var tex:Texture2D
+		if ResourceLoader.exists(path):tex=load(path) as Texture2D
+		elif FileAccess.file_exists(path):tex=ImageTexture.create_from_image(Image.load_from_file(path))
+		if tex==null or tex.get_width()!=pins[id][1] or tex.get_height()!=pins[id][2]:return
+		var im:=tex.get_image()
+		if im==null or im.is_empty() or im.is_compressed():return
+		im.convert(Image.FORMAT_RGB8)
+		var hs:=HashingContext.new();hs.start(HashingContext.HASH_SHA256);hs.update(im.get_data())
+		if hs.finish().hex_encode()!=pins[id][0]:return
+		var rect:=Rect2(float(ext.min_x),float(ext.min_z),float(ext.max_x-ext.min_x),float(ext.max_z-ext.min_z))
+		rows.append({"bounds":rect,"texture":tex})
+	canvas.context_reliefs=rows
+	for row:Dictionary in rows:canvas.bounds=canvas.bounds.merge(row.bounds)
+	print("CONTEXT_MAP_READY 139296 m2 historical survey surroundings; no new public routes")
+
+func _context_contains(p:Vector2)->bool:
+	for row:Dictionary in canvas.context_reliefs:
+		if row.bounds.has_point(p):return true
+	return false
 
 func _attach_hub_west_route()->void:
 	var path:="res://data/hub_west_route.json"
@@ -400,7 +444,22 @@ func _inspection_action(v:Dictionary)->String:
 func _can_inspect_hub(v:Dictionary)->bool:
 	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
+func _selected_hub_walk() -> Dictionary:
+	if selected!="hub_west_plaza":return {}
+	for route in canvas.authored_routes:
+		if route.id==selected:return route
+	return {}
+
 func _update_selection() -> void:
+	var walk:=_selected_hub_walk()
+	if selected=="hub_west_plaza":
+		travel_button.text="GUIDE WALK"
+		travel_button.disabled=walk.is_empty() or not is_instance_valid(player)
+		status.text=message if not message.is_empty() else ("Hub plaza walk • 25.24 m" if not walk.is_empty() else "Hub walk unavailable")
+		detail.text="Follow the tested game walk on foot • no teleport"
+		canvas.selected=selected;canvas.selected_ride=""
+		canvas.queue_redraw()
+		return
 	var v:=_selected_candidate()
 	var action:=_inspection_action(v)
 	travel_button.text=action if not action.is_empty() else "GO TO VIEW"
@@ -429,6 +488,15 @@ func _select_at(p:Vector2) -> void:
 	else:
 		selected="";selected_ride=""
 		var world_point:=canvas.world_from_screen(p)
+		for route in canvas.authored_routes:
+			if route.id!="hub_west_plaza":continue
+			for i in range(1,route.points.size()):
+				var a:=canvas.screen_from_world(route.points[i-1])
+				var b:=canvas.screen_from_world(route.points[i])
+				if Geometry2D.get_closest_point_to_segment(p,a,b).distance_to(p)<=14.0:
+					selected=route.id
+					_update_selection()
+					return
 		for r in ride_rows:
 			if Geometry2D.is_point_in_polygon(world_point,r.points):
 				selected_ride=r.id
@@ -438,6 +506,8 @@ func _select_at(p:Vector2) -> void:
 		if selected_ride.is_empty():
 			if canvas.north_relief!=null and canvas.north_bounds.has_point(world_point):
 				message="Northern EA survey ground • public access unverified"
+			elif _context_contains(world_point):
+				message="Historical surveyed surroundings • public access unverified"
 			elif not canvas.base_bounds.has_point(world_point):
 				message="Outside loaded survey ground"
 	_update_selection()
@@ -446,6 +516,8 @@ func _next_view() -> void:
 	var valid:Array[Dictionary]=[]
 	for v in candidates:
 		if v.get("available",false):valid.append(v)
+	for route in canvas.authored_routes:
+		if route.id=="hub_west_plaza":valid.append({"id":route.id,"point":route.points[0]})
 	if valid.is_empty():message="No valid game viewpoints available.";_update_selection();return
 	var index:=-1
 	for i in range(valid.size()):
@@ -456,6 +528,18 @@ func _next_view() -> void:
 
 func _travel() -> void:
 	_refresh_models()
+	if selected=="hub_west_plaza":
+		var walk:=_selected_hub_walk()
+		if walk.is_empty() or not is_instance_valid(player):message="Hub walk unavailable.";_update_selection();return
+		var walk_world:=player.get_parent()
+		if not is_instance_valid(walk_world) or not walk_world.has_method("request_hub_walk_guide"):
+			message="Hub walk guide unavailable.";_update_selection();return
+		close_panel()
+		if not bool(walk_world.call("request_hub_walk_guide")):
+			# Reopen the same map on failed source admission; leave the player alone.
+			walk_world.request_park_map()
+			message="Hub walk source unavailable.";_update_selection()
+		return
 	var v:=_selected_candidate()
 	if not _inspection_action(v).is_empty():
 		var park:=player.get_parent()
