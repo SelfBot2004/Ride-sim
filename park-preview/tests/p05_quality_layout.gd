@@ -9,7 +9,7 @@ func run()->void:
 		p.layout_hud_for(view,safe)
 		var safe_rect:=Rect2(Vector2(safe.x,safe.y),view-Vector2(safe.x+safe.z,safe.y+safe.w))
 		var buttons:Array=p.action_buttons
-		assert(buttons.size()==5)
+		assert(buttons.size()==6) # original five controls plus Visit
 		for i in buttons.size():
 			var b:Button=buttons[i]
 			var rect:=b.get_global_rect()

@@ -387,6 +387,7 @@ func _travel() -> void:
 	# mapped destinations never acquire synthetic navigation lines.
 	var park:=player.get_parent()
 	if is_instance_valid(park):
+		if park.has_method("record_visit_checkpoint"):park.call("record_visit_checkpoint",str(v.id))
 		if v.id=="navigator" and park.has_method("request_navigator_guide"):park.call("request_navigator_guide")
 		elif park.has_method("close_navigator_guide"):park.call("close_navigator_guide")
 

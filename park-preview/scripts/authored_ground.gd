@@ -37,6 +37,7 @@ static func create_material()->Material:
 			if t==null or t.get_width()!=2048 or t.get_height()!=2048:return fallback()
 			out.set_shader_parameter(slot+"_"+kind,t)
 	_attach_arrival(out,m,g)
+	_attach_mapped_grass(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -63,3 +64,26 @@ static func _attach_arrival(out: ShaderMaterial, base: Dictionary, terrain: Dict
 	out.set_shader_parameter("arrival_span",Vector2(float(hi[0])-float(lo[0]),float(hi[1])-float(lo[1])))
 	out.set_shader_parameter("arrival_asphalt_enabled",true)
 	print("ARRIVAL_ASPHALT_READY ",candidate.get("corrected_area_m2")," m2 mapped material class, no geometry change")
+
+
+static func _attach_mapped_grass(out: ShaderMaterial, base: Dictionary, terrain: Dictionary) -> void:
+	var mp:=DIR+"mapped_grass_meta.json"
+	var bp:=DIR+"mapped_grass_mask.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary:return
+	if c.get("schema")!=1 or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("base_mask_sha256")!=base.get("mask_sha256"):return
+	if c.get("source_osm_sha256")!="7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd" or c.get("handoff_osm_sha256")!="db70b43685e79336c4b053691c87c37f460bbfa2ff4c46304378b3b96c7968e1":return
+	if c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m") or c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false:return
+	var w:=int(c.get("width",0));var h:=int(c.get("depth",0))
+	var lo:Variant=c.get("center_min_xz")
+	if w!=20 or h!=119 or lo!=[18.0,-63.0] or c.get("spacing_m")!=1:return
+	var b:=FileAccess.get_file_as_bytes(bp)
+	var sha:=HashingContext.new();sha.start(HashingContext.HASH_SHA256);sha.update(b)
+	if b.size()!=w*h or sha.finish().hex_encode()!=c.get("sha256"):return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(w,h,false,Image.FORMAT_R8,b))
+	out.set_shader_parameter("mapped_grass_mask",tex)
+	out.set_shader_parameter("mapped_grass_min",Vector2(float(lo[0]),float(lo[1])))
+	out.set_shader_parameter("mapped_grass_size",Vector2(w,h))
+	out.set_shader_parameter("mapped_grass_enabled",true)
+	print("MAPPED_GRASS_READY ",c.get("admitted_cells")," source cells; visual only")

@@ -14,6 +14,8 @@ var navigator_panel: Node
 var park_map_panel: Node
 var visual_quality: Node
 var navigator_guide: Node
+var visit_session: Node
+var visit_panel: CanvasLayer
 
 func _ready() -> void:
 	environment_setup()
@@ -50,6 +52,13 @@ func _ready() -> void:
 	player.set_script(player_script)
 	player.position = spawn
 	add_child(player)
+	visit_session=Node.new()
+	visit_session.name="VisitSession"
+	visit_session.set_script(preload("res://scripts/visit_session.gd"))
+	add_child(visit_session)
+	visit_session.configure(self,player,actual,terrain,spawn)
+	if visit_session.has_saved and DisplayServer.get_name()!="headless":
+		call_deferred("request_visit_journal")
 	boot_complete = true
 	print("FLAMINGO_PREVIEW_READY ",spawn," layers=",layers.keys())
 
@@ -123,6 +132,7 @@ func _model_loaded(id: String, node: Node3D) -> void:
 		controller.queue_free()
 		return
 	navigator_controller=controller
+	if is_instance_valid(visit_session):visit_session.bind_navigator_controller(controller)
 	print("NAVIGATOR_GAME_CONTROLLER_READY")
 
 func _model_unloading(id: String, _node: Node3D) -> void:
@@ -137,6 +147,7 @@ func _model_unloading(id: String, _node: Node3D) -> void:
 		navigator_panel=null
 	if is_instance_valid(player): player.set_operator_modal(false)
 	navigator_controller=null
+	if is_instance_valid(visit_session):visit_session.bind_navigator_controller(null)
 
 func operator_available() -> bool:
 	if not is_instance_valid(navigator_controller) or not is_instance_valid(player): return false
@@ -235,3 +246,20 @@ func close_navigator_guide() -> void:
 
 func _refresh_guide_modal() -> void:
 	if is_instance_valid(navigator_guide):navigator_guide.refresh_modal_visibility()
+
+## Visit Journal: local canonical gameplay checkpoints and observed progress.
+func request_visit_journal() -> bool:
+	if not is_instance_valid(visit_session) or not is_instance_valid(player):return false
+	if is_instance_valid(visit_panel) and visit_panel.opened:return true
+	if player.map_open or player.operator_modal:return false
+	if not is_instance_valid(visit_panel):
+		visit_panel=CanvasLayer.new()
+		visit_panel.set_script(preload("res://scripts/visit_panel.gd"))
+		add_child(visit_panel)
+		visit_panel.closed.connect(_refresh_guide_modal)
+	visit_panel.open_panel(visit_session,player)
+	_refresh_guide_modal()
+	return true
+
+func record_visit_checkpoint(id:String)->void:
+	if is_instance_valid(visit_session):visit_session.note_checkpoint_selected(id)

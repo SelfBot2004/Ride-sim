@@ -158,6 +158,8 @@ func _build_hud() -> void:
 	if get_parent().has_method("cycle_graphics_quality"):
 		quality_button=_make_button("GFX: "+str(get_parent().call("quality_label")), _cycle_quality)
 		action_buttons.append(quality_button)
+	if get_parent().has_method("request_visit_journal"):
+		action_buttons.append(_make_button("VISIT", _request_visit))
 	operator_button = _make_button("OPERATOR", _request_operator)
 	operator_button.visible = _operator_available()
 
@@ -236,7 +238,7 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	instruction_label.visible = help_expanded
 	if help_expanded:
 		y += gap
-		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High (optional nearby shadows)", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
+		y += _measured_label(instruction_label, "Left finger: move · Right finger: look\nDesktop: WASD · click to look · Esc to free cursor · M for map\nGFX: Fast / Detail / High • VISIT: local checkpoint journal", text_width, roundi(14.0 * ui_scale), Vector2(margin, y))
 	message_panel.position = Vector2(x0, y0)
 	message_panel.size = Vector2(width, y + margin)
 	var bh := maxf(48.0, 60.0 * ui_scale)
@@ -344,6 +346,7 @@ func _input(event: InputEvent) -> void:
 					else:
 						Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 				KEY_R: _reset_spawn()
+				KEY_V: _request_visit()
 				KEY_H: _toggle_help()
 				KEY_M: _toggle_map()
 
@@ -431,6 +434,12 @@ func _operator_available() -> bool:
 	if world.has_method("operator_available"):
 		return bool(world.call("operator_available"))
 	return true
+
+func _request_visit() -> void:
+	if operator_modal or map_open:return
+	if not get_parent().has_method("request_visit_journal"):return
+	_clear_operator_input()
+	get_parent().call("request_visit_journal")
 
 func _request_operator() -> void:
 	if not _operator_available() or operator_modal or map_open:

@@ -9,6 +9,11 @@ uniform bool arrival_asphalt_enabled = false;
 uniform sampler2D arrival_asphalt_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 arrival_min = vec2(0.0);
 uniform vec2 arrival_span = vec2(1.0);
+// Optional P06 mapped grass-class extension only where original authored mask has no coverage.
+uniform bool mapped_grass_enabled = false;
+uniform sampler2D mapped_grass_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 mapped_grass_min = vec2(0.0);
+uniform vec2 mapped_grass_size = vec2(1.0);
 uniform sampler2D grass_color : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_rough : filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_normal : hint_normal,filter_linear_mipmap,repeat_enable;
@@ -53,6 +58,11 @@ void vertex(){
 void fragment(){
 	vec2 mask_uv=(world_xz-mask_min+vec2(0.5))/mask_size;
 	vec3 mask=texture(evidence_mask,clamp(mask_uv,vec2(0.0),vec2(1.0))).rgb;
+	vec2 grass_uv=(world_xz-mapped_grass_min+vec2(0.5))/mapped_grass_size;
+	if(mapped_grass_enabled && all(greaterThanEqual(grass_uv,vec2(0.0))) && all(lessThanEqual(grass_uv,vec2(1.0)))) {
+		// Preserve existing authored coverage; fill unclassified fraction only.
+		mask.b=max(mask.b,texture(mapped_grass_mask,grass_uv).r);
+	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
 	float asphalt_weight=0.0;
