@@ -15,7 +15,7 @@ func walk(n:Node,result:Dictionary)->void:
 			result.connector_names.append(str(n.name))
 	for c in n.get_children():walk(c,result)
 func run()->void:
-	var specs:Dictionary={"cliff":[1,227612],"hub_f1":[12,272863],"velocity_train":[15,610780]}
+	var specs:Dictionary={"cliff":[1,231904],"hub_f1":[12,272863],"velocity_train":[15,610780]}
 	for id in specs:
 		var s:PackedScene=load("res://actual_assets/"+id+".glb")
 		assert(s!=null)

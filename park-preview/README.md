@@ -1,4 +1,6 @@
 # Flamingo Land Ride Simulator — actual-model integration
+
+P17 adds the actual Cliff Hanger dome three-rail balustrade and 29 source-post ball finials, corroborated in independent historical and later photos. Original footprint, source post positions and gate gap, other primitive descriptors and all texture/material bytes preserved. 231,904 instanced triangles/33 surfaces, original collider unchanged. This is a visual relative correction, not a certified measurement. P17 Velocity pad contour research reduces alternate open-candidate adjacent-body triangle pairs from 4,443 to 622 but increases same-coach closed upholstery contacts: keep original P16 live train and hold full motion. No stand-ins or unverifiable operational claims.
 Unofficial offline exploration and visual ride-operation prototype. No generic placeholders are instantiated. Actual authored ride, building and infrastructure GLBs from the preserved K33 master are delivered only in the private asset bundle. Public source alone loads EA survey terrain; missing models are absent. Documented dimensional HOLD remains; never real ride-control software or verified walking access.
 
 Godot 4.8 Compatibility; 1 metre = 1 unit; EPSG:27700 E477811.6840217991 / N480005.8051896143 / ODN23, Godot X east/Y up/Z south.
