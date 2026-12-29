@@ -28,6 +28,8 @@ var _guide_previous := ""
 var _guide_id := 0
 var _hub_guide_id := 0
 var _hub_completed_serial := 0
+var _entrance_guide_id := 0
+var _entrance_completed_serial := 0
 
 func configure(world:Node,subject:CharacterBody3D,actual:Node,ground:Node,spawn:Vector3)->void:
 	park=world;player=subject;loader=actual;terrain=ground;entrance=spawn
@@ -42,6 +44,7 @@ func configure(world:Node,subject:CharacterBody3D,actual:Node,ground:Node,spawn:
 		state=saved
 		# Additive extension of v1: older valid envelopes did not contain this stat.
 		if not state.has("hub_plaza_walks"):state.hub_plaza_walks=0
+		if not state.has("entrance_approach_walks"):state.entrance_approach_walks=0
 		has_saved=true
 		awaiting_continue=true
 	else:
@@ -51,7 +54,7 @@ func configure(world:Node,subject:CharacterBody3D,actual:Node,ground:Node,spawn:
 	changed.emit()
 
 func _new_state()->Dictionary:
-	return {"schema":FILE_SCHEMA,"origin":ORIGIN,"checkpoint_id":"entrance","yaw":0.0,"pitch":0.0,"walk_m":0.0,"visited_ids":[],"navigator_visual_cycles":0,"navigator_queue_walks":0,"hub_plaza_walks":0,"saved_unix":0}
+	return {"schema":FILE_SCHEMA,"origin":ORIGIN,"checkpoint_id":"entrance","yaw":0.0,"pitch":0.0,"walk_m":0.0,"visited_ids":[],"navigator_visual_cycles":0,"navigator_queue_walks":0,"hub_plaza_walks":0,"entrance_approach_walks":0,"saved_unix":0}
 
 func _read_checkpoints()->void:
 	checkpoints.clear()
@@ -80,10 +83,11 @@ static func validate_payload(value:Variant)->bool:
 	for key in ["navigator_visual_cycles","navigator_queue_walks","saved_unix"]:
 		var n:=float(value[key])
 		if n<0.0 or n>10000000000.0 or floorf(n)!=n:return false
-	if value.has("hub_plaza_walks"):
-		if not _finite(value.hub_plaza_walks):return false
-		var hub:=float(value.hub_plaza_walks)
-		if hub<0.0 or hub>10000000000.0 or floorf(hub)!=hub:return false
+	for key in ["hub_plaza_walks","entrance_approach_walks"]:
+		if value.has(key):
+			if not _finite(value[key]):return false
+			var count:=float(value[key])
+			if count<0.0 or count>10000000000.0 or floorf(count)!=count:return false
 	if not value.get("visited_ids") is Array or value.visited_ids.size()>128:return false
 	var seen:Dictionary={}
 	for id:Variant in value.visited_ids:
@@ -243,6 +247,25 @@ func record_hub_walk_completed(guide:Node,serial:int)->void:
 	dirty=true
 	changed.emit()
 
+## Exact source approach guide reports a grounded full traversal once.
+## Old saved v1 journals retain all existing values; no retroactive credit.
+func record_entrance_walk_completed(guide:Node,serial:int)->void:
+	if awaiting_continue or not is_instance_valid(park) or not is_instance_valid(guide):return
+	if guide!=park.get("entrance_walk_guide") or guide.get("opened")!=true or serial<=0:return
+	if guide.get("completion_serial")!=serial or not guide.has_method("snapshot") or not guide.has_method("_navigator_resident") or not guide.call("_navigator_resident"):return
+	if not is_instance_valid(player) or not player.is_on_floor():return
+	var snap:Variant=guide.call("snapshot")
+	if not snap is Dictionary or snap.get("route_valid")!=true or snap.get("phase")!="ARRIVED":return
+	if not _finite(snap.get("station_m")) or not _finite(snap.get("total_m")) or not is_equal_approx(float(snap.total_m),46.082602004173346) or absf(float(snap.station_m)-float(snap.total_m))>0.001:return
+	var guide_id:=guide.get_instance_id()
+	if guide_id!=_entrance_guide_id:
+		_entrance_guide_id=guide_id;_entrance_completed_serial=0
+	if serial<=_entrance_completed_serial:return
+	_entrance_completed_serial=serial
+	state.entrance_approach_walks=int(state.get("entrance_approach_walks",0))+1
+	dirty=true
+	changed.emit()
+
 func bind_navigator_controller(controller:Node)->void:
 	if is_instance_valid(_controller) and _controller.has_signal("state_changed") and _controller.state_changed.is_connected(_controller_changed):
 		_controller.state_changed.disconnect(_controller_changed)
@@ -316,7 +339,7 @@ func get_view()->Dictionary:
 		if _checkpoint_available(key):
 			total+=1
 			if state.visited_ids.has(key):visited+=1
-	return {"checkpoint_name":checkpoint_name,"checkpoint_id":id,"can_resume":_checkpoint_available(id),"can_entrance":_checkpoint_available("entrance"),"has_saved":has_saved,"awaiting_continue":awaiting_continue,"dirty":dirty,"walk_m":float(state.get("walk_m",0.0)),"visited":visited,"available":total,"navigator_visual_cycles":int(state.get("navigator_visual_cycles",0)),"navigator_queue_walks":int(state.get("navigator_queue_walks",0)),"hub_plaza_walks":int(state.get("hub_plaza_walks",0)),"feedback":feedback}
+	return {"checkpoint_name":checkpoint_name,"checkpoint_id":id,"can_resume":_checkpoint_available(id),"can_entrance":_checkpoint_available("entrance"),"has_saved":has_saved,"awaiting_continue":awaiting_continue,"dirty":dirty,"walk_m":float(state.get("walk_m",0.0)),"visited":visited,"available":total,"navigator_visual_cycles":int(state.get("navigator_visual_cycles",0)),"navigator_queue_walks":int(state.get("navigator_queue_walks",0)),"hub_plaza_walks":int(state.get("hub_plaza_walks",0)),"entrance_approach_walks":int(state.get("entrance_approach_walks",0)),"feedback":feedback}
 
 func _notification(what:int)->void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST] and dirty and not awaiting_continue:

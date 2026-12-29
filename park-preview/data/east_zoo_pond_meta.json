@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "label": "North-east mapped zoo pond",
+  "scope": "October 2026 OS generalised water polygon independently corroborated by 2014 native DSM no-return footprint; historical 2021 water-surface proxy, visual only. Animal habitat identity/current water depth and public access not claimed.",
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "source_os_id": "3978E5CE-72B8-4CD6-86AA-BB25D714FC4F",
+  "source_os_edition": "October 2026",
+  "source_os_product": "OS OpenMap Local generalised 1:10000 vector",
+  "source_os_archive_md5": "040bbea5a91aebbfec3b4ac43c9ae3cc",
+  "source_os_archive_sha256": "6399af3d2d068705cc8295a4c97f6214d2bf18d4f89d626bb86e5d73246179a8",
+  "source_os_url": "https://api.os.uk/downloads/v1/products/OpenMapLocal/downloads?area=SE&format=ESRI%C2%AE+Shapefile&redirect",
+  "source_os_licence": "Contains Ordnance Survey data \u00a9 Crown copyright and database right 2026. OS OpenData Licence (OGL).",
+  "source_ea_licence": "Contains Environment Agency copyright/database right 2014, 2022; Open Government Licence v3.0.",
+  "source_ea_epoch": "2021-04-18",
+  "source_ea_polygon_id": "P_10747",
+  "source_ea_vertical_accuracy_rmse_m": 0.15,
+  "source_dtm_sha256": "e6c7d5df8f5cba76b1cdee4a89b0fdd14292ed548be8b499dcbc35b615942302",
+  "source_first_dsm_sha256": "97adf0a215039401755f3e4a3b86df2964d3068c96143d877d6fb425f0dc19de",
+  "source_last_dsm_sha256": "24ee04f8d73d9206f87d2c3e85216abc31463f575bc8a83683a320e27c6e3040",
+  "source_first_epoch_sha256": "130e3df7633de75b470b56de8707398e9171f92a9585c5e0b31e406c7d7bf034",
+  "source_last_epoch_sha256": "b854e8d2a0c5b6af4ca6e391ac87ba6ff4dbf8da6377346bbb82978a9f0c16ba",
+  "source_first_dsm_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs",
+  "source_last_dsm_url": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-last-return-dsm-1m/wcs",
+  "source_dtm_url": "https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc",
+  "source_2014_dtm_sha256": "c523574ef2efddf198a11eb2c3e7fd01b3795b8a8b4f8c46269f92b68783bebd",
+  "source_2014_dsm_sha256": "22b927a291865f748bf52339d7b38349aab5cb656edef1a985ff4e5f8df75634",
+  "source_2014_dsm_member": "DSM_D0172440_20131119_20140319.tif",
+  "source_2014_dsm_archive_sha256": "22b79b0199fc9a88018213db9edd6651b6e6aea2ba4627f11bd0f1b474f58538",
+  "source_2014_dsm_url": "https://environment.data.gov.uk/tiles/collections/survey/lidar_tiles_dsm/2014/0.5/SE7580",
+  "source_2014_epoch": "2013-11-19 to 2014-03-19",
+  "source_2014_vertical_datum": "Historical OSTN02/OSGM02; no datum correction inferred, historical corroboration only.",
+  "source_2012_aerial": {
+    "index": "https://environment.data.gov.uk/dataset/dae203a8-ba24-4c54-bab0-866b9faadb58",
+    "source_tile": "SE7880 / Ortho_IRRGB_P00047989_20121130_20121130_25cm_res.ecw",
+    "sha256": "e3fd2c3ff4444c1908e36ba6a1b74940b4d76e8fc1fb222d19954618842f26c5",
+    "decision": "Decoded native ROI crop black (zero RGB); no valid aerial corroboration claimed."
+  },
+  "official_context": "https://www.flamingoland.co.uk/map/index.php (zoo & Lost Kingdom mapping only; exact pond identity unassigned)",
+  "mapped_area_m2": 597.7720999995945,
+  "rings_xz": [
+    [
+      [
+        294.80597820086405,
+        -41.06481038569473
+      ],
+      [
+        294.3259782008827,
+        -42.76481038570637
+      ],
+      [
+        296.0259782008943,
+        -47.24481038568774
+      ],
+      [
+        296.4159782009083,
+        -51.81481038569473
+      ],
+      [
+        301.63597820088034,
+        -63.004810385697056
+      ],
+      [
+        301.9159782009083,
+        -66.00481038569706
+      ],
+      [
+        310.0059782008757,
+        -69.63481038570171
+      ],
+      [
+        313.4959782008664,
+        -69.08481038571335
+      ],
+      [
+        322.12597820087103,
+        -63.644810385711025
+      ],
+      [
+        328.0759782008827,
+        -57.474810385727324
+      ],
+      [
+        330.47597820090596,
+        -57.6248103856924
+      ],
+      [
+        330.81597820087336,
+        -56.034810385724995
+      ],
+      [
+        329.5759782008827,
+        -55.29481038573431
+      ],
+      [
+        328.40597820089897,
+        -51.534810385724995
+      ],
+      [
+        311.6059782009106,
+        -49.29481038573431
+      ],
+      [
+        310.0359782009036,
+        -48.02481038571568
+      ],
+      [
+        307.7459782008664,
+        -42.554810385685414
+      ],
+      [
+        302.54597820085473,
+        -39.84481038572267
+      ],
+      [
+        302.06597820087336,
+        -37.01481038570637
+      ],
+      [
+        301.0259782008943,
+        -37.06481038569473
+      ],
+      [
+        299.335978200892,
+        -39.474810385727324
+      ]
+    ]
+  ],
+  "mapped_boundary_is_generalised": true,
+  "historic_no_return_component_area_m2": 703.5,
+  "historic_no_return_intersection_m2": 575.75,
+  "historic_no_return_union_m2": 726.25,
+  "historic_no_return_iou": 0.7927710843373494,
+  "historic_interior_0_5m_cells": 1809,
+  "historic_interior_valid_dsm_cells": 0,
+  "historical_dtm_interior_median_ODN_m": 21.94455337524414,
+  "current_dtm_interior_median_ODN_m": 21.980669021606445,
+  "concordant_cells": 272,
+  "selection": ">2.5m from OS boundary, |FZ-LZ|<0.03m and |DTM-LZ|<0.05m; historical and current DTM concordance",
+  "concordant_quantile_ODN_m": {
+    "DTM": [
+      21.933000564575195,
+      21.93600082397461,
+      21.94700050354004,
+      21.95949935913086,
+      22.006000518798828,
+      22.054000854492188,
+      22.07790002822876
+    ],
+    "FZ": [
+      21.927551651000975,
+      21.933000564575195,
+      21.94700050354004,
+      21.970001220703125,
+      22.01525115966797,
+      22.072801780700683,
+      22.091451263427736
+    ],
+    "LZ": [
+      21.927551651000975,
+      21.933000564575195,
+      21.94700050354004,
+      21.970500946044922,
+      22.013250827789307,
+      22.072801780700683,
+      22.09000015258789
+    ]
+  },
+  "observed_median_proxy_odn_m": 21.966001510620117,
+  "display_bias_m": 0.12,
+  "render_level_odn_m": 22.086001510620118,
+  "render_level_local_y_m": -0.9139984893798818,
+  "display_bias_scope": "0.12m graphical displacement within nominal 0.15m vertical source RMS uncertainty; explicitly display-only and no terrain collision changes.",
+  "model_hashes": {
+    "paving": "12c0548c1b4f400212e4f939f0829b90596edc580fedae51645f7d7016e409de",
+    "water": "ee71a8e90310d215b878cf3d065fe75189dadfe57b699074bee2e2a6a5a62534",
+    "fences": "5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc",
+    "vegetation": "933549095bea5830e22d4b68efa088d7ec069d8dc9b85b20f560729647d1691c"
+  },
+  "actual_geometry_overlap_audit": {
+    "paving": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 0
+    },
+    "water": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 0
+    },
+    "fences": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 0
+    },
+    "vegetation": {
+      "projected_triangles": 0,
+      "projected_area_sum_m2": 0.0,
+      "lowest_vertex_y_m": null,
+      "highest_vertex_y_m": null,
+      "low_overlap_area_sum_m2": 0.0,
+      "vegetation_primitives_in_bbox": 19
+    }
+  },
+  "mapped_route_overlap": [],
+  "preserved_base_ground_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "preserved_p10_detail_sha256": "09a4f4c81c1312be866498c3cab17701a9fde617a19224d922d069fefb8a7667",
+  "preserved_saki_lake_mesh_sha256": "88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f",
+  "material_source": "Existing P09 authored pond appearance (linear RGB .04,.16,.18, metallic .03 roughness .24); no current water colour claim.",
+  "mesh_sha256": "df88a90a9d19ae05c9c5d7bf81152e99fff9be3bc4f39219d67606f4b4d00bdc",
+  "mesh_vertices": 21,
+  "mesh_triangles": 19,
+  "triangulation_area_m2": 597.7720690826536,
+  "triangulation_excess_m2": 0.00015472252476733672,
+  "triangulation_missing_m2": 0.00018563898804860212,
+  "triangulation_overlap_m2": 0.0,
+  "island_hole_overlap_m2": 0.0,
+  "P10_terrain_samples_025m": 9562,
+  "P10_water_plane_above_terrain_fraction": 0.9327546538381092
+}

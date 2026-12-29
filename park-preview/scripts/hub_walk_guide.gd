@@ -74,11 +74,14 @@ func update_position(pos:Vector3,delta:float)->void:
 		phase="ARRIVED"
 		if old_phase=="TRACKING" and opened and _navigator_resident():
 			completion_serial+=1
-			var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
-			if is_instance_valid(journal) and journal.has_method("record_hub_walk_completed"):
-				journal.call("record_hub_walk_completed",self,completion_serial)
+			_notify_completion()
 	elif old_phase=="TRACKING" and phase=="WAITING":
 		off_route=false
+
+func _notify_completion()->void:
+	var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
+	if is_instance_valid(journal) and journal.has_method("record_hub_walk_completed"):
+		journal.call("record_hub_walk_completed",self,completion_serial)
 
 func target_point()->Vector3:
 	if phase=="ARRIVED":return Vector3.INF

@@ -15,6 +15,7 @@ var park_map_panel: Node
 var visual_quality: Node
 var navigator_guide: Node
 var hub_walk_guide: Node
+var entrance_walk_guide: Node
 var visit_session: Node
 var visit_panel: CanvasLayer
 var pause_menu: CanvasLayer
@@ -239,6 +240,7 @@ func cycle_graphics_quality() -> String:
 
 func request_navigator_guide() -> bool:
 	close_hub_walk_guide()
+	close_entrance_walk_guide()
 	if not is_instance_valid(player) or not FileAccess.file_exists("res://data/navigator_guide_data.json"): return false
 	if not is_instance_valid(navigator_guide):
 		var script:=load("res://scripts/navigator_queue_guide.gd") as Script
@@ -264,6 +266,7 @@ func request_hub_walk_guide() -> bool:
 		add_child(hub_walk_guide)
 		hub_walk_guide.closed.connect(_refresh_guide_modal)
 	close_navigator_guide()
+	close_entrance_walk_guide()
 	hub_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not hub_walk_guide.route_valid:
 		hub_walk_guide.close_guide()
@@ -273,11 +276,32 @@ func request_hub_walk_guide() -> bool:
 func close_hub_walk_guide()->void:
 	if is_instance_valid(hub_walk_guide):hub_walk_guide.close_guide()
 
+func request_entrance_walk_guide() -> bool:
+	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
+	if not is_instance_valid(entrance_walk_guide):
+		var script:=load("res://scripts/entrance_walk_guide.gd") as Script
+		if script==null:return false
+		entrance_walk_guide=CanvasLayer.new()
+		entrance_walk_guide.set_script(script)
+		add_child(entrance_walk_guide)
+		entrance_walk_guide.closed.connect(_refresh_guide_modal)
+	close_navigator_guide()
+	close_hub_walk_guide()
+	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
+	if not entrance_walk_guide.route_valid:
+		entrance_walk_guide.close_guide()
+		return false
+	return true
+
+func close_entrance_walk_guide()->void:
+	if is_instance_valid(entrance_walk_guide):entrance_walk_guide.close_guide()
+
 func _refresh_guide_modal() -> void:
 	if is_instance_valid(player) and not player.map_open and not player.operator_modal:
 		_menu_back_guard_until=Time.get_ticks_msec()+220
 	if is_instance_valid(navigator_guide):navigator_guide.refresh_modal_visibility()
 	if is_instance_valid(hub_walk_guide):hub_walk_guide.refresh_modal_visibility()
+	if is_instance_valid(entrance_walk_guide):entrance_walk_guide.refresh_modal_visibility()
 
 ## Visit Journal: local canonical gameplay checkpoints and observed progress.
 func request_visit_journal() -> bool:

@@ -22,6 +22,7 @@ var _north_extension: Node3D
 var _context_extensions: Array[Node3D]=[]
 var _zoo_detail: RefCounted
 var _saki_lake: Node3D
+var _east_zoo_pond: Node3D
 
 func _ready() -> void:
 	if terrain_ready:
@@ -49,6 +50,15 @@ func _ready() -> void:
 			_saki_lake=lake
 			add_child(lake)
 		else:lake.free()
+	# OS-mapped north-east pond, independently supported by historical survey.
+	if FileAccess.file_exists("res://data/east_zoo_pond_mesh.json") and ResourceLoader.exists("res://scripts/east_zoo_pond.gd"):
+		var pond:=Node3D.new()
+		pond.name="NorthEastMappedZooPond"
+		pond.set_script(load("res://scripts/east_zoo_pond.gd"))
+		if pond.call("initialize",self):
+			_east_zoo_pond=pond
+			add_child(pond)
+		else:pond.free()
 	# Optional evidence-only terrain; fail closed to original bounds when absent or invalid.
 	if FileAccess.file_exists("res://data/north_terrain_meta.json") and ResourceLoader.exists("res://scripts/north_terrain.gd"):
 		var candidate := Node3D.new()

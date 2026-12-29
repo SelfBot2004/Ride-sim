@@ -1,0 +1,4498 @@
+{
+  "schema": 1,
+  "origin": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "osm_source_sha256": "7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd",
+  "ostn15_sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa",
+  "original_map_sha256": "104f7a1b2f2265bae1a0a1426be215e898d60519a3368c3deea84129bb95c20c",
+  "park_boundary": "way/131497532",
+  "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=-0.815,54.204,-0.804,54.214",
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+  "scope": "Mapped source names and coordinates, no verified current operations or real access; map only, no invented 3D building/ride or gameplay destination. OSM snapshot retrieved 29 Dec 2026. Laser tag intentionally excluded.",
+  "places": [
+    {
+      "id": "node/1996459386",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        5.190895,
+        57.551683
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2012-11-04T01:42:14Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/1997373470",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        2.223617,
+        -67.782218
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2012-11-04T17:55:03Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/2000781440",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        88.792985,
+        294.210069
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/8149808081",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        2.515059,
+        -45.461534
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/8149808093",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        -30.884211,
+        -233.541956
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/8149808098",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        6.315663,
+        407.184557
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/8173429115",
+      "name": "Toilets",
+      "category": "facilities",
+      "type": "Toilets",
+      "point_xz": [
+        -12.588092,
+        142.601885
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "id": "node/8150788911",
+      "name": "Ben & Jerry's",
+      "category": "food",
+      "type": "Ice Cream",
+      "point_xz": [
+        -34.686734,
+        -96.452559
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2025-06-27T22:15:41Z",
+      "source_tags": {
+        "name": "Ben & Jerry's",
+        "amenity": "ice_cream"
+      }
+    },
+    {
+      "id": "node/8173429095",
+      "name": "Big Pizza Pie",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -70.530578,
+        -205.528861
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Big Pizza Pie",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "way/878590641",
+      "name": "Boma Café",
+      "category": "food",
+      "type": "Cafe",
+      "point_xz": [
+        205.823758,
+        308.849396
+      ],
+      "outline_xz": [
+        [
+          201.819801,
+          305.2889
+        ],
+        [
+          210.74966,
+          306.740578
+        ],
+        [
+          209.827721,
+          312.409894
+        ],
+        [
+          200.897851,
+          310.958214
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-26T07:43:34Z",
+      "source_tags": {
+        "name": "Boma Café",
+        "amenity": "cafe"
+      }
+    },
+    {
+      "id": "node/1997420714",
+      "name": "Cliff Hanger Mom's Hotdogs",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        2.967035,
+        -169.96276
+      ],
+      "outline_xz": [],
+      "source_version": "4",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Cliff Hanger Mom's Hotdogs",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8173451569",
+      "name": "Food Kiosk",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        42.71864,
+        363.355286
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Food Kiosk",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8148911384",
+      "name": "Fuel Stop Café",
+      "category": "food",
+      "type": "Cafe",
+      "point_xz": [
+        4.94587,
+        -32.837255
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Fuel Stop Café",
+        "amenity": "cafe"
+      }
+    },
+    {
+      "id": "node/8173429101",
+      "name": "Fuel Stop Café",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        21.474805,
+        -74.728888
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Fuel Stop Café",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8173429102",
+      "name": "Fuel Stop Café",
+      "category": "food",
+      "type": "Cafe",
+      "point_xz": [
+        3.436226,
+        -76.728455
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Fuel Stop Café",
+        "amenity": "cafe"
+      }
+    },
+    {
+      "id": "node/8173429092",
+      "name": "Gourmet Grill",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -50.594796,
+        -229.893178
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Gourmet Grill",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/2000781385",
+      "name": "Jolly Sailor 2 Go",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        81.139111,
+        307.67225
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Jolly Sailor 2 Go",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8150809157",
+      "name": "Mansion House and Tea Rooms",
+      "category": "food",
+      "type": "Pub",
+      "point_xz": [
+        157.254505,
+        394.164467
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Mansion House and Tea Rooms",
+        "amenity": "pub"
+      }
+    },
+    {
+      "id": "node/1996459379",
+      "name": "Metropolis Bar & Grill",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -47.588215,
+        82.191524
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2012-11-04T01:59:05Z",
+      "source_tags": {
+        "name": "Metropolis Bar & Grill",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/8173429114",
+      "name": "Metropolis Food Kiosk",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        -17.304441,
+        70.228953
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Metropolis Food Kiosk",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8148911383",
+      "name": "Mom's Fabulous Hot Dogs",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -64.716519,
+        -34.612347
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T14:33:14Z",
+      "source_tags": {
+        "name": "Mom's Fabulous Hot Dogs",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/8149901537",
+      "name": "Muddy Duck Cafe",
+      "category": "food",
+      "type": "Cafe",
+      "point_xz": [
+        113.966132,
+        343.500054
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Muddy Duck Cafe",
+        "amenity": "cafe"
+      }
+    },
+    {
+      "id": "node/1996459381",
+      "name": "Pitchers Sports Bar",
+      "category": "food",
+      "type": "Pub",
+      "point_xz": [
+        6.066899,
+        88.621351
+      ],
+      "outline_xz": [],
+      "source_version": "5",
+      "source_timestamp": "2023-09-20T15:36:27Z",
+      "source_tags": {
+        "name": "Pitchers Sports Bar",
+        "amenity": "pub"
+      }
+    },
+    {
+      "id": "way/875606197",
+      "name": "R Bar",
+      "category": "food",
+      "type": "Bar",
+      "point_xz": [
+        -19.991844,
+        -212.295087
+      ],
+      "outline_xz": [
+        [
+          -24.739956,
+          -209.194214
+        ],
+        [
+          -25.650164,
+          -210.948446
+        ],
+        [
+          -25.93079,
+          -212.891362
+        ],
+        [
+          -25.559083,
+          -214.834146
+        ],
+        [
+          -24.570048,
+          -216.531361
+        ],
+        [
+          -23.071926,
+          -217.825369
+        ],
+        [
+          -21.237981,
+          -218.54631
+        ],
+        [
+          -19.308758,
+          -218.645611
+        ],
+        [
+          -17.447104,
+          -218.109398
+        ],
+        [
+          -15.856496,
+          -217.012144
+        ],
+        [
+          -14.708367,
+          -215.462254
+        ],
+        [
+          -14.116394,
+          -213.624753
+        ],
+        [
+          -14.149168,
+          -211.698812
+        ],
+        [
+          -14.796834,
+          -209.873798
+        ],
+        [
+          -15.997741,
+          -208.362209
+        ],
+        [
+          -17.624086,
+          -207.322013
+        ],
+        [
+          -19.540417,
+          -206.844529
+        ],
+        [
+          -21.50694,
+          -207.022834
+        ],
+        [
+          -23.308071,
+          -207.838305
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-26T16:57:11Z",
+      "source_tags": {
+        "name": "R Bar",
+        "amenity": "bar"
+      }
+    },
+    {
+      "id": "way/1445228184",
+      "name": "Splash Battle Food Kiosk",
+      "category": "food",
+      "type": "Fast Food",
+      "point_xz": [
+        60.866796,
+        -75.602441
+      ],
+      "outline_xz": [
+        [
+          64.240416,
+          -72.556768
+        ],
+        [
+          56.455671,
+          -75.007421
+        ],
+        [
+          56.735208,
+          -77.772233
+        ],
+        [
+          58.629674,
+          -79.161991
+        ],
+        [
+          60.321173,
+          -79.435382
+        ],
+        [
+          62.116925,
+          -78.942604
+        ],
+        [
+          64.086605,
+          -77.807256
+        ],
+        [
+          64.981389,
+          -76.197462
+        ],
+        [
+          65.512789,
+          -74.859771
+        ],
+        [
+          64.934008,
+          -73.592379
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T16:33:27Z",
+      "source_tags": {
+        "name": "Splash Battle Food Kiosk",
+        "amenity": "fast_food"
+      }
+    },
+    {
+      "id": "node/8149808097",
+      "name": "The Coach House Country Pub",
+      "category": "food",
+      "type": "Pub",
+      "point_xz": [
+        16.37281,
+        406.224794
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "The Coach House Country Pub",
+        "amenity": "pub"
+      }
+    },
+    {
+      "id": "way/875606198",
+      "name": "The Diner",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -60.959061,
+        -171.039489
+      ],
+      "outline_xz": [
+        [
+          -54.05442,
+          -179.685756
+        ],
+        [
+          -50.401923,
+          -177.009472
+        ],
+        [
+          -56.900592,
+          -168.185633
+        ],
+        [
+          -53.803017,
+          -165.922913
+        ],
+        [
+          -55.729035,
+          -163.308435
+        ],
+        [
+          -58.83332,
+          -165.582173
+        ],
+        [
+          -65.147207,
+          -157.017437
+        ],
+        [
+          -69.235754,
+          -160.020268
+        ],
+        [
+          -66.066137,
+          -164.325104
+        ],
+        [
+          -69.96293,
+          -167.175355
+        ],
+        [
+          -62.673558,
+          -177.080921
+        ],
+        [
+          -58.320976,
+          -173.893345
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "The Diner",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/8150788910",
+      "name": "Upper Deck",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -3.921398,
+        -92.931234
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Upper Deck",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/1996459389",
+      "name": "Zanzibar Food Market",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        1.282065,
+        126.764609
+      ],
+      "outline_xz": [],
+      "source_version": "3",
+      "source_timestamp": "2020-11-21T11:51:02Z",
+      "source_tags": {
+        "name": "Zanzibar Food Market",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "node/8173429093",
+      "name": "Zoo Bar",
+      "category": "food",
+      "type": "Restaurant",
+      "point_xz": [
+        -68.975971,
+        -230.195565
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Zoo Bar",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "id": "way/189083576",
+      "name": "Aquarium",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        170.081967,
+        183.600885
+      ],
+      "outline_xz": [
+        [
+          144.053683,
+          196.596011
+        ],
+        [
+          156.742065,
+          201.968618
+        ],
+        [
+          157.839272,
+          202.039116
+        ],
+        [
+          169.353794,
+          202.801695
+        ],
+        [
+          181.572679,
+          200.847899
+        ],
+        [
+          191.256736,
+          194.051112
+        ],
+        [
+          194.453078,
+          190.168576
+        ],
+        [
+          190.003654,
+          177.033193
+        ],
+        [
+          189.69346,
+          163.694296
+        ],
+        [
+          181.604992,
+          164.532151
+        ],
+        [
+          181.278181,
+          157.158887
+        ],
+        [
+          149.10053,
+          158.581804
+        ],
+        [
+          150.104985,
+          176.338468
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Aquarium",
+        "tourism": "aquarium"
+      }
+    },
+    {
+      "id": "node/8150809171",
+      "name": "Bird Show",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        129.937187,
+        341.572092
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Bird Show",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/875487613",
+      "name": "Dino Dig",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        88.28981,
+        120.010339
+      ],
+      "outline_xz": [
+        [
+          81.564081,
+          114.79279
+        ],
+        [
+          83.579354,
+          114.758774
+        ],
+        [
+          85.235122,
+          114.296779
+        ],
+        [
+          87.000644,
+          115.313142
+        ],
+        [
+          89.464012,
+          116.317725
+        ],
+        [
+          92.438008,
+          116.267521
+        ],
+        [
+          95.762686,
+          116.122361
+        ],
+        [
+          97.158377,
+          116.098798
+        ],
+        [
+          99.106003,
+          117.468224
+        ],
+        [
+          100.009935,
+          118.84414
+        ],
+        [
+          99.879472,
+          121.550791
+        ],
+        [
+          98.248864,
+          123.503708
+        ],
+        [
+          96.009511,
+          125.722879
+        ],
+        [
+          93.148971,
+          127.08444
+        ],
+        [
+          91.839376,
+          127.184453
+        ],
+        [
+          89.623035,
+          125.741655
+        ],
+        [
+          87.697562,
+          125.685122
+        ],
+        [
+          83.852625,
+          125.928094
+        ],
+        [
+          80.537277,
+          126.240029
+        ],
+        [
+          77.445499,
+          124.722966
+        ],
+        [
+          75.912561,
+          123.95865
+        ],
+        [
+          75.063911,
+          123.538925
+        ],
+        [
+          75.898242,
+          121.176538
+        ],
+        [
+          77.772089,
+          118.173358
+        ],
+        [
+          79.052022,
+          116.315402
+        ],
+        [
+          80.081401,
+          115.073792
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-29T09:41:48Z",
+      "source_tags": {
+        "name": "Dino Dig",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "node/8148603296",
+      "name": "Flamingo 1 Arcades",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        -67.570785,
+        -127.394638
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Flamingo 1 Arcades",
+        "leisure": "amusement_arcade"
+      }
+    },
+    {
+      "id": "way/877268642",
+      "name": "Go Gator",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        31.792553,
+        174.569221
+      ],
+      "outline_xz": [
+        [
+          29.430908,
+          171.953811
+        ],
+        [
+          30.647993,
+          171.009543
+        ],
+        [
+          32.997601,
+          171.070076
+        ],
+        [
+          37.347748,
+          177.18463
+        ],
+        [
+          37.026048,
+          179.772073
+        ],
+        [
+          35.686215,
+          181.174717
+        ],
+        [
+          28.849878,
+          181.601652
+        ],
+        [
+          27.234206,
+          180.961141
+        ],
+        [
+          26.147158,
+          178.39746
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2020-11-28T10:06:54Z",
+      "source_tags": {
+        "name": "Go Gator",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/189467503",
+      "name": "Helitoys",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        62.562005,
+        341.164881
+      ],
+      "outline_xz": [
+        [
+          64.556815,
+          348.774642
+        ],
+        [
+          66.750024,
+          347.680344
+        ],
+        [
+          68.449137,
+          345.91549
+        ],
+        [
+          69.429065,
+          343.673079
+        ],
+        [
+          69.616566,
+          342.412295
+        ],
+        [
+          69.327615,
+          339.979837
+        ],
+        [
+          68.227326,
+          337.794787
+        ],
+        [
+          66.114452,
+          335.916187
+        ],
+        [
+          63.816846,
+          335.075735
+        ],
+        [
+          61.363551,
+          335.061482
+        ],
+        [
+          59.261799,
+          335.775836
+        ],
+        [
+          57.323383,
+          337.277619
+        ],
+        [
+          55.815196,
+          339.918468
+        ],
+        [
+          55.503908,
+          342.349924
+        ],
+        [
+          56.053179,
+          344.744603
+        ],
+        [
+          57.903567,
+          347.306528
+        ],
+        [
+          59.999598,
+          348.573301
+        ],
+        [
+          62.408604,
+          349.055736
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2026-02-26T15:18:49Z",
+      "source_tags": {
+        "name": "Helitoys",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "node/8173429100",
+      "name": "HMS Bouncy",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        12.51764,
+        -92.551817
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "HMS Bouncy",
+        "leisure": "playground"
+      }
+    },
+    {
+      "id": "way/189467501",
+      "name": "Jungle Carousel",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        63.606131,
+        322.153079
+      ],
+      "outline_xz": [
+        [
+          64.845102,
+          325.642931
+        ],
+        [
+          66.080333,
+          324.998842
+        ],
+        [
+          67.015308,
+          323.959163
+        ],
+        [
+          67.541588,
+          322.670404
+        ],
+        [
+          67.538958,
+          320.967653
+        ],
+        [
+          67.008266,
+          319.674471
+        ],
+        [
+          66.064657,
+          318.655361
+        ],
+        [
+          64.827222,
+          318.008479
+        ],
+        [
+          63.447471,
+          317.820302
+        ],
+        [
+          62.659974,
+          317.933754
+        ],
+        [
+          61.384297,
+          318.500618
+        ],
+        [
+          60.376265,
+          319.463623
+        ],
+        [
+          59.764444,
+          320.709307
+        ],
+        [
+          59.603922,
+          321.635754
+        ],
+        [
+          59.783728,
+          323.012763
+        ],
+        [
+          60.417836,
+          324.248554
+        ],
+        [
+          61.445107,
+          325.199477
+        ],
+        [
+          62.726322,
+          325.734328
+        ],
+        [
+          64.123577,
+          325.799787
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2018-02-15T05:01:48Z",
+      "source_tags": {
+        "name": "Jungle Carousel",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "node/8149901535",
+      "name": "Lily Bobtail™ Nature Discovery",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        107.172071,
+        380.074613
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Lily Bobtail™ Nature Discovery",
+        "leisure": "playground"
+      }
+    },
+    {
+      "id": "way/189467498",
+      "name": "Mischief Mansion",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        81.883861,
+        295.70569
+      ],
+      "outline_xz": [
+        [
+          97.532329,
+          289.788867
+        ],
+        [
+          96.029267,
+          301.622513
+        ],
+        [
+          94.681641,
+          312.229303
+        ],
+        [
+          65.358846,
+          308.528407
+        ],
+        [
+          68.209481,
+          286.076865
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2012-11-07T00:55:43Z",
+      "source_tags": {
+        "name": "Mischief Mansion",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/189091365",
+      "name": "People Moover",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        34.72804,
+        311.098284
+      ],
+      "outline_xz": [
+        [
+          31.127994,
+          297.742792
+        ],
+        [
+          31.772085,
+          306.535265
+        ],
+        [
+          32.434849,
+          315.661304
+        ],
+        [
+          32.67188,
+          318.884825
+        ],
+        [
+          34.66561,
+          318.728774
+        ],
+        [
+          37.942712,
+          318.462039
+        ],
+        [
+          36.959427,
+          306.191794
+        ],
+        [
+          36.25569,
+          297.344681
+        ],
+        [
+          32.926237,
+          297.601168
+        ]
+      ],
+      "source_version": "9",
+      "source_timestamp": "2025-10-31T13:26:02Z",
+      "source_tags": {
+        "name": "People Moover",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/1075280414",
+      "name": "Peter Rabbit™ Adventure",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        181.91002,
+        409.590567
+      ],
+      "outline_xz": [
+        [
+          181.545752,
+          390.793632
+        ],
+        [
+          197.291987,
+          398.718749
+        ],
+        [
+          182.272379,
+          428.39868
+        ],
+        [
+          166.525886,
+          420.462385
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2022-07-02T08:53:45Z",
+      "source_tags": {
+        "name": "Peter Rabbit™ Adventure",
+        "leisure": "playground"
+      }
+    },
+    {
+      "id": "node/8173451549",
+      "name": "Picnic Planet",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        26.157159,
+        363.935116
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Picnic Planet",
+        "leisure": "outdoor_seating"
+      }
+    },
+    {
+      "id": "way/875487607",
+      "name": "Pink Elephants",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        -24.120691,
+        -18.646704
+      ],
+      "outline_xz": [
+        [
+          -28.396016,
+          -16.96106
+        ],
+        [
+          -28.660941,
+          -18.3589
+        ],
+        [
+          -28.438612,
+          -19.876247
+        ],
+        [
+          -27.717819,
+          -21.235055
+        ],
+        [
+          -26.587244,
+          -22.278018
+        ],
+        [
+          -25.175257,
+          -22.880548
+        ],
+        [
+          -23.637442,
+          -22.984377
+        ],
+        [
+          -22.156034,
+          -22.564172
+        ],
+        [
+          -20.901532,
+          -21.672708
+        ],
+        [
+          -20.01929,
+          -20.418828
+        ],
+        [
+          -19.602862,
+          -18.934507
+        ],
+        [
+          -19.70761,
+          -17.408013
+        ],
+        [
+          -20.323116,
+          -15.995331
+        ],
+        [
+          -21.283939,
+          -14.944099
+        ],
+        [
+          -22.53101,
+          -14.233054
+        ],
+        [
+          -23.935393,
+          -13.953404
+        ],
+        [
+          -25.360318,
+          -14.118584
+        ],
+        [
+          -26.66212,
+          -14.719888
+        ],
+        [
+          -27.709427,
+          -15.703881
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-29T09:49:03Z",
+      "source_tags": {
+        "name": "Pink Elephants",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/875702542",
+      "name": "Pirates of Zanzibar Show and Farewell Show",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        -1.863205,
+        92.550164
+      ],
+      "outline_xz": [
+        [
+          -8.841503,
+          78.845124
+        ],
+        [
+          -7.291729,
+          106.93188
+        ],
+        [
+          5.118105,
+          106.255204
+        ],
+        [
+          3.561546,
+          78.157435
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-26T17:33:27Z",
+      "source_tags": {
+        "name": "Pirates of Zanzibar Show and Farewell Show",
+        "tourism": "attraction",
+        "amenity": "stage"
+      }
+    },
+    {
+      "id": "way/875447408",
+      "name": "Rotataur",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        92.727767,
+        69.22011
+      ],
+      "outline_xz": [
+        [
+          96.091255,
+          59.824229
+        ],
+        [
+          96.577401,
+          72.781792
+        ],
+        [
+          89.014998,
+          72.697998
+        ],
+        [
+          89.008526,
+          65.742222
+        ],
+        [
+          88.999009,
+          59.765887
+        ]
+      ],
+      "source_version": "4",
+      "source_timestamp": "2025-10-26T17:39:19Z",
+      "source_tags": {
+        "name": "Rotataur",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/189084246",
+      "name": "Swoosh Air",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        98.10851,
+        13.58065
+      ],
+      "outline_xz": [
+        [
+          102.36568,
+          9.880769
+        ],
+        [
+          100.916005,
+          8.636491
+        ],
+        [
+          99.051617,
+          7.944556
+        ],
+        [
+          97.133654,
+          7.943549
+        ],
+        [
+          95.330929,
+          8.586102
+        ],
+        [
+          93.909146,
+          9.767565
+        ],
+        [
+          92.925685,
+          11.409062
+        ],
+        [
+          92.654875,
+          12.370764
+        ],
+        [
+          92.645686,
+          13.372567
+        ],
+        [
+          92.641517,
+          14.285249
+        ],
+        [
+          93.143706,
+          15.82376
+        ],
+        [
+          94.285218,
+          17.362607
+        ],
+        [
+          96.597083,
+          18.670237
+        ],
+        [
+          98.5052,
+          18.860611
+        ],
+        [
+          100.175101,
+          18.465146
+        ],
+        [
+          101.795356,
+          17.447272
+        ],
+        [
+          103.121841,
+          15.644169
+        ],
+        [
+          103.592845,
+          13.788733
+        ],
+        [
+          103.404023,
+          11.877662
+        ]
+      ],
+      "source_version": "6",
+      "source_timestamp": "2025-10-26T17:16:30Z",
+      "source_tags": {
+        "name": "Swoosh Air",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/875487606",
+      "name": "Teacups",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        -19.632919,
+        -62.416965
+      ],
+      "outline_xz": [
+        [
+          -22.405877,
+          -61.779998
+        ],
+        [
+          -22.394977,
+          -62.681664
+        ],
+        [
+          -22.096374,
+          -63.543663
+        ],
+        [
+          -21.540801,
+          -64.254181
+        ],
+        [
+          -20.786016,
+          -64.756599
+        ],
+        [
+          -19.909154,
+          -64.98284
+        ],
+        [
+          -18.968722,
+          -64.920788
+        ],
+        [
+          -18.101299,
+          -64.545882
+        ],
+        [
+          -17.412171,
+          -63.911993
+        ],
+        [
+          -16.967679,
+          -63.084781
+        ],
+        [
+          -16.828017,
+          -62.152265
+        ],
+        [
+          -17.001582,
+          -61.225598
+        ],
+        [
+          -17.477207,
+          -60.416262
+        ],
+        [
+          -18.190988,
+          -59.803241
+        ],
+        [
+          -19.07231,
+          -59.454501
+        ],
+        [
+          -19.972113,
+          -59.428203
+        ],
+        [
+          -20.843996,
+          -59.680611
+        ],
+        [
+          -21.589756,
+          -60.191121
+        ],
+        [
+          -22.123864,
+          -60.916658
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-29T09:49:03Z",
+      "source_tags": {
+        "name": "Teacups",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/875538546",
+      "name": "Tractor Ride",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        58.73188,
+        428.156444
+      ],
+      "outline_xz": [
+        [
+          56.849361,
+          420.956269
+        ],
+        [
+          65.158537,
+          432.401758
+        ],
+        [
+          60.064337,
+          435.181017
+        ],
+        [
+          52.560608,
+          423.911131
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T17:28:12Z",
+      "source_tags": {
+        "name": "Tractor Ride",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "way/189467500",
+      "name": "Wacky Races",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        48.015678,
+        295.933169
+      ],
+      "outline_xz": [
+        [
+          46.94634,
+          292.957438
+        ],
+        [
+          45.267875,
+          297.493151
+        ],
+        [
+          49.082028,
+          298.897885
+        ],
+        [
+          50.767199,
+          294.373186
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2012-11-07T00:55:43Z",
+      "source_tags": {
+        "name": "Wacky Races",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "node/1996459374",
+      "name": "Zanzibar Arcade",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        9.311919,
+        115.099141
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2020-11-21T11:51:02Z",
+      "source_tags": {
+        "name": "Zanzibar Arcade",
+        "leisure": "amusement_arcade"
+      }
+    },
+    {
+      "id": "way/189083574",
+      "name": "Zoo Monorail",
+      "category": "other",
+      "type": "Mapped attraction / leisure",
+      "point_xz": [
+        244.005488,
+        311.180402
+      ],
+      "outline_xz": [
+        [
+          222.740192,
+          307.472727
+        ],
+        [
+          222.692392,
+          309.276496
+        ],
+        [
+          222.600177,
+          313.084308
+        ],
+        [
+          243.943181,
+          313.636003
+        ],
+        [
+          256.90567,
+          313.973226
+        ],
+        [
+          265.286192,
+          314.1876
+        ],
+        [
+          265.432678,
+          308.575906
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2024-10-26T12:18:33Z",
+      "source_tags": {
+        "name": "Zoo Monorail",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "id": "node/4814374979",
+      "name": "Costcutter",
+      "category": "shops",
+      "type": "Mapped supermarket shop",
+      "point_xz": [
+        -9.152054,
+        -326.627492
+      ],
+      "outline_xz": [],
+      "source_version": "2",
+      "source_timestamp": "2022-11-20T11:36:01Z",
+      "source_tags": {
+        "name": "Costcutter",
+        "shop": "supermarket"
+      }
+    },
+    {
+      "id": "way/875447404",
+      "name": "Dino Shop",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        67.50369,
+        161.182667
+      ],
+      "outline_xz": [
+        [
+          62.406171,
+          164.052105
+        ],
+        [
+          61.899847,
+          162.268819
+        ],
+        [
+          61.999129,
+          160.419666
+        ],
+        [
+          62.694351,
+          158.705139
+        ],
+        [
+          63.910252,
+          157.304578
+        ],
+        [
+          65.512499,
+          156.376061
+        ],
+        [
+          67.333209,
+          156.022584
+        ],
+        [
+          69.170578,
+          156.269812
+        ],
+        [
+          70.82857,
+          157.098794
+        ],
+        [
+          72.12978,
+          158.434619
+        ],
+        [
+          72.92772,
+          160.101689
+        ],
+        [
+          73.134975,
+          161.945669
+        ],
+        [
+          72.728413,
+          163.75549
+        ],
+        [
+          71.757018,
+          165.341126
+        ],
+        [
+          70.321949,
+          166.511671
+        ],
+        [
+          68.584567,
+          167.164236
+        ],
+        [
+          66.732696,
+          167.217746
+        ],
+        [
+          64.961998,
+          166.668899
+        ],
+        [
+          63.462548,
+          165.570134
+        ]
+      ],
+      "source_version": "4",
+      "source_timestamp": "2025-10-26T16:11:04Z",
+      "source_tags": {
+        "name": "Dino Shop",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8149808080",
+      "name": "How Sweet Is This",
+      "category": "shops",
+      "type": "Mapped confectionery shop",
+      "point_xz": [
+        -34.573487,
+        112.38886
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "How Sweet Is This",
+        "shop": "confectionery"
+      }
+    },
+    {
+      "id": "node/8173451522",
+      "name": "Kumali Gifts",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        86.134739,
+        -166.023902
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Kumali Gifts",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8173451543",
+      "name": "Lost River Gifts",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        191.604124,
+        -24.380696
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Lost River Gifts",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8173451523",
+      "name": "Mumbo Jumbo Gifts",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        66.181833,
+        -179.431938
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-28T11:31:27Z",
+      "source_tags": {
+        "name": "Mumbo Jumbo Gifts",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8150809150",
+      "name": "Peter Rabbit™ Gift Shop",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        134.958362,
+        395.142051
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-22T09:49:45Z",
+      "source_tags": {
+        "name": "Peter Rabbit™ Gift Shop",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8149808094",
+      "name": "Splash Battle Sweets",
+      "category": "shops",
+      "type": "Mapped confectionery shop",
+      "point_xz": [
+        75.671715,
+        -89.443825
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Splash Battle Sweets",
+        "shop": "confectionery"
+      }
+    },
+    {
+      "id": "node/8149808082",
+      "name": "Teddy Mountain",
+      "category": "shops",
+      "type": "Mapped toys shop",
+      "point_xz": [
+        -6.272954,
+        -51.701634
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Teddy Mountain",
+        "shop": "toys"
+      }
+    },
+    {
+      "id": "node/1997373487",
+      "name": "Top Gear",
+      "category": "shops",
+      "type": "Mapped convenience shop",
+      "point_xz": [
+        -1.208987,
+        -39.989844
+      ],
+      "outline_xz": [],
+      "source_version": "3",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Top Gear",
+        "shop": "convenience"
+      }
+    },
+    {
+      "id": "node/1996459376",
+      "name": "Zanzi Bazaar Shop",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        -5.918142,
+        135.789534
+      ],
+      "outline_xz": [],
+      "source_version": "3",
+      "source_timestamp": "2020-11-21T11:51:02Z",
+      "source_tags": {
+        "name": "Zanzi Bazaar Shop",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "node/8149901536",
+      "name": "Zoo Shop",
+      "category": "shops",
+      "type": "Mapped gift shop",
+      "point_xz": [
+        113.124017,
+        334.966907
+      ],
+      "outline_xz": [],
+      "source_version": "1",
+      "source_timestamp": "2020-11-21T21:35:43Z",
+      "source_tags": {
+        "name": "Zoo Shop",
+        "shop": "gift"
+      }
+    },
+    {
+      "id": "way/1444847982",
+      "name": "Addax",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        402.071076,
+        423.271845
+      ],
+      "outline_xz": [
+        [
+          297.204323,
+          527.587911
+        ],
+        [
+          296.380441,
+          459.990779
+        ],
+        [
+          324.139641,
+          440.623214
+        ],
+        [
+          336.39815,
+          410.911636
+        ],
+        [
+          359.69269,
+          347.903139
+        ],
+        [
+          372.49629,
+          350.023436
+        ],
+        [
+          372.479568,
+          343.257042
+        ],
+        [
+          375.577934,
+          332.820819
+        ],
+        [
+          386.482058,
+          336.041678
+        ],
+        [
+          401.352469,
+          339.239816
+        ],
+        [
+          427.114093,
+          352.592513
+        ],
+        [
+          454.976628,
+          377.484046
+        ],
+        [
+          477.223787,
+          409.382074
+        ],
+        [
+          468.945805,
+          435.632055
+        ],
+        [
+          406.601001,
+          460.350102
+        ],
+        [
+          362.351245,
+          486.040764
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T07:43:34Z",
+      "source_tags": {
+        "name": "Addax",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/875606203",
+      "name": "Alpacas",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        321.585653,
+        213.738771
+      ],
+      "outline_xz": [
+        [
+          315.810936,
+          158.96779
+        ],
+        [
+          343.478723,
+          156.662958
+        ],
+        [
+          347.244764,
+          256.574619
+        ],
+        [
+          326.915301,
+          255.761404
+        ],
+        [
+          326.608152,
+          264.981749
+        ],
+        [
+          283.630243,
+          263.182828
+        ],
+        [
+          295.938165,
+          253.759399
+        ],
+        [
+          303.638678,
+          244.636512
+        ],
+        [
+          304.414275,
+          236.109393
+        ],
+        [
+          301.026013,
+          226.717882
+        ],
+        [
+          298.113886,
+          218.475767
+        ],
+        [
+          296.968481,
+          209.001775
+        ],
+        [
+          299.260638,
+          199.881389
+        ],
+        [
+          302.374334,
+          187.263593
+        ],
+        [
+          304.54064,
+          181.116884
+        ],
+        [
+          311.283522,
+          175.938867
+        ],
+        [
+          315.268504,
+          173.94602
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T07:25:13Z",
+      "source_tags": {
+        "name": "Alpacas",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/189081978",
+      "name": "Baboons",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        310.789876,
+        293.461766
+      ],
+      "outline_xz": [
+        [
+          286.523186,
+          281.475122
+        ],
+        [
+          281.62505,
+          281.558006
+        ],
+        [
+          277.384069,
+          278.836286
+        ],
+        [
+          274.036255,
+          277.23465
+        ],
+        [
+          271.071817,
+          278.241934
+        ],
+        [
+          267.617344,
+          280.748845
+        ],
+        [
+          266.303521,
+          286.001888
+        ],
+        [
+          267.78858,
+          290.873699
+        ],
+        [
+          271.020708,
+          296.049833
+        ],
+        [
+          278.089949,
+          300.126009
+        ],
+        [
+          283.411068,
+          304.220626
+        ],
+        [
+          287.652762,
+          306.597317
+        ],
+        [
+          346.137655,
+          309.101892
+        ],
+        [
+          349.228727,
+          305.554912
+        ],
+        [
+          352.248968,
+          297.824473
+        ],
+        [
+          352.107126,
+          289.446435
+        ],
+        [
+          349.155413,
+          280.414832
+        ],
+        [
+          344.514237,
+          275.251482
+        ],
+        [
+          341.346337,
+          274.258964
+        ],
+        [
+          337.53112,
+          273.56677
+        ],
+        [
+          336.753667,
+          273.502029
+        ],
+        [
+          333.179841,
+          273.195273
+        ],
+        [
+          316.562297,
+          273.142733
+        ],
+        [
+          313.007624,
+          274.738764
+        ],
+        [
+          308.479387,
+          275.861579
+        ],
+        [
+          306.42651,
+          278.689806
+        ],
+        [
+          299.80416,
+          280.204198
+        ],
+        [
+          293.503762,
+          280.310828
+        ],
+        [
+          290.03744,
+          282.116804
+        ]
+      ],
+      "source_version": "4",
+      "source_timestamp": "2025-10-26T07:25:13Z",
+      "source_tags": {
+        "name": "Baboons",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444845249",
+      "name": "Cheetahs",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        171.791387,
+        21.421763
+      ],
+      "outline_xz": [
+        [
+          147.921814,
+          24.269644
+        ],
+        [
+          149.750102,
+          18.573882
+        ],
+        [
+          150.916678,
+          3.440419
+        ],
+        [
+          180.16315,
+          -6.53605
+        ],
+        [
+          189.566307,
+          5.202372
+        ],
+        [
+          193.36154,
+          4.726431
+        ],
+        [
+          194.534982,
+          13.944017
+        ],
+        [
+          194.906833,
+          27.070452
+        ],
+        [
+          194.587136,
+          27.454257
+        ],
+        [
+          181.960485,
+          42.314
+        ],
+        [
+          179.166425,
+          44.1308
+        ],
+        [
+          174.669206,
+          43.216284
+        ],
+        [
+          161.827869,
+          46.916787
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-29T20:28:10Z",
+      "source_tags": {
+        "name": "Cheetahs",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444851112",
+      "name": "Chickens",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        108.344544,
+        405.061799
+      ],
+      "outline_xz": [
+        [
+          95.489118,
+          412.2688
+        ],
+        [
+          97.059587,
+          411.385329
+        ],
+        [
+          99.661936,
+          409.404889
+        ],
+        [
+          103.282003,
+          407.807924
+        ],
+        [
+          107.299754,
+          407.740098
+        ],
+        [
+          113.799776,
+          410.946914
+        ],
+        [
+          118.734361,
+          414.948082
+        ],
+        [
+          121.392665,
+          399.277545
+        ],
+        [
+          117.81726,
+          398.88161
+        ],
+        [
+          117.387059,
+          402.3835
+        ],
+        [
+          96.845684,
+          399.870032
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Chickens",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444851113",
+      "name": "Donkeys",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        43.656182,
+        397.772275
+      ],
+      "outline_xz": [
+        [
+          51.09374,
+          408.888962
+        ],
+        [
+          43.839887,
+          408.176625
+        ],
+        [
+          35.467334,
+          415.40726
+        ],
+        [
+          34.028425,
+          409.777807
+        ],
+        [
+          33.435829,
+          396.688529
+        ],
+        [
+          37.929468,
+          388.087635
+        ],
+        [
+          44.346115,
+          383.260544
+        ],
+        [
+          49.42886,
+          381.739113
+        ],
+        [
+          51.329098,
+          381.840608
+        ],
+        [
+          56.301598,
+          390.415373
+        ],
+        [
+          56.01728,
+          395.606459
+        ],
+        [
+          52.731718,
+          398.85602
+        ],
+        [
+          50.581921,
+          403.29952
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Donkeys",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444845246",
+      "name": "Giraffes",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        274.293803,
+        68.191196
+      ],
+      "outline_xz": [
+        [
+          328.37606,
+          58.768258
+        ],
+        [
+          335.648257,
+          69.841325
+        ],
+        [
+          335.242657,
+          86.731544
+        ],
+        [
+          331.077664,
+          99.667697
+        ],
+        [
+          326.378842,
+          104.577434
+        ],
+        [
+          313.429414,
+          105.364277
+        ],
+        [
+          300.267139,
+          105.909838
+        ],
+        [
+          279.592468,
+          120.516536
+        ],
+        [
+          263.77217,
+          127.840273
+        ],
+        [
+          237.919008,
+          129.423922
+        ],
+        [
+          204.246939,
+          133.51018
+        ],
+        [
+          194.088138,
+          101.005922
+        ],
+        [
+          185.76287,
+          96.31647
+        ],
+        [
+          183.242451,
+          88.846708
+        ],
+        [
+          183.093729,
+          82.360768
+        ],
+        [
+          185.213892,
+          78.496414
+        ],
+        [
+          191.518615,
+          76.731566
+        ],
+        [
+          204.464939,
+          71.905135
+        ],
+        [
+          218.269804,
+          66.541068
+        ],
+        [
+          226.690171,
+          59.876838
+        ],
+        [
+          230.828935,
+          51.548813
+        ],
+        [
+          233.729469,
+          46.769753
+        ],
+        [
+          243.095188,
+          43.161225
+        ],
+        [
+          248.814631,
+          36.108589
+        ],
+        [
+          250.399227,
+          23.338588
+        ],
+        [
+          250.477228,
+          15.991846
+        ],
+        [
+          253.494927,
+          13.514582
+        ],
+        [
+          278.137409,
+          5.574149
+        ],
+        [
+          279.997598,
+          11.029479
+        ],
+        [
+          279.983318,
+          21.368962
+        ],
+        [
+          280.307645,
+          28.586474
+        ],
+        [
+          286.083243,
+          33.341165
+        ],
+        [
+          296.014446,
+          38.48182
+        ],
+        [
+          317.854907,
+          40.360245
+        ],
+        [
+          313.629163,
+          54.332449
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T07:25:13Z",
+      "source_tags": {
+        "name": "Giraffes",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/189087354",
+      "name": "Giraffes",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        152.211318,
+        -41.797394
+      ],
+      "outline_xz": [
+        [
+          179.737515,
+          -83.856097
+        ],
+        [
+          177.223478,
+          -87.864717
+        ],
+        [
+          173.852464,
+          -90.857208
+        ],
+        [
+          170.298661,
+          -93.857741
+        ],
+        [
+          167.823731,
+          -95.552106
+        ],
+        [
+          165.691179,
+          -96.673529
+        ],
+        [
+          163.069431,
+          -97.018756
+        ],
+        [
+          160.737378,
+          -96.434008
+        ],
+        [
+          158.965676,
+          -95.502588
+        ],
+        [
+          156.791136,
+          -94.475327
+        ],
+        [
+          155.156442,
+          -93.156693
+        ],
+        [
+          153.301759,
+          -91.344649
+        ],
+        [
+          151.067073,
+          -90.015879
+        ],
+        [
+          147.925315,
+          -88.705175
+        ],
+        [
+          144.822631,
+          -87.784662
+        ],
+        [
+          142.521488,
+          -87.300611
+        ],
+        [
+          140.218975,
+          -87.283973
+        ],
+        [
+          137.653718,
+          -87.374192
+        ],
+        [
+          136.040996,
+          -87.458244
+        ],
+        [
+          134.108472,
+          -87.937554
+        ],
+        [
+          132.245808,
+          -88.529338
+        ],
+        [
+          130.617359,
+          -89.158468
+        ],
+        [
+          129.21961,
+          -89.646813
+        ],
+        [
+          122.282389,
+          -25.279502
+        ],
+        [
+          122.813316,
+          16.602666
+        ],
+        [
+          129.539767,
+          17.023274
+        ],
+        [
+          149.750102,
+          18.573882
+        ],
+        [
+          150.916678,
+          3.440419
+        ],
+        [
+          180.16315,
+          -6.53605
+        ],
+        [
+          181.133637,
+          -11.260199
+        ],
+        [
+          177.264341,
+          -22.891829
+        ],
+        [
+          176.771322,
+          -31.608965
+        ],
+        [
+          183.948722,
+          -51.985824
+        ],
+        [
+          184.842494,
+          -61.249483
+        ]
+      ],
+      "source_version": "5",
+      "source_timestamp": "2025-10-29T20:28:10Z",
+      "source_tags": {
+        "name": "Giraffes",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/877269422",
+      "name": "Hippos",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        309.624493,
+        2.975342
+      ],
+      "outline_xz": [
+        [
+          314.106506,
+          -32.718931
+        ],
+        [
+          291.705792,
+          -33.02976
+        ],
+        [
+          289.28617,
+          -33.378338
+        ],
+        [
+          288.487126,
+          -21.612134
+        ],
+        [
+          288.177274,
+          -16.019915
+        ],
+        [
+          285.796628,
+          -11.75044
+        ],
+        [
+          283.142329,
+          -5.918215
+        ],
+        [
+          281.33667,
+          0.333694
+        ],
+        [
+          281.080464,
+          26.837205
+        ],
+        [
+          284.733962,
+          31.093596
+        ],
+        [
+          288.980686,
+          33.781823
+        ],
+        [
+          292.623133,
+          35.456367
+        ],
+        [
+          297.016156,
+          37.151592
+        ],
+        [
+          315.585793,
+          38.885059
+        ],
+        [
+          317.768659,
+          31.024111
+        ],
+        [
+          318.849786,
+          27.833918
+        ],
+        [
+          322.404751,
+          28.964577
+        ],
+        [
+          332.39346,
+          32.490413
+        ],
+        [
+          334.62146,
+          15.736273
+        ],
+        [
+          337.405367,
+          5.61699
+        ],
+        [
+          338.879826,
+          -1.697761
+        ],
+        [
+          340.04425,
+          -8.82919
+        ],
+        [
+          340.586986,
+          -15.304584
+        ],
+        [
+          340.728905,
+          -20.7938
+        ],
+        [
+          339.59558,
+          -26.083347
+        ],
+        [
+          336.426046,
+          -24.872208
+        ],
+        [
+          332.519511,
+          -25.963514
+        ],
+        [
+          329.801791,
+          -28.12112
+        ],
+        [
+          327.519055,
+          -31.94438
+        ],
+        [
+          327.152694,
+          -36.245267
+        ],
+        [
+          315.4984,
+          -36.047938
+        ],
+        [
+          315.609513,
+          -32.566307
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T07:25:13Z",
+      "source_tags": {
+        "name": "Hippos",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/487826318",
+      "name": "Kangaroos and Wallabies",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        303.189903,
+        393.058481
+      ],
+      "outline_xz": [
+        [
+          285.053335,
+          333.040234
+        ],
+        [
+          293.197551,
+          328.539692
+        ],
+        [
+          303.140465,
+          326.624101
+        ],
+        [
+          309.482344,
+          328.965226
+        ],
+        [
+          313.931871,
+          333.597644
+        ],
+        [
+          317.088131,
+          333.900356
+        ],
+        [
+          320.364191,
+          330.873347
+        ],
+        [
+          332.597549,
+          330.143151
+        ],
+        [
+          339.974646,
+          331.587484
+        ],
+        [
+          340.543697,
+          334.371328
+        ],
+        [
+          345.43605,
+          333.94347
+        ],
+        [
+          351.68924,
+          331.044092
+        ],
+        [
+          360.101047,
+          331.947787
+        ],
+        [
+          359.281278,
+          335.934869
+        ],
+        [
+          350.546354,
+          359.87747
+        ],
+        [
+          341.857943,
+          380.792065
+        ],
+        [
+          330.056288,
+          417.830203
+        ],
+        [
+          322.929875,
+          436.603723
+        ],
+        [
+          316.556301,
+          444.73591
+        ],
+        [
+          305.527481,
+          446.881359
+        ],
+        [
+          293.857928,
+          436.606088
+        ],
+        [
+          279.565876,
+          426.341774
+        ],
+        [
+          267.855741,
+          423.690762
+        ],
+        [
+          262.362103,
+          419.432101
+        ],
+        [
+          264.048177,
+          405.324897
+        ],
+        [
+          280.424885,
+          359.484091
+        ],
+        [
+          284.415558,
+          347.018419
+        ],
+        [
+          282.833164,
+          336.394362
+        ]
+      ],
+      "source_version": "5",
+      "source_timestamp": "2025-10-26T07:43:34Z",
+      "source_tags": {
+        "name": "Kangaroos and Wallabies",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/875606205",
+      "name": "Lemurs",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        159.987853,
+        294.251323
+      ],
+      "outline_xz": [
+        [
+          164.937311,
+          271.177375
+        ],
+        [
+          173.391411,
+          269.187051
+        ],
+        [
+          187.4446,
+          269.21667
+        ],
+        [
+          189.579651,
+          269.703667
+        ],
+        [
+          190.543769,
+          271.935509
+        ],
+        [
+          191.647967,
+          290.180176
+        ],
+        [
+          185.502658,
+          311.051476
+        ],
+        [
+          181.463038,
+          315.226487
+        ],
+        [
+          178.439595,
+          316.991505
+        ],
+        [
+          174.753085,
+          318.511749
+        ],
+        [
+          167.220727,
+          320.230523
+        ],
+        [
+          129.008371,
+          319.017387
+        ],
+        [
+          125.506607,
+          315.637542
+        ],
+        [
+          124.272848,
+          313.276688
+        ],
+        [
+          124.621677,
+          310.366029
+        ],
+        [
+          126.667756,
+          305.968758
+        ],
+        [
+          129.072214,
+          297.68128
+        ],
+        [
+          129.980668,
+          290.821367
+        ],
+        [
+          133.996658,
+          277.131176
+        ],
+        [
+          139.188772,
+          272.435918
+        ],
+        [
+          146.085005,
+          268.980619
+        ],
+        [
+          149.835445,
+          267.770939
+        ],
+        [
+          157.704582,
+          270.932302
+        ],
+        [
+          159.590983,
+          270.989468
+        ]
+      ],
+      "source_version": "4",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Lemurs",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/189090526",
+      "name": "Lions",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        241.458954,
+        -17.442929
+      ],
+      "outline_xz": [
+        [
+          225.18692,
+          38.099713
+        ],
+        [
+          238.974097,
+          35.941154
+        ],
+        [
+          240.83012,
+          31.892038
+        ],
+        [
+          246.725882,
+          7.875173
+        ],
+        [
+          250.167427,
+          3.843751
+        ],
+        [
+          251.702547,
+          2.037074
+        ],
+        [
+          269.433926,
+          -4.896054
+        ],
+        [
+          271.460158,
+          -9.293076
+        ],
+        [
+          262.131012,
+          -33.230444
+        ],
+        [
+          262.042382,
+          -38.470906
+        ],
+        [
+          264.077448,
+          -42.344991
+        ],
+        [
+          266.493541,
+          -44.133192
+        ],
+        [
+          267.252465,
+          -50.946115
+        ],
+        [
+          270.537122,
+          -53.450168
+        ],
+        [
+          276.991952,
+          -54.42749
+        ],
+        [
+          278.459585,
+          -61.764363
+        ],
+        [
+          260.99471,
+          -67.245018
+        ],
+        [
+          247.891551,
+          -71.719964
+        ],
+        [
+          246.826705,
+          -69.108794
+        ],
+        [
+          251.454901,
+          -64.301266
+        ],
+        [
+          251.845454,
+          -62.037469
+        ],
+        [
+          251.525834,
+          -60.106671
+        ],
+        [
+          248.414059,
+          -57.794756
+        ],
+        [
+          243.542994,
+          -56.13198
+        ],
+        [
+          226.711298,
+          -58.117704
+        ],
+        [
+          221.244577,
+          -60.818744
+        ],
+        [
+          216.428477,
+          -66.324277
+        ],
+        [
+          214.820157,
+          -70.392711
+        ],
+        [
+          213.23714,
+          -68.718789
+        ],
+        [
+          214.029364,
+          -63.145212
+        ],
+        [
+          211.081999,
+          -61.526127
+        ],
+        [
+          209.539799,
+          -59.752732
+        ],
+        [
+          209.23182,
+          -57.132109
+        ],
+        [
+          210.308514,
+          -55.569935
+        ],
+        [
+          211.900737,
+          -54.383749
+        ],
+        [
+          214.874623,
+          -54.434033
+        ],
+        [
+          218.083105,
+          -30.571147
+        ],
+        [
+          216.226586,
+          -26.16589
+        ],
+        [
+          213.268042,
+          -25.592782
+        ],
+        [
+          220.269402,
+          16.179993
+        ],
+        [
+          215.871347,
+          24.99096
+        ],
+        [
+          221.482603,
+          36.236963
+        ]
+      ],
+      "source_version": "5",
+      "source_timestamp": "2025-10-29T20:28:10Z",
+      "source_tags": {
+        "name": "Lions",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/189081972",
+      "name": "Meerkats",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        243.991678,
+        281.258196
+      ],
+      "outline_xz": [
+        [
+          233.062974,
+          269.369205
+        ],
+        [
+          231.793373,
+          278.783883
+        ],
+        [
+          231.659207,
+          283.58292
+        ],
+        [
+          233.409255,
+          288.695106
+        ],
+        [
+          239.640238,
+          289.112815
+        ],
+        [
+          241.045775,
+          285.037945
+        ],
+        [
+          246.518617,
+          284.989902
+        ],
+        [
+          249.872445,
+          289.262511
+        ],
+        [
+          253.964851,
+          289.37136
+        ],
+        [
+          254.942172,
+          288.909653
+        ],
+        [
+          255.990294,
+          283.761273
+        ],
+        [
+          256.508865,
+          278.933473
+        ],
+        [
+          256.358101,
+          276.576591
+        ],
+        [
+          255.573872,
+          269.16655
+        ],
+        [
+          243.868647,
+          269.097428
+        ]
+      ],
+      "source_version": "6",
+      "source_timestamp": "2025-10-26T07:53:57Z",
+      "source_tags": {
+        "name": "Meerkats",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/189083573",
+      "name": "Parrotsphere",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        185.651606,
+        332.580521
+      ],
+      "outline_xz": [
+        [
+          185.780944,
+          343.355388
+        ],
+        [
+          182.470354,
+          342.799218
+        ],
+        [
+          179.856216,
+          341.374314
+        ],
+        [
+          177.583509,
+          338.919736
+        ],
+        [
+          176.094132,
+          334.559925
+        ],
+        [
+          176.383611,
+          331.227346
+        ],
+        [
+          177.800362,
+          328.198471
+        ],
+        [
+          179.035278,
+          326.764171
+        ],
+        [
+          181.822236,
+          324.902985
+        ],
+        [
+          185.481646,
+          324.095474
+        ],
+        [
+          188.797806,
+          324.5959
+        ],
+        [
+          192.09181,
+          326.487872
+        ],
+        [
+          194.184528,
+          329.101297
+        ],
+        [
+          195.36875,
+          333.933695
+        ],
+        [
+          194.713099,
+          337.216817
+        ],
+        [
+          192.813711,
+          340.253854
+        ],
+        [
+          190.146968,
+          342.279956
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T07:47:35Z",
+      "source_tags": {
+        "name": "Parrotsphere",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/875606206",
+      "name": "Penguins",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        163.019743,
+        495.761334
+      ],
+      "outline_xz": [
+        [
+          154.827754,
+          482.261147
+        ],
+        [
+          153.279711,
+          483.700728
+        ],
+        [
+          151.787095,
+          485.718099
+        ],
+        [
+          150.913329,
+          488.837956
+        ],
+        [
+          150.063048,
+          493.348588
+        ],
+        [
+          152.077435,
+          497.88874
+        ],
+        [
+          152.86743,
+          499.466897
+        ],
+        [
+          156.799719,
+          502.060397
+        ],
+        [
+          157.961817,
+          503.264998
+        ],
+        [
+          158.046341,
+          504.020368
+        ],
+        [
+          157.607808,
+          505.096197
+        ],
+        [
+          156.89348,
+          507.612375
+        ],
+        [
+          156.996042,
+          509.435861
+        ],
+        [
+          159.586776,
+          509.470003
+        ],
+        [
+          161.169371,
+          508.530659
+        ],
+        [
+          162.153081,
+          508.057736
+        ],
+        [
+          164.335821,
+          506.340325
+        ],
+        [
+          164.766837,
+          504.819448
+        ],
+        [
+          164.662822,
+          503.296479
+        ],
+        [
+          166.702386,
+          501.214216
+        ],
+        [
+          170.815799,
+          501.011168
+        ],
+        [
+          173.110033,
+          499.714786
+        ],
+        [
+          174.534226,
+          497.509363
+        ],
+        [
+          175.277661,
+          494.013305
+        ],
+        [
+          173.16231,
+          491.222182
+        ],
+        [
+          171.124103,
+          488.362979
+        ],
+        [
+          169.359355,
+          484.697839
+        ],
+        [
+          167.977453,
+          482.84032
+        ],
+        [
+          166.491709,
+          483.332856
+        ],
+        [
+          164.9725,
+          485.706821
+        ],
+        [
+          162.42886,
+          486.52885
+        ],
+        [
+          159.680172,
+          482.935976
+        ],
+        [
+          158.062636,
+          481.805845
+        ],
+        [
+          156.487537,
+          481.643252
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-26T07:49:50Z",
+      "source_tags": {
+        "name": "Penguins",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/875447385",
+      "name": "Rainbow Lorikeets",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        142.63382,
+        -105.75103
+      ],
+      "outline_xz": [
+        [
+          131.308012,
+          -104.662289
+        ],
+        [
+          131.272855,
+          -108.289886
+        ],
+        [
+          132.375838,
+          -111.736379
+        ],
+        [
+          134.505018,
+          -114.677124
+        ],
+        [
+          137.443732,
+          -116.807967
+        ],
+        [
+          140.902079,
+          -117.912554
+        ],
+        [
+          144.529587,
+          -117.8848
+        ],
+        [
+          148.263484,
+          -116.578963
+        ],
+        [
+          151.325826,
+          -114.093194
+        ],
+        [
+          153.366081,
+          -110.710932
+        ],
+        [
+          154.135998,
+          -106.839772
+        ],
+        [
+          153.542899,
+          -102.945582
+        ],
+        [
+          151.664045,
+          -99.474846
+        ],
+        [
+          148.720738,
+          -96.843092
+        ],
+        [
+          145.053363,
+          -95.367697
+        ],
+        [
+          141.102763,
+          -95.211922
+        ],
+        [
+          137.627703,
+          -96.255032
+        ],
+        [
+          134.650568,
+          -98.330461
+        ],
+        [
+          132.468402,
+          -101.231768
+        ]
+      ],
+      "source_version": "4",
+      "source_timestamp": "2025-10-26T09:09:56Z",
+      "source_tags": {
+        "name": "Rainbow Lorikeets",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/875606204",
+      "name": "Red Pandas",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        252.814994,
+        203.774585
+      ],
+      "outline_xz": [
+        [
+          234.875397,
+          210.252601
+        ],
+        [
+          237.548171,
+          215.148852
+        ],
+        [
+          269.778363,
+          211.409528
+        ],
+        [
+          270.908243,
+          210.711518
+        ],
+        [
+          271.351991,
+          209.947211
+        ],
+        [
+          271.33129,
+          208.723327
+        ],
+        [
+          263.901887,
+          197.229931
+        ],
+        [
+          259.046483,
+          198.291458
+        ],
+        [
+          247.859934,
+          198.792307
+        ],
+        [
+          245.877234,
+          198.825842
+        ],
+        [
+          244.651217,
+          198.468179
+        ],
+        [
+          242.660743,
+          197.656011
+        ],
+        [
+          240.354954,
+          196.715622
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T09:16:19Z",
+      "source_tags": {
+        "name": "Red Pandas",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444851111",
+      "name": "Reindeer",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        87.49049,
+        402.229518
+      ],
+      "outline_xz": [
+        [
+          74.453686,
+          397.487867
+        ],
+        [
+          80.353911,
+          404.589004
+        ],
+        [
+          83.143039,
+          409.038202
+        ],
+        [
+          85.029929,
+          412.601146
+        ],
+        [
+          89.378919,
+          413.217766
+        ],
+        [
+          95.489118,
+          412.2688
+        ],
+        [
+          96.845684,
+          399.870032
+        ],
+        [
+          97.522936,
+          394.382945
+        ],
+        [
+          88.983173,
+          394.404666
+        ],
+        [
+          80.582771,
+          394.179173
+        ],
+        [
+          78.012276,
+          393.020581
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Reindeer",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444847984",
+      "name": "Saki Monkey",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        278.040272,
+        448.856497
+      ],
+      "outline_xz": [
+        [
+          278.652537,
+          453.346008
+        ],
+        [
+          283.302107,
+          450.128851
+        ],
+        [
+          283.600792,
+          444.258606
+        ],
+        [
+          275.515796,
+          441.857896
+        ],
+        [
+          271.887301,
+          447.584144
+        ],
+        [
+          273.903603,
+          450.688522
+        ]
+      ],
+      "source_version": "2",
+      "source_timestamp": "2025-10-26T07:47:35Z",
+      "source_tags": {
+        "name": "Saki Monkey",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444851114",
+      "name": "Sheep",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        48.582491,
+        445.517739
+      ],
+      "outline_xz": [
+        [
+          43.736568,
+          462.40068
+        ],
+        [
+          44.262573,
+          455.291267
+        ],
+        [
+          47.113821,
+          428.221049
+        ],
+        [
+          54.835939,
+          434.645981
+        ],
+        [
+          55.112313,
+          436.332983
+        ],
+        [
+          51.685044,
+          443.947648
+        ],
+        [
+          52.186267,
+          448.134967
+        ],
+        [
+          54.508083,
+          451.568162
+        ],
+        [
+          62.588325,
+          455.627613
+        ],
+        [
+          67.098535,
+          454.583259
+        ],
+        [
+          70.744125,
+          449.469008
+        ],
+        [
+          71.930587,
+          447.479088
+        ],
+        [
+          74.011741,
+          447.08783
+        ],
+        [
+          81.144886,
+          450.695797
+        ],
+        [
+          85.426112,
+          453.094266
+        ],
+        [
+          82.616348,
+          461.344037
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Sheep",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444851110",
+      "name": "Shetland Pony",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        68.465728,
+        377.12669
+      ],
+      "outline_xz": [
+        [
+          74.453686,
+          397.487867
+        ],
+        [
+          78.012276,
+          393.020581
+        ],
+        [
+          74.542217,
+          365.611835
+        ],
+        [
+          76.591758,
+          366.055811
+        ],
+        [
+          78.282108,
+          367.251516
+        ],
+        [
+          81.603975,
+          371.5693
+        ],
+        [
+          84.898099,
+          371.535964
+        ],
+        [
+          85.837696,
+          353.757616
+        ],
+        [
+          84.120412,
+          351.738794
+        ],
+        [
+          76.938057,
+          351.392575
+        ],
+        [
+          71.337139,
+          353.134241
+        ],
+        [
+          65.86197,
+          356.142527
+        ],
+        [
+          59.637155,
+          361.122224
+        ],
+        [
+          60.156108,
+          373.322395
+        ],
+        [
+          61.706715,
+          380.930985
+        ],
+        [
+          63.743073,
+          389.488506
+        ],
+        [
+          67.125472,
+          393.527044
+        ]
+      ],
+      "source_version": "1",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Shetland Pony",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/489165143",
+      "name": "Tigers",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        253.78403,
+        172.294321
+      ],
+      "outline_xz": [
+        [
+          208.214722,
+          170.259179
+        ],
+        [
+          213.809143,
+          180.114275
+        ],
+        [
+          224.919929,
+          185.168356
+        ],
+        [
+          237.062223,
+          189.492685
+        ],
+        [
+          239.309065,
+          187.7185
+        ],
+        [
+          247.240031,
+          191.067862
+        ],
+        [
+          255.616195,
+          189.880015
+        ],
+        [
+          264.280314,
+          184.502627
+        ],
+        [
+          267.691476,
+          189.853803
+        ],
+        [
+          285.775749,
+          182.914684
+        ],
+        [
+          297.875823,
+          174.329464
+        ],
+        [
+          299.455421,
+          164.353044
+        ],
+        [
+          302.451922,
+          155.220733
+        ],
+        [
+          299.923536,
+          150.377722
+        ],
+        [
+          295.735245,
+          151.149763
+        ],
+        [
+          291.555612,
+          152.433606
+        ],
+        [
+          287.009795,
+          152.510538
+        ],
+        [
+          276.849933,
+          151.992441
+        ],
+        [
+          264.950841,
+          152.015699
+        ],
+        [
+          254.641921,
+          152.713179
+        ],
+        [
+          248.007881,
+          153.526548
+        ],
+        [
+          233.854126,
+          154.088685
+        ],
+        [
+          212.519227,
+          155.517864
+        ],
+        [
+          205.890501,
+          157.032234
+        ],
+        [
+          204.21331,
+          161.245239
+        ],
+        [
+          206.240527,
+          167.321006
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-26T08:08:53Z",
+      "source_tags": {
+        "name": "Tigers",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    },
+    {
+      "id": "way/1444845247",
+      "name": "White Rhinos",
+      "category": "zoo",
+      "type": "Mapped animal enclosure",
+      "point_xz": [
+        145.134668,
+        82.399052
+      ],
+      "outline_xz": [
+        [
+          144.601506,
+          149.453796
+        ],
+        [
+          182.245126,
+          148.361451
+        ],
+        [
+          189.004186,
+          144.908389
+        ],
+        [
+          191.716195,
+          139.776404
+        ],
+        [
+          181.293634,
+          112.507407
+        ],
+        [
+          168.311715,
+          89.744535
+        ],
+        [
+          171.612468,
+          75.053569
+        ],
+        [
+          172.055672,
+          73.098431
+        ],
+        [
+          162.981926,
+          70.825543
+        ],
+        [
+          157.350081,
+          66.079402
+        ],
+        [
+          155.86434,
+          60.383982
+        ],
+        [
+          155.89956,
+          55.1303
+        ],
+        [
+          158.53374,
+          49.253977
+        ],
+        [
+          161.827869,
+          46.916787
+        ],
+        [
+          147.921814,
+          24.269644
+        ],
+        [
+          121.581651,
+          20.930552
+        ],
+        [
+          119.995895,
+          97.416433
+        ],
+        [
+          121.24501,
+          134.311615
+        ],
+        [
+          124.953849,
+          134.894488
+        ],
+        [
+          137.676269,
+          130.316881
+        ]
+      ],
+      "source_version": "3",
+      "source_timestamp": "2025-10-29T20:28:10Z",
+      "source_tags": {
+        "name": "White Rhinos",
+        "tourism": "attraction",
+        "zoo": "enclosure"
+      }
+    }
+  ]
+}
