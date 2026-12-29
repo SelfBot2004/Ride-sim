@@ -38,6 +38,7 @@ var operator_modal := false
 var map_panel: PanelContainer
 var map_buttons: Array[Button] = []
 var map_open := false
+var park_map_modal := false
 var stick: TouchStick
 var help_expanded := false
 var _layout_size := Vector2.ZERO
@@ -328,7 +329,7 @@ func _input(event: InputEvent) -> void:
 		if not operator_modal and motion.device != InputEvent.DEVICE_ID_EMULATION and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			apply_look(motion.relative, MOUSE_SENSITIVITY)
 	elif event is InputEventKey:
-		if operator_modal: return # operator panel owns Back/Escape and action keys
+		if operator_modal or park_map_modal: return # active panel owns Back/Escape and action keys
 		var key := event as InputEventKey
 		if key.pressed and not key.echo:
 			match key.keycode:
@@ -395,7 +396,7 @@ func apply_look(change: Vector2, sensitivity: float) -> void:
 	camera.rotation.x = look_pitch
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and map_open and not operator_modal:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and map_open and not operator_modal and not park_map_modal:
 		_close_map()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(stick):
 		if movement_finger != -1:
@@ -448,11 +449,21 @@ func set_operator_modal(open: bool) -> void:
 		_clear_operator_input()
 	operator_button.visible = _operator_available() and not open
 
+func set_park_map_modal(open: bool) -> void:
+	park_map_modal=open
+	map_open=open
+	if open:
+		_clear_operator_input()
+		operator_button.visible=false
+
 func _toggle_map() -> void:
 	if operator_modal:
 		return
 	if map_open:
 		_close_map()
+		return
+	var world:=get_parent()
+	if world.has_method("request_park_map") and bool(world.call("request_park_map")):
 		return
 	map_open = true
 	velocity.x = 0.0
@@ -535,6 +546,12 @@ func _centre_map(safe: Vector4) -> void:
 	)
 
 func _close_map() -> void:
+	if park_map_modal:
+		park_map_modal=false
+		map_open=false
+		var world:=get_parent()
+		if world.has_method("close_park_map"):world.call("close_park_map")
+		return
 	map_open = false
 	map_buttons.clear()
 	touch_button_ids.clear()

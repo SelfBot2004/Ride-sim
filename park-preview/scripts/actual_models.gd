@@ -56,7 +56,15 @@ func _process(delta: float) -> void:
 		var status:=ResourceLoader.load_threaded_get_status(path)
 		if status==ResourceLoader.THREAD_LOAD_LOADED:
 			var resource:=ResourceLoader.load_threaded_get(path)
-			_instantiate(_pending,resource)
+			# A fast-travel target can change during an asynchronous import. Do not
+			# instantiate an old zone after the player has left its actual bounds.
+			var current:=get_parent().get_node_or_null("Player") as Node3D
+			var still_near:=true
+			if current!=null:
+				var at0:=Vector2(current.global_position.x,current.global_position.z)
+				still_near=distance_to_box(at0,_pending["bounds_rect"])<=UNLOAD_DISTANCE
+			if still_near: _instantiate(_pending,resource)
+			else: print("ACTUAL_MODEL_SKIPPED_STALE ",_pending["id"])
 			_pending={}
 		elif status==ResourceLoader.THREAD_LOAD_FAILED or status==ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			missing_model_ids.append(str(_pending["id"]))

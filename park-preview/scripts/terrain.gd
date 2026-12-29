@@ -17,7 +17,7 @@ var near_triangles: int = 0
 var mid_triangles: int = 0
 var far_triangles: int = 0
 var terrain_ready: bool = false
-var _material: StandardMaterial3D
+var _material: Material
 
 func _ready() -> void:
 	if terrain_ready:
@@ -25,10 +25,7 @@ func _ready() -> void:
 	if not _load_height_grid():
 		push_error("Terrain: invalid or missing source height grid. No geometry created.")
 		return
-	_material = StandardMaterial3D.new()
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 1.0
-	_material.albedo_color = Color.WHITE
+	_material = preload("res://scripts/authored_ground.gd").create_material()
 	for z0: int in range(0, depth - 1, CHUNK_CELLS):
 		for x0: int in range(0, width - 1, CHUNK_CELLS):
 			_build_chunk(x0, z0, mini(CHUNK_CELLS, width - 1 - x0), mini(CHUNK_CELLS, depth - 1 - z0))
@@ -165,7 +162,7 @@ func _build_chunk(x0: int,z0: int,cw: int,cd: int) -> void:
 	var n: int=stride*(cd+1)
 	var verts:=PackedVector3Array();verts.resize(n)
 	var norms:=PackedVector3Array();norms.resize(n)
-	var colors:=PackedColorArray();colors.resize(n)
+	var tangents:=PackedFloat32Array();tangents.resize(n*4)
 	var collision_heights:=PackedFloat32Array();collision_heights.resize(n)
 	for iz: int in range(cd+1):
 		for ix: int in range(cw+1):
@@ -177,17 +174,15 @@ func _build_chunk(x0: int,z0: int,cw: int,cd: int) -> void:
 			var dx: float=(_h(mini(gx+1,width-1),gz)-_h(maxi(gx-1,0),gz))/((mini(gx+1,width-1)-maxi(gx-1,0))*spacing)
 			var dz: float=(_h(gx,mini(gz+1,depth-1))-_h(gx,maxi(gz-1,0)))/((mini(gz+1,depth-1)-maxi(gz-1,0))*spacing)
 			norms[k]=Vector3(-dx,1.0,-dz).normalized()
-			# Low-cost coherent grass/slope variation, not surveyed vegetation.
-			var wave: float=0.5+0.5*sin(gx*0.071+sin(gz*0.052))*cos(gz*0.089)
-			var grass: Color=Color(0.255,0.34,0.17).lerp(Color(0.40,0.47,0.26),wave)
-			colors[k]=grass.lerp(Color(0.43,0.39,0.26),clampf((1.0-norms[k].y)*2.5,0.0,0.7))
+			var tangent:Vector3=Vector3(1.0,dx,0.0).normalized()
+			tangents[k*4]=tangent.x;tangents[k*4+1]=tangent.y;tangents[k*4+2]=tangent.z;tangents[k*4+3]=-1.0
 	var near: PackedInt32Array=_dense_indices(cw,cd)
 	var mid: PackedInt32Array=_lod_indices(cw,cd,2)
 	var far: PackedInt32Array=_lod_indices(cw,cd,4)
 	var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=verts
 	arrays[Mesh.ARRAY_NORMAL]=norms
-	arrays[Mesh.ARRAY_COLOR]=colors
+	arrays[Mesh.ARRAY_TANGENT]=tangents
 	arrays[Mesh.ARRAY_INDEX]=near
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{4.0:mid,12.0:far})

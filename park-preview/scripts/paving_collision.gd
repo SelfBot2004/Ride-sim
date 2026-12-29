@@ -25,7 +25,12 @@ func _ready() -> void:
 	if md.get("origin_bng_odn_m")!=ground.get("origin_bng_odn_m") or manifest.get("origin")!=ground.get("origin_bng_odn_m"):return
 	var matches:Dictionary={}
 	for row: Variant in manifest.get("models",[]):
-		if row is Dictionary and md.get("source_hashes",{}).has(row.get("id")) and md["source_hashes"][row["id"]]==row.get("asset_sha256"):matches[row["id"]]=true
+		if not row is Dictionary or not md.get("source_hashes",{}).has(row.get("id")): continue
+		var id: String=row["id"]
+		if md["source_hashes"][id]==row.get("asset_sha256"): matches[id]=true
+		elif md.get("visual_hashes",{}).get(id)==row.get("asset_sha256"):
+			var remap: Dictionary=row.get("spatial_remap",{})
+			if remap.get("source_sha256")==md["source_hashes"][id] and remap.get("verified_exact_topology_and_nonposition_attributes")==true and float(remap.get("world_roundtrip_max_m",1.0))<=0.000031: matches[id]=true
 	if not matches.has("paving") or not matches.has("hub_context"):return
 	raw=FileAccess.get_file_as_bytes(DATA)
 	var sha:=HashingContext.new();sha.start(HashingContext.HASH_SHA256);sha.update(raw)

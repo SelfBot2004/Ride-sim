@@ -11,6 +11,7 @@ var spawn: Vector3
 var boot_complete := false
 var navigator_controller: Node
 var navigator_panel: Node
+var park_map_panel: Node
 
 func _ready() -> void:
 	environment_setup()
@@ -174,3 +175,20 @@ func preview_destinations() -> Array[Dictionary]:
 		if p.is_finite():
 			result.append({"name":entry["name"],"position":p})
 	return result
+
+
+## The actual authored-source overview, not a visitor navigation claim.
+func request_park_map() -> bool:
+	if not FileAccess.file_exists("res://data/park_map_data.json") or not is_instance_valid(player): return false
+	if not is_instance_valid(park_map_panel):
+		var script:=load("res://scripts/park_map_panel.gd") as Script
+		if script==null:return false
+		park_map_panel=CanvasLayer.new()
+		park_map_panel.set_script(script)
+		add_child(park_map_panel)
+	park_map_panel.open_panel(layers["ActualModels"],terrain,player,spawn)
+	return true
+
+func close_park_map() -> void:
+	if is_instance_valid(park_map_panel):
+		park_map_panel.close_panel()

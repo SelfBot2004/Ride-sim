@@ -18,7 +18,11 @@ func _ready() -> void:
 	if md.get("schema")!=1 or md.get("model_id")!="fences" or md.get("format")!="float32-le-world-triangle-xyz": return
 	var matches:=false
 	for row: Variant in manifest.get("models",[]):
-		if row is Dictionary and row.get("id")=="fences" and row.get("asset_sha256")==md.get("source_sha256"): matches=true
+		if not row is Dictionary or row.get("id")!="fences": continue
+		if row.get("asset_sha256")==md.get("source_sha256"): matches=true
+		elif md.get("visual_sha256")==row.get("asset_sha256"):
+			var remap: Dictionary=row.get("spatial_remap",{})
+			matches=remap.get("source_sha256")==md.get("source_sha256") and remap.get("verified_exact_topology_and_nonposition_attributes")==true and float(remap.get("world_roundtrip_max_m",1.0))<=0.000031
 	if not matches or not FileAccess.file_exists(DATA): return
 	raw=FileAccess.get_file_as_bytes(DATA)
 	var sha:=HashingContext.new()
