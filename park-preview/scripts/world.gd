@@ -260,7 +260,10 @@ func close_navigator_guide() -> void:
 		navigator_guide.close_guide()
 
 
-func request_hub_walk_guide() -> bool:
+func request_hub_cliff_walk_guide()->bool:
+	return request_hub_walk_guide(true)
+
+func request_hub_walk_guide(cliff_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(hub_walk_guide):
@@ -272,6 +275,7 @@ func request_hub_walk_guide() -> bool:
 		hub_walk_guide.closed.connect(_refresh_guide_modal)
 	close_navigator_guide()
 	close_entrance_walk_guide()
+	hub_walk_guide.cliff_mode=cliff_mode
 	hub_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not hub_walk_guide.route_valid:
 		hub_walk_guide.close_guide()

@@ -2,7 +2,7 @@ extends SceneTree
 func _initialize()->void: call_deferred("run")
 func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
- var source_hash:="f27a4807ae9c66a2a8ee3cc17583298063021ff58eaee5aac210340815b8b68f"
+ var source_hash:="461f624e8a8dd1651ceb3d6257d47cb2884470c2845cf6b8027117e256ac9621"
  var matched:=false
  for row:Dictionary in manifest.models:
   if row.id=="hub_f1":matched=row.asset_sha256==source_hash
