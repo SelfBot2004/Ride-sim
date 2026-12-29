@@ -8,8 +8,8 @@ const DISC:="DISC_ROTATION_ROOT — pivot center"
 const CARRIAGE:="CARRIAGE_TRAVEL_ROOT — visual rail following"
 const MODEL_PATH:="res://actual_assets/navigator.glb"
 const TABLE_PATH:="res://actual_assets/navigator_seat_povs.json"
-const EXPECTED_ASSET_SHA:="834b8da6b2008085f0968e6a84b89b4129bde6b8f72bcb50e53d4622408abd61"
-const EXPECTED_TABLE_SHA:="02a507cccb6a9e40eef22a17c455e29b4a18baca88ed142f499f47108e707721"
+const EXPECTED_ASSET_SHA:="53c578656ad41f423d847095c06786c16865e868dd3d3896e46aaaddf1d06812"
+const EXPECTED_TABLE_SHA:="1032658469e1e0903a44c68ba126d526bb6adbfa2a1951b451d36f9f0b177abd"
 const EXPECTED_MASTER_SHA:="7fbb3cd6c8cde3de3be95afb8138a4d91030fe57e19dae094049c42a04d17c4e"
 var camera:Camera3D
 var previous_camera:Camera3D

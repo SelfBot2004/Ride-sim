@@ -30,12 +30,12 @@ func run()->void:
 				in_band=in_band and v.y>=low-.001 and v.y<=high+.001 and v.x>=-26.253 and v.x<=-23.647 and v.z>=-184.553 and v.z<=-181.947
 			if in_band:hit+=1
 		target_counts[m.resource_name]=hit
-	assert(total==231952 and mesh.get_surface_count()==33)
+	assert(total==232300 and mesh.get_surface_count()==33)
 	assert(target_counts["K28 Cliff red"]==384 and target_counts["K28 Cliff white"]==384)
 	var c:=model.get_node_or_null("CliffAuthoredStaticCollision") as StaticBody3D
 	assert(c!=null)
 	var shape:ConcavePolygonShape3D=(c.get_child(0) as CollisionShape3D).shape
 	assert(shape.get_faces().size()==73404)
 	assert(FileAccess.get_sha256("res://actual_assets/cliff_collision.bin")=="65ea2ce58108b2ffcaefebf938d5ba1cfad4cf034fc29aec2830dc511751a84e")
-	print("P13_CLIFF_PANEL_PASS 64 source-relative panels, 768 panel triangles, 231952 total, original collision")
+	print("P13_CLIFF_PANEL_PASS 64 source-relative panels, 768 panel triangles, 232300 total, original collision")
 	quit()

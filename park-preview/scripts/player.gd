@@ -36,6 +36,7 @@ var map_button: Button
 var quality_button: Button
 var menu_button: Button
 var operator_button: Button
+var underpass_button: Button
 var operator_modal := false
 var map_panel: PanelContainer
 var map_buttons: Array[Button] = []
@@ -165,6 +166,8 @@ func _build_hud() -> void:
 		menu_button = _make_button("MENU", _request_menu)
 	operator_button = _make_button("OPERATOR", _request_operator)
 	operator_button.visible = _operator_available()
+	underpass_button = _make_button("UNDERPASS", _request_underpass)
+	underpass_button.hide()
 
 func _make_button(caption: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -267,6 +270,9 @@ func layout_hud_for(view: Vector2, safe: Vector4) -> void:
 	operator_button.position = Vector2(opx, opy)
 	operator_button.size = Vector2(opw, bh)
 	operator_button.add_theme_font_size_override("font_size", maxi(12, roundi(15.0 * ui_scale)))
+	underpass_button.position=operator_button.position
+	underpass_button.size=operator_button.size
+	underpass_button.add_theme_font_size_override("font_size",maxi(12,roundi(14.0*ui_scale)))
 	stick.radius = _joystick_radius
 	if movement_finger < 0:
 		stick.centre = Vector2(safe.x + inset + _joystick_radius, view.y - safe.w - inset - _joystick_radius)
@@ -298,6 +304,8 @@ func _button_at(p: Vector2) -> Button:
 		return menu_button
 	if not map_open and is_instance_valid(operator_button) and operator_button.visible and not operator_button.disabled and operator_button.get_global_rect().has_point(p):
 		return operator_button
+	if not map_open and is_instance_valid(underpass_button) and underpass_button.visible and underpass_button.get_global_rect().has_point(p):
+		return underpass_button
 	for button in (map_buttons if map_open else action_buttons):
 		if is_instance_valid(button) and not button.disabled and button.get_global_rect().has_point(p):
 			return button
@@ -442,6 +450,10 @@ func _toggle_help() -> void:
 	_layout_hud()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
+func _request_underpass()->void:
+	if get_parent().has_method("request_underpass_walk_guide") and bool(get_parent().call("request_underpass_walk_guide")):
+		underpass_button.hide()
+
 func _operator_available() -> bool:
 	var world := get_parent()
 	if not is_instance_valid(world) or not world.has_method("request_operator"):
@@ -487,6 +499,7 @@ func set_operator_modal(open: bool) -> void:
 			_close_map()
 		_clear_operator_input()
 	operator_button.visible = _operator_available() and not open
+	underpass_button.hide()
 
 func set_park_map_modal(open: bool) -> void:
 	park_map_modal=open
@@ -494,6 +507,7 @@ func set_park_map_modal(open: bool) -> void:
 	if open:
 		_clear_operator_input()
 		operator_button.visible=false
+		underpass_button.hide()
 
 func _toggle_map() -> void:
 	if operator_modal:
@@ -607,6 +621,7 @@ func teleport_destination(target: Vector3) -> bool:
 		end_touch(movement_finger)
 	if look_finger != -1:
 		end_touch(look_finger)
+	if get_parent().has_method("close_underpass_walk_guide"):get_parent().call("close_underpass_walk_guide")
 	if get_parent().has_method("close_hub_walk_guide"):get_parent().call("close_hub_walk_guide")
 	if get_parent().has_method("close_entrance_walk_guide"):get_parent().call("close_entrance_walk_guide")
 	position = Vector3(target.x, ground + 0.15, target.z)
@@ -617,6 +632,7 @@ func teleport_destination(target: Vector3) -> bool:
 	return true
 
 func _reset_spawn() -> void:
+	if get_parent().has_method("close_underpass_walk_guide"):get_parent().call("close_underpass_walk_guide")
 	if get_parent().has_method("close_hub_walk_guide"):get_parent().call("close_hub_walk_guide")
 	if get_parent().has_method("close_entrance_walk_guide"):get_parent().call("close_entrance_walk_guide")
 	if get_parent().has_method("close_navigator_guide"):get_parent().call("close_navigator_guide")
@@ -644,6 +660,7 @@ func _physics_process(delta: float) -> void:
 	if _frame_clock >= 0.25:
 		_frame_clock = 0.0
 		operator_button.visible = _operator_available() and not operator_modal and not map_open
+		if is_instance_valid(underpass_button):underpass_button.visible=not operator_button.visible and get_parent().has_method("underpass_walk_available") and bool(get_parent().call("underpass_walk_available"))
 		if is_instance_valid(menu_button):menu_button.visible=not operator_modal and not map_open
 	var keyboard := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
