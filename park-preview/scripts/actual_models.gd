@@ -1,6 +1,8 @@
 extends Node3D
 ## Loads only allow-listed existing authored real-park model exports.
 ## Missing models remain absent. No placeholder generation.
+signal model_loaded(id: String, node: Node3D)
+signal model_unloading(id: String, node: Node3D)
 const MANIFEST := "res://actual_assets/manifest.json"
 const LOAD_DISTANCE := 115.0
 const UNLOAD_DISTANCE := 165.0
@@ -112,10 +114,12 @@ func _instantiate(row: Dictionary, res: Resource) -> void:
 	model_mesh_counts[id]=n
 	loaded_model_ids.append(id)
 	model_nodes[id]=inst
+	model_loaded.emit(id,inst)
 	print("ACTUAL_MODEL_LOADED ",id," meshes=",n)
 
 func _unload(id: String) -> void:
 	if not model_nodes.has(id):return
+	model_unloading.emit(id,model_nodes[id])
 	model_nodes[id].queue_free()
 	model_nodes.erase(id)
 	mesh_instances-=int(model_mesh_counts.get(id,0))

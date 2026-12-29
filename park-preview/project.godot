@@ -4,8 +4,9 @@ config_version=5
 [application]
 config/name="Flamingo Land Ride Simulator | Park Preview"
 run/main_scene="res://main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.8","GL Compatibility")
-config/description="Unofficial provisional park exploration. Mapped references and placeholder geometry; not a representation of actual walkable access."
+config/description="Unofficial provisional park exploration. Surveyed terrain and authored actual-recreation geometry; not a representation of actual walkable access."
 config/icon="res://icon.svg"
 
 [display]

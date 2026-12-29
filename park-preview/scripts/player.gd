@@ -60,6 +60,7 @@ func _ready() -> void:
 	spawn_position = position
 	spawn_yaw = rotation.y
 	terrain = get_parent().get_node_or_null("Terrain")
+	collision_mask = 3 # terrain and authored fence collision
 	floor_snap_length = 0.30
 	floor_max_angle = deg_to_rad(48.0)
 	floor_stop_on_slope = true
@@ -327,6 +328,7 @@ func _input(event: InputEvent) -> void:
 		if not operator_modal and motion.device != InputEvent.DEVICE_ID_EMULATION and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			apply_look(motion.relative, MOUSE_SENSITIVITY)
 	elif event is InputEventKey:
+		if operator_modal: return # operator panel owns Back/Escape and action keys
 		var key := event as InputEventKey
 		if key.pressed and not key.echo:
 			match key.keycode:
@@ -393,6 +395,8 @@ func apply_look(change: Vector2, sensitivity: float) -> void:
 	camera.rotation.x = look_pitch
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and map_open and not operator_modal:
+		_close_map()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(stick):
 		if movement_finger != -1:
 			end_touch(movement_finger)

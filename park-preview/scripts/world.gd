@@ -9,6 +9,8 @@ var player: CharacterBody3D
 var layers: Dictionary = {}
 var spawn: Vector3
 var boot_complete := false
+var navigator_controller: Node
+var navigator_panel: Node
 
 func _ready() -> void:
 	environment_setup()
@@ -18,9 +20,14 @@ func _ready() -> void:
 		return
 	# User's latest direction: actual authored assets only. P01 generic layers are retained
 	# as historical source, but are not instantiated in this build.
-	if _add_layer("ActualModels", "res://scripts/actual_models.gd") == null:
+	var actual:=_add_layer("ActualModels", "res://scripts/actual_models.gd")
+	if actual == null:
 		push_error("Actual model loader failed")
 		return
+	actual.model_loaded.connect(_model_loaded)
+	actual.model_unloading.connect(_model_unloading)
+	_add_layer("FenceCollision", "res://scripts/fence_collision.gd")
+	_add_layer("PavingCollision", "res://scripts/paving_collision.gd")
 	var h: float = terrain.call("height_at",START_XZ.x,START_XZ.y)
 	if not is_finite(h):
 		push_error("Spawn has no valid terrain")
@@ -84,13 +91,65 @@ func environment_setup() -> void:
 	sun.directional_shadow_max_distance=80.0
 	add_child(sun)
 
-## Game-only exploration helper: actual mapped ground, not real pedestrian access.
-# No operating ride is enabled in this art-integration build.
+## Actual authored Navigator visual controller, never real park operating logic.
+func _model_loaded(id: String, node: Node3D) -> void:
+	var paving: Node=layers.get("PavingCollision")
+	if is_instance_valid(paving): paving.set_model_active(id,true)
+	if id=="fences": layers["FenceCollision"].set_model_active(true)
+	if id=="cliff" and FileAccess.file_exists("res://actual_assets/cliff_collision.bin"):
+		var cliff_result:=preload("res://scripts/cliff_collision_loader.gd").install(node,"res://actual_assets/cliff_collision.bin")
+		print("CLIFF_STATIC_COLLISION ",cliff_result)
+	if id=="hub_f1" and FileAccess.file_exists("res://actual_assets/hub_collision_default.json"):
+		var hub_result:=preload("res://scripts/hub_collision.gd").build(node,"res://actual_assets/hub_collision_default.json")
+		print("HUB_STATIC_COLLISION ",hub_result)
+	if id!="navigator": return
+	if FileAccess.file_exists("res://actual_assets/navigator_collision.bin"):
+		var nav_result:=preload("res://scripts/navigator_collision_loader.gd").install(node,"res://actual_assets/navigator_collision.bin","res://actual_assets/navigator_collision.json")
+		print("NAVIGATOR_STATIC_COLLISION ",nav_result.get("ok")," triangles=",nav_result.get("triangle_count",0))
+	var controller:=Node.new()
+	controller.set_script(preload("res://scripts/navigator_controller.gd"))
+	node.add_child(controller)
+	if not controller.bind_to(node):
+		push_warning("Navigator visual operation unavailable: "+str(controller.get_snapshot().get("error")))
+		controller.queue_free()
+		return
+	navigator_controller=controller
+	print("NAVIGATOR_GAME_CONTROLLER_READY")
+
+func _model_unloading(id: String, _node: Node3D) -> void:
+	var paving: Node=layers.get("PavingCollision")
+	if is_instance_valid(paving): paving.set_model_active(id,false)
+	if id=="fences": layers["FenceCollision"].set_model_active(false)
+	if id!="navigator": return
+	if is_instance_valid(navigator_panel):
+		navigator_panel.close_panel()
+		navigator_panel.queue_free()
+		navigator_panel=null
+	if is_instance_valid(player): player.set_operator_modal(false)
+	navigator_controller=null
+
 func operator_available() -> bool:
-	return false
+	if not is_instance_valid(navigator_controller) or not is_instance_valid(player): return false
+	# Candidate ride vicinity, not a claim of an authentic public operating point.
+	var at:=Vector2(player.global_position.x,player.global_position.z)
+	var booth:=Vector2(-34.080966,-52.944269) # actual authored booth base centre
+	return at.distance_to(booth)<=10.0
 
 func request_operator() -> void:
-	pass
+	if not operator_available(): return
+	if not is_instance_valid(navigator_panel):
+		navigator_panel=CanvasLayer.new()
+		navigator_panel.set_script(preload("res://scripts/navigator_operator_panel.gd"))
+		add_child(navigator_panel)
+	# Aim at the centre of the existing artwork so the operator sees movement.
+	# This is a game camera convenience, not a real booth sightline reconstruction.
+	var target := Vector3(-26.509755,6.705104,-50.717229)
+	var direction: Vector3 = target - player.camera.global_position
+	if direction.length_squared()>0.01:
+		player.rotation.y=atan2(-direction.x,-direction.z)-deg_to_rad(7.0)
+		player.look_pitch=clampf(atan2(direction.y,Vector2(direction.x,direction.z).length()),-1.45,1.45)
+		player.camera.rotation.x=player.look_pitch
+	navigator_panel.open_panel(navigator_controller,player)
 
 func ground_spawn(xz: Vector2) -> Vector3:
 	if terrain==null:
