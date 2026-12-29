@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned:=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="578ecf900513d0bb64754117b4bdda8079061ed7d81a7af55531422caf6ff728" and row.metrics.triangles==283323
+  if row.id=="hub_f1":pinned=row.asset_sha256=="f27a4807ae9c66a2a8ee3cc17583298063021ff58eaee5aac210340815b8b68f" and row.metrics.triangles==283659
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -28,7 +28,7 @@ func run()->void:
     meshtris=count
     assert(mat.metallic>0.5 and mat.roughness>0.5)
     for p in a[Mesh.ARRAY_VERTEX]:assert(p.is_finite())
- assert(mesh_count==12 and triangles==283323 and surface_count==136 and meshtris==7492 and coarse_tris==64)
+ assert(mesh_count==12 and triangles==283659 and surface_count==137 and meshtris==7492 and coarse_tris==64)
  print("P21_F1_QUEUE_MESH_PASS",mesh_count," meshes ",triangles," tris ",meshtris," new wire-panel tris")
  node.free()
  quit()

@@ -377,6 +377,7 @@ func _read_map() -> void:
 	_attach_context_relief(parsed)
 	_attach_holiday_relief()
 	_attach_holiday_network()
+	_attach_park_network_completion()
 	_attach_saki_lake()
 	_attach_east_pond()
 	_attach_mapped_water_edges()
@@ -691,6 +692,67 @@ func _attach_holiday_network()->void:
 	canvas.holiday_foot_lines=foot
 	canvas.holiday_service_lines=service
 	print("HOLIDAY_NETWORK_READY 53 OSM map-only ways; no public access or walkability claim")
+
+## P23 mapped network completion: source geometry only; never appends a playable route.
+func _attach_park_network_completion()->void:
+	if not is_instance_valid(terrain) or canvas.holiday_service_lines.size()!=736:return
+	var path:="res://data/park_network_completion.json"
+	var hol:="res://data/holiday_network.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="e6fef3f845a5b2100babe226b390e114b9cb79cdfaec3212e2f35fde9500a0e6":return
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
+	if not FileAccess.file_exists(hol) or FileAccess.get_sha256(hol)!=d.get("holiday_network_sha256") or FileAccess.get_sha256(data_path)!=d.get("base_map_sha256"):return
+	var rows:Array[Dictionary]=canvas.paths.duplicate(true)
+	var ids:Dictionary={}
+	for i:int in rows.size():
+		ids[str(rows[i].get("id"))]=i
+	var n_new:=0
+	var n_extended:=0
+	var delta:=0.0
+	var seen:Dictionary={}
+	for raw:Variant in d.get("records",[]):
+		if not raw is Dictionary or seen.has(raw.get("id")) or raw.get("action") not in ["new","extend_existing"]:return
+		var id:="way/"+str(raw.id)
+		var points:=PackedVector2Array()
+		for v:Variant in raw.get("points",[]):
+			if not v is Array or v.size()!=2:return
+			var q:=Vector2(float(v[0]),float(v[1]))
+			if not q.is_finite() or not is_finite(float(terrain.call("height_at",q.x,q.y))):return
+			points.append(q)
+		if points.size()<2:return
+		var length:=0.0
+		for i:int in range(points.size()-1):
+			var a:Vector2=points[i]
+			var b:Vector2=points[i+1]
+			length+=a.distance_to(b)
+			var n:=maxi(1,ceili(a.distance_to(b)/2.0))
+			for k:int in range(n+1):
+				var q:=a.lerp(b,float(k)/n)
+				if not is_finite(float(terrain.call("height_at",q.x,q.y))):return
+		if absf(length-float(raw.length_m))>.01:return
+		if raw.action=="extend_existing":
+			if not ids.has(id) or not raw.get("old_points") is Array:return
+			var old:Dictionary=rows[int(ids[id])]
+			var prior:PackedVector2Array=old.points
+			if prior.size()!=raw.old_points.size() or old.kind!=raw.kind:return
+			var prior_len:=0.0
+			for k:int in prior.size():
+				var v:Variant=raw.old_points[k]
+				if not v is Array or v.size()!=2 or prior[k]!=Vector2(float(v[0]),float(v[1])):return
+				if k>0:prior_len+=prior[k].distance_to(prior[k-1])
+			if absf((length-prior_len)-float(raw.added_m))>.015:return
+			old.points=points
+			rows[int(ids[id])]=old
+			n_extended+=1
+		else:
+			if ids.has(id) or raw.kind!="path_unverified":return
+			rows.append({"id":id,"kind":raw.kind,"access":"unverified","points":points})
+			n_new+=1
+		delta+=float(raw.added_m)
+		seen[raw.id]=true
+	if n_new!=10 or n_extended!=3 or absf(delta-880.8729721846877)>.001:return
+	canvas.paths=rows
+	print("PARK_NETWORK_COMPLETION_READY 10 mapped footways, 3 exact restored source junction lines; map only")
 
 func _holiday_contains(p:Vector2)->bool:
 	for row:Dictionary in canvas.holiday_reliefs:

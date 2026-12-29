@@ -27,7 +27,7 @@ func _initialize()->void:
  var found:=false
  for row:Dictionary in manifest.models:
   if row.id=="navigator":
-   assert(row.asset_sha256=="136651bffdd4892d4af7a4301beb1f10d8b6b6c09ce435270440dacbf1b3f5e4")
+   assert(row.asset_sha256=="c7ac93c772f8fb0bf0fba94a1a6a92dc370149651ee616538c018ee9f7570f65")
    found=true
  assert(found)
  print("P21_NAVIGATOR_TIMBER_PASS ",tris," tris, ",surfaces," surfaces; ",details)

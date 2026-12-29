@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pin=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pin=row.asset_sha256=="578ecf900513d0bb64754117b4bdda8079061ed7d81a7af55531422caf6ff728" and row.metrics.triangles==283323
+  if row.id=="hub_f1":pin=row.asset_sha256=="f27a4807ae9c66a2a8ee3cc17583298063021ff58eaee5aac210340815b8b68f" and row.metrics.triangles==283659
  assert(pin)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -24,7 +24,7 @@ func run()->void:
     additions[mat.resource_name]=count
     assert(mat.metallic>.3 and mat.roughness>.5)
     for p in a[Mesh.ARRAY_VERTEX]:assert(p.is_finite())
- assert(meshes==12 and surfaces==136 and tris==283323)
+ assert(meshes==12 and surfaces==137 and tris==283659)
  assert(additions.size()==2 and additions.get("P22 F1 observed grey portal shutter slats visual")==48 and additions.get("P22 F1 observed dark shutter groove visual")==16)
  print("P22_F1_PORTAL_SHUTTER_PASS ",meshes," meshes ",tris," triangles ",additions)
  rootnode.free()

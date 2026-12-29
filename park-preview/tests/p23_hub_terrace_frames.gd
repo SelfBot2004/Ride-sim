@@ -1,0 +1,30 @@
+extends SceneTree
+func _initialize()->void:call_deferred("run")
+func run()->void:
+ assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
+ var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+ var pinned=false
+ for row:Dictionary in manifest.models:
+  if row.id=="hub_f1":pinned=row.asset_sha256=="f27a4807ae9c66a2a8ee3cc17583298063021ff58eaee5aac210340815b8b68f" and row.metrics.triangles==283659
+ assert(pinned)
+ var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
+ assert(ps!=null)
+ var n=ps.instantiate()
+ var meshes=0;var triangles=0;var surfaces=0;var frames=0;var original=0
+ for m in n.find_children("*","MeshInstance3D",true,false):
+  meshes+=1
+  for s in m.mesh.get_surface_count():
+   surfaces+=1
+   var a=m.mesh.surface_get_arrays(s)
+   var count=a[Mesh.ARRAY_INDEX].size()/3
+   triangles+=count
+   var mat=m.mesh.surface_get_material(s)
+   if mat.resource_name=="Hub warm café terrace art":original+=count
+   if mat.resource_name=="P23 Hub observed black terrace barrier frame visual":
+    frames+=count
+    assert(mat.metallic>.4 and mat.roughness>.5)
+    for p in a[Mesh.ARRAY_VERTEX]:assert(p.is_finite())
+ assert(meshes==12 and surfaces==137 and triangles==283659 and frames==336 and original==36)
+ print("P23_HUB_TERRACE_FRAMES_PASS ",meshes," meshes ",triangles," tris ",frames," frame tris; ",original," exact existing panel tris")
+ n.free()
+ quit()

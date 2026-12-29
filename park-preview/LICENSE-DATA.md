@@ -14,3 +14,5 @@ P14 mapped giraffe enclosure barn footprint and roof: contains Ordnance Survey d
 P21 Holiday Village bare-earth extension: Contains Environment Agency information © Environment Agency and/or database right, Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). EA 2022 Composite DTM 1m, SE78se, P_10747 native survey dated 18 April 2021. Caravan outlines, mapped roads/paths and Swoosh polygon: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Source provenance in private data manifests.
 
 P22 mapped water edges: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); source provenance and evaluation in private data manifest.
+
+P23 mapped path lines: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); exact source OSM geometry and audit in private data manifest.

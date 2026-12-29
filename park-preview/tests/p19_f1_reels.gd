@@ -2,7 +2,7 @@ extends SceneTree
 func _initialize()->void: call_deferred("run")
 func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
- var source_hash:="578ecf900513d0bb64754117b4bdda8079061ed7d81a7af55531422caf6ff728"
+ var source_hash:="f27a4807ae9c66a2a8ee3cc17583298063021ff58eaee5aac210340815b8b68f"
  var matched:=false
  for row:Dictionary in manifest.models:
   if row.id=="hub_f1":matched=row.asset_sha256==source_hash
@@ -30,7 +30,7 @@ func run()->void:
       var p:Vector3=v[f[i+m]]
       ok=ok and abs(p.x-cx)<.07 and p.y>=-2.14 and p.y<=-1.85 and abs(p.z-.495)<.12
      if ok:boxes[k]+=1
- assert(tris==283323 and orange==516 and boxes==[172,172,172])
+ assert(tris==283659 and orange==516 and boxes==[172,172,172])
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  print("P19_F1_REELS_PASS ",tris," tris, 3 orange housings ",boxes," source collision unchanged")
  quit()
