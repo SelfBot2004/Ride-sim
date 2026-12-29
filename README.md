@@ -29,3 +29,6 @@ The broader roster, including Little Monsters and the historical coasters, is tr
 - `node test.js`
 - Android: JDK 17, Android SDK 35, Gradle 8.9; `gradle :app:assembleDebug`.
 - GitHub Actions packages the debug-signed APK. No private signing keys are used. For an existing Android installation, only install an update with a compatible signing identity. This is not a Play Store release.
+
+## Current Flamingo Land development
+The [production baseline](docs/park-production/PRODUCTION_BASELINE.md) records the active development branch, current survey and authoring status, Grok measurement handoff, mobile quality budgets and historical ride variant gates. The full visual park and Android streaming are not yet released.

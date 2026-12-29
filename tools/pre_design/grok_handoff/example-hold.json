@@ -1,0 +1,76 @@
+{
+  "schema_version": "ride-sim-measurement-v1",
+  "report_id": "example-hold",
+  "dataset_kind": "synthetic_test",
+  "park": "Flamingo Land Resort",
+  "subject": "FORMAT EXAMPLE ONLY; not real measurements",
+  "epoch": {
+    "label": "unknown",
+    "start_date": null,
+    "end_date": null,
+    "status": "unknown",
+    "note": "No source has been reviewed for this example."
+  },
+  "frame": {
+    "crs": "EPSG:27700",
+    "vertical_datum": "Ordnance Datum Newlyn",
+    "origin_bng_odn_m": [
+      477811.6840217991,
+      480005.8051896143,
+      23.0
+    ],
+    "axes": [
+      "east",
+      "north",
+      "up"
+    ]
+  },
+  "sources": [],
+  "components": [
+    {
+      "id": "example.component",
+      "name": "Example ride component",
+      "category": "other",
+      "existing_model_object": null,
+      "critical": true,
+      "epoch_label": "unknown",
+      "notes": "Placeholder only"
+    }
+  ],
+  "cameras": [],
+  "landmarks": [],
+  "observations": [],
+  "measurements": [
+    {
+      "id": "example.width",
+      "component_id": "example.component",
+      "label": "width",
+      "kind": "dimension",
+      "unit": "m",
+      "frame": "NONE",
+      "anchor_id": null,
+      "value": null,
+      "uncertainty_95": null,
+      "uncertainty_unit": "unknown",
+      "status": "HOLD",
+      "method": "unknown",
+      "source_ids": [],
+      "landmark_ids": [],
+      "camera_ids": [],
+      "basis": "Missing reference evidence.",
+      "unresolved": [
+        "Find verified source."
+      ],
+      "max_accepted_uncertainty_95": null,
+      "tolerance_basis": "Not set; missing reference evidence.",
+      "metric_scale_verified": false,
+      "georegistered": false,
+      "max_holdout_reprojection_px": null,
+      "metric_scale_evidence_ids": [],
+      "georegistration_evidence_ids": []
+    }
+  ],
+  "unresolved": [
+    "Example is not a real ride record."
+  ]
+}

@@ -1,0 +1,922 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "ride-sim-measurement-v1"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "dataset_kind": {
+      "enum": [
+        "real_reference",
+        "synthetic_test"
+      ]
+    },
+    "park": {
+      "const": "Flamingo Land Resort"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "label",
+        "start_date",
+        "end_date",
+        "status",
+        "note"
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "const": "EPSG:27700"
+        },
+        "vertical_datum": {
+          "const": "Ordnance Datum Newlyn"
+        },
+        "origin_bng_odn_m": {
+          "const": [
+            477811.6840217991,
+            480005.8051896143,
+            23.0
+          ]
+        },
+        "axes": {
+          "const": [
+            "east",
+            "north",
+            "up"
+          ]
+        }
+      },
+      "required": [
+        "crs",
+        "vertical_datum",
+        "origin_bng_odn_m",
+        "axes"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 0
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      },
+      "minItems": 1
+    },
+    "cameras": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/camera"
+      },
+      "minItems": 0
+    },
+    "landmarks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/landmark"
+      },
+      "minItems": 0
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "minItems": 0
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurement"
+      },
+      "minItems": 1
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_id",
+    "dataset_kind",
+    "park",
+    "subject",
+    "epoch",
+    "frame",
+    "sources",
+    "components",
+    "cameras",
+    "landmarks",
+    "observations",
+    "measurements",
+    "unresolved"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ride Sim \u2014 measurement handoff v1",
+  "description": "Game-art reference evidence only. CONFIRMED is a claimed evidence classification, not a production approval or real engineering certification. HOLD values may be null.",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capture_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date_basis": {
+          "enum": [
+            "capture_metadata",
+            "dated_document",
+            "publication_only",
+            "unknown"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "photo",
+            "video",
+            "aerial",
+            "lidar",
+            "planning_drawing",
+            "manufacturer",
+            "official_document",
+            "other"
+          ]
+        },
+        "independence_group": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "license_or_access": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "content_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin": {
+          "enum": [
+            "independent_real_reference",
+            "model_derived",
+            "unknown"
+          ]
+        },
+        "epoch_compatibility": {
+          "enum": [
+            "matches_subject_epoch",
+            "historical_context",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "title",
+        "publisher",
+        "capture_date",
+        "date_basis",
+        "kind",
+        "independence_group",
+        "license_or_access",
+        "locator",
+        "notes",
+        "content_sha256",
+        "origin",
+        "epoch_compatibility"
+      ]
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "viewpoint_group": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "role": {
+          "enum": [
+            "fit",
+            "holdout",
+            "visual_only"
+          ]
+        },
+        "status": {
+          "enum": [
+            "calibrated",
+            "candidate",
+            "unknown"
+          ]
+        },
+        "image_size_px": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intrinsics_px": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fx": {
+                  "type": "number"
+                },
+                "fy": {
+                  "type": "number"
+                },
+                "cx": {
+                  "type": "number"
+                },
+                "cy": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "fx",
+                "fy",
+                "cx",
+                "cy"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distortion_model": {
+          "enum": [
+            "opencv_brown",
+            "opencv_fisheye",
+            "none_documented",
+            "unknown"
+          ]
+        },
+        "distortion_coefficients": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "camera_center_local_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "camera_to_world_quaternion_xyzw": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calibration_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "viewpoint_group",
+        "role",
+        "status",
+        "image_size_px",
+        "intrinsics_px",
+        "distortion_model",
+        "distortion_coefficients",
+        "camera_center_local_m",
+        "camera_to_world_quaternion_xyzw",
+        "calibration_note"
+      ]
+    },
+    "landmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "component_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stable": {
+          "type": "boolean"
+        },
+        "world_local_xyz_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty_m_95": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "component_id",
+        "description",
+        "stable",
+        "world_local_xyz_m",
+        "uncertainty_m_95",
+        "source_ids"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "landmark_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "camera_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "pixel_xy": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "uncertainty_px_95": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reprojection_error_px": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_inlier": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "landmark_id",
+        "camera_id",
+        "pixel_xy",
+        "uncertainty_px_95",
+        "reprojection_error_px",
+        "is_inlier",
+        "note"
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "terrain",
+            "path",
+            "plaza",
+            "building",
+            "station",
+            "queue",
+            "fence",
+            "ride_track",
+            "ride_support",
+            "ride_car",
+            "ride_mechanical",
+            "ride_scenic",
+            "landscape",
+            "water",
+            "signage",
+            "other"
+          ]
+        },
+        "existing_model_object": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "epoch_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "existing_model_object",
+        "critical",
+        "epoch_label",
+        "notes"
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "component_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "dimension",
+            "angle",
+            "point",
+            "polyline",
+            "track_profile",
+            "orientation"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "m",
+            "deg",
+            "mixed_m_deg"
+          ]
+        },
+        "frame": {
+          "enum": [
+            "LOCAL_ENU",
+            "BNG_ODN",
+            "COMPONENT_LOCAL",
+            "NONE"
+          ]
+        },
+        "anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/track_point"
+              },
+              "minItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty_95": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty_unit": {
+          "enum": [
+            "m",
+            "deg",
+            "mixed_m_deg",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "CONFIRMED",
+            "ESTIMATED",
+            "HOLD"
+          ]
+        },
+        "method": {
+          "enum": [
+            "survey",
+            "official_dimension",
+            "multi_view",
+            "single_view",
+            "model_only",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0
+        },
+        "landmark_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0
+        },
+        "camera_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          },
+          "minItems": 0
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "max_accepted_uncertainty_95": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tolerance_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_scale_verified": {
+          "type": "boolean"
+        },
+        "georegistered": {
+          "type": "boolean"
+        },
+        "max_holdout_reprojection_px": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric_scale_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          }
+        },
+        "georegistration_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "component_id",
+        "label",
+        "kind",
+        "unit",
+        "frame",
+        "anchor_id",
+        "value",
+        "uncertainty_95",
+        "uncertainty_unit",
+        "status",
+        "method",
+        "source_ids",
+        "landmark_ids",
+        "camera_ids",
+        "basis",
+        "unresolved",
+        "max_accepted_uncertainty_95",
+        "tolerance_basis",
+        "metric_scale_verified",
+        "georegistered",
+        "max_holdout_reprojection_px",
+        "metric_scale_evidence_ids",
+        "georegistration_evidence_ids"
+      ]
+    },
+    "track_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "s_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "xyz_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "roll_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position_uncertainty_m_95": {
+          "type": "number",
+          "minimum": 0
+        },
+        "roll_uncertainty_deg_95": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_accepted_position_uncertainty_m_95": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_accepted_roll_uncertainty_deg_95": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "s_m",
+        "xyz_m",
+        "roll_deg",
+        "position_uncertainty_m_95",
+        "roll_uncertainty_deg_95",
+        "max_accepted_position_uncertainty_m_95",
+        "max_accepted_roll_uncertainty_deg_95"
+      ]
+    }
+  }
+}

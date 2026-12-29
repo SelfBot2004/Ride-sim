@@ -1,9 +1,10 @@
 """Verify source mosaic coverage. Research only; no Blender geometry or fabricated fill."""
 import pathlib, json, hashlib, numpy as np, xml.etree.ElementTree as ET, datetime
 from osgeo import gdal,ogr,osr
+from bng_transform import coordinate_transforms, GRID_NAME
 P=pathlib.Path(__file__).resolve().parent;root=P.parent.parent;prev=root.parent/'velocity-recovery/Prior/E'
-gdal.UseExceptions();ogr.UseExceptions();osr.SetPROJSearchPaths([str(root),'/usr/share/proj'])
-s=osr.SpatialReference();s.ImportFromEPSG(4326);s.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER);t=osr.SpatialReference();t.ImportFromEPSG(27700);t.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER);tr=osr.CoordinateTransformation(s,t)
+gdal.UseExceptions();ogr.UseExceptions()
+s,t,tr,_=coordinate_transforms(root/GRID_NAME, geographic_epsg=4326)
 def poly(a):
  r=ogr.Geometry(ogr.wkbLinearRing)
  for x,y in a:r.AddPoint_2D(x,y)

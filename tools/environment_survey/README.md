@@ -23,3 +23,31 @@ Acceptance gates: no missing DTM samples, no unintended overlaps, no disconnecte
 
 ## Shared production frame
 Use world_frame.json and world_frame.py as the controlling exact park origin, rather than choose a separate per-ride origin. The GDAL companion terrain_import_gdal.py is supported for native 1m EA raster grids where rasterio is unavailable. Run test_world_frame.py. terrain-smoke.json records a real 40 m crop export; not a whole-park gameplay pass.
+
+### Horizontal geographic conversion
+
+Use the shared `bng_transform.coordinate_transforms` adapter for geographic
+coordinates. It requires the exact OSTN15 PROJ grid
+`uk_os_OSTN15_NTv2_OSGBtoETRS.tif` (SHA-256
+`5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa`).
+Acquire that grid from https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif
+and place it in the survey input root. Missing or changed bytes are a hard
+error rather than silently falling back to a Helmert or ballpark operation.
+The source must explicitly be ETRS89 (EPSG:4258), or WGS84 (EPSG:4326) for
+ordinary mapping with the ETRS89 approximation acknowledged. Do not treat
+WGS84 map or GPS data as independently verified centimetre survey points.
+Existing ODN height, origin, metre scale, and Blender/runtime axis conversion
+remain in `world_frame`. No ellipsoid-to-ODN height conversion is implied.
+
+To run the independently published Ordnance Survey sample controls, download
+https://www.ordnancesurvey.co.uk/documents/resources/OSTN15-NTv2.zip from
+the [OS coordinate resources page](https://www.ordnancesurvey.co.uk/geodesy-positioning/coordinate-transformations/resources)
+and run:
+
+```sh
+/usr/bin/python3 tools/environment_survey/test_bng_transform.py /path/to/uk_os_OSTN15_NTv2_OSGBtoETRS.tif /path/to/OSTN15-NTv2.zip
+/usr/bin/python3 tools/environment_survey/test_world_frame.py
+```
+
+These are transformation and synthetic CLI tests, not proof of actual ride
+placements, source imagery accuracy or gameplay readiness.

@@ -6,8 +6,10 @@ not widths, access guarantees, current operation, or playable connections.
 import argparse, collections, hashlib, json, math, pathlib, xml.etree.ElementTree as ET
 from osgeo import gdal, ogr, osr
 import numpy as np
+from bng_transform import coordinate_transforms
+from world_frame import origin
 
-ORIGIN=(477811.6840217991,480005.8051896143,23.0)
+ORIGIN=origin()
 PARK_ID='131497532'
 PEDESTRIAN={'footway','path','pedestrian','steps','living_street'}
 ROAD={'service','track','tertiary','unclassified','residential','raceway'}
@@ -46,10 +48,7 @@ def run(root,output):
     s=root/'k05-osm-map.xml'; grid=root/'uk_os_OSTN15_NTv2_OSGBtoETRS.tif'; dtm=root/'survey-qa/verified-2021-ground-1m.tif'
     src=root.parent/'velocity-recovery/Routes_G.geojson'
     existing={str(f['properties']['way']) for f in json.loads(src.read_text())['features']} if src.exists() else set()
-    osr.SetPROJSearchPaths([str(root),'/usr/share/proj'])
-    a=osr.SpatialReference();a.ImportFromEPSG(4326);a.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-    b=osr.SpatialReference();b.ImportFromEPSG(27700);b.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-    tr=osr.CoordinateTransformation(a,b)
+    a,b,tr,_=coordinate_transforms(grid, geographic_epsg=4326)
     r=ET.parse(s).getroot();nodes={n.get('id'):n for n in r.findall('node')};ways={w.get('id'):w for w in r.findall('way')}
     xy={}
     for ref,n in nodes.items():

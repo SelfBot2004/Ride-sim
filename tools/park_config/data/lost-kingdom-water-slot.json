@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-12-29",
+  "site_id": "lost-kingdom-water-site",
+  "district": "The Lost Kingdom",
+  "site_relationship": "reported_refurbishment_of_same_attraction",
+  "footprint_status": "unverified",
+  "default": "none",
+  "variants": [
+    {
+      "id": "lost-river-ride",
+      "name": "Lost River Ride",
+      "layer": "historical_candidate",
+      "public_status": "refurbishment_confirmed; historical operating dates unverified",
+      "installation_date": null,
+      "removal_date": null,
+      "geometry": null,
+      "evidence": {
+        "source_urls": [
+          "https://www.flamingoland.co.uk/plan-your-visit/ride-restrictions/",
+          "https://find-and-update.company-information.service.gov.uk/company/07107721/filing-history/MzUxNDEwNzM2M2FkaXF6a2N4/document#page=3"
+        ],
+        "geometry_review": null,
+        "epoch_review": null,
+        "footprint_review": null,
+        "quality_review": null
+      }
+    },
+    {
+      "id": "maji",
+      "name": "MAJI",
+      "layer": "future_candidate",
+      "public_status": "reported_rebrand_and_target_2027; actual_opening_unverified",
+      "installation_date": null,
+      "removal_date": null,
+      "geometry": null,
+      "evidence": {
+        "source_urls": [
+          "https://www.attractionsnearme.co.uk/news/new-uk-rides-and-attractions/",
+          "https://www.freizeitparkapp.de/2026/06/09/flamingo-land-maji/"
+        ],
+        "geometry_review": null,
+        "epoch_review": null,
+        "footprint_review": null,
+        "quality_review": null
+      }
+    }
+  ]
+}

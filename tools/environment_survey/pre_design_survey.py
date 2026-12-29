@@ -4,15 +4,12 @@ import json, hashlib, pathlib, sys, xml.etree.ElementTree as ET, collections
 from osgeo import gdal, ogr, osr
 import numpy as np
 import inventory_geography as inv
+from bng_transform import coordinate_transforms, GRID_NAME
 P=pathlib.Path(sys.argv[1]).resolve()
 O=pathlib.Path(sys.argv[2]);R=P.parent/'velocity-recovery';D=P/'survey-qa'
 gdal.UseExceptions()
 # established datum grid, not a generic datum fallback
-osr.SetPROJSearchPaths([str(P),'/usr/share/proj'])
-s=osr.SpatialReference();s.ImportFromEPSG(4326);s.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-t=osr.SpatialReference();t.ImportFromEPSG(27700);t.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-tr=osr.CoordinateTransformation(s,t)
-back=osr.CoordinateTransformation(t,s)
+s,t,tr,back=coordinate_transforms(P/GRID_NAME, geographic_epsg=4326)
 def convert(g):
     q=g.Clone();q.Transform(tr);return q
 def polygon(points):return inv.geom(points,True)

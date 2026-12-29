@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "tile_m": 64,
+  "profile": "Galaxy A15 5G provisional 30fps",
+  "steady": {"triangles":250000,"draw_calls":200,"texture_bytes":134217728,"mesh_bytes":67108864,"collision_shapes":500,"nodes":2000},
+  "transient": {"triangles":320000,"draw_calls":300,"texture_bytes":167772160,"mesh_bytes":100663296,"collision_shapes":750,"nodes":3000},
+  "streaming": {"near_enter_m":80,"near_exit_m":96,"far_enter_m":192,"far_exit_m":224,"preload_m":240,"requests_in_flight":2,"instantiate_ms_per_frame":2,"collision_enter_m":48,"collision_exit_m":64,"min_residency_s":3},
+  "runtime_acceptance": {"target_fps":30,"p95_frame_ms_max":40,"p99_frame_ms_max":50,"one_percent_low_fps_min":24,"warm_frame_ms_max":100,"pss_mib_max":420,"available_mib_min":256}
+}
