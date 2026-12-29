@@ -10,7 +10,7 @@ func _run()->void:
 	await physics_frame
 	await physics_frame
 	check(t.get("terrain_ready"),"Actual terrain ready")
-	check(t.get("chunk_count")==240 and t.get("near_triangles")==513024,"P10 terrain counts unchanged")
+	check(t.get("chunk_count")==240 and t.get("near_triangles")==513024+(316 if t.get("_velocity_underpass")!=null else 0),"P10 terrain counts unchanged")
 	check(t.get("_zoo_detail")!=null and t.get("_zoo_detail").get("chunk_count")==6,"P10 zoo detail retained")
 	check(is_instance_valid(t.get("_saki_lake")) and absf(float(t.get("_saki_lake").get("source_area_m2"))-1836.817119)<0.01,"P11 Saki lake retained")
 	var pond:Node3D=t.get("_east_zoo_pond")

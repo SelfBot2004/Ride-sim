@@ -11,7 +11,7 @@ func _run()->void:
 	await physics_frame
 	await physics_frame
 	check(t.get("terrain_ready"),"Actual base terrain ready")
-	check(t.get("chunk_count")==240 and t.get("near_triangles")==513024,"P10 terrain counts retained")
+	check(t.get("chunk_count")==240 and t.get("near_triangles")==513024+(316 if t.get("_velocity_underpass")!=null else 0),"P10 terrain counts retained")
 	check(t.get("_zoo_detail")!=null and t.get("_zoo_detail").get("chunk_count")==6,"P10 zoo detail pin retained")
 	var lake:Node3D=t.get("_saki_lake")
 	check(is_instance_valid(lake),"Mapped lake loaded")

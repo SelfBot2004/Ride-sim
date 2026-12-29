@@ -36,7 +36,7 @@ func walk(n:Node,out:Dictionary)->void:
 				print("ROUGH ",mat.resource_name," ",mat.roughness_texture_channel," UV2 len=",arr[Mesh.ARRAY_TEX_UV2].size()," roughness=",mat.roughness)
 				out["rough_surfaces"]+=1
 			if mat!=null and "P06 Compatibility alpha" in mat.resource_name:
-				assert(mat is StandardMaterial3D and mat.transparency!=0 and absf(mat.albedo_color.a-.06)<.001)
+				assert(mat is StandardMaterial3D and mat.transparency!=0 and absf(mat.albedo_color.a-.24)<.001 and absf(mat.roughness-.13)<.001)
 				out["glass_surfaces"]+=1
 			for v:Vector3 in arr[Mesh.ARRAY_VERTEX]:
 				var p:Vector3=n.global_transform*v
@@ -49,7 +49,7 @@ func _run()->void:
 	var a:Dictionary={"meshes":0,"triangles":0,"surfaces":0,"rough_surfaces":0,"glass_surfaces":0,"bounds_valid":false}
 	var b:=a.duplicate()
 	walk(new,b)
-	assert(b.triangles==610780 and b.meshes==15 and b.surfaces==246)
+	assert(b.triangles==611420 and b.meshes==15 and b.surfaces==246)
 	assert(b.rough_surfaces==32 and b.glass_surfaces==8)
 	assert(b.bounds.position.distance_to(Vector3(-13.525160,2.536478,-2.180139))<.001 and b.bounds.end.distance_to(Vector3(3.422050,4.178655,1.431975))<.001)
 	print("P06 PASS ",b)

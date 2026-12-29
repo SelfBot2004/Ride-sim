@@ -8,7 +8,7 @@ func run()->void:
 	for item:Dictionary in manifest.models:
 		if item.id=="velocity_train":row=item
 	assert(not row.is_empty())
-	assert(row.asset_sha256=="b78ec7fc4a2d8c8a7f8afc36be1535eed67c28c5ef65e8648a5cc67bb450910d")
+	assert(row.asset_sha256=="1f65f374ebbfe50c48be3d18bb3a5f2c0e919c037be053783f6790c23aba9ce0")
 	# Godot exports the imported Scene rather than raw GLB to the APK. Raw source
 	# bytes are independently pinned during host validation; packaged check must
 	# validate the actual imported scene geometry, not require an absent source file.
@@ -27,9 +27,9 @@ func run()->void:
 			var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
 			triangles+=indices.size()/3
 			surfaces+=1
-	assert(meshes.size()==15 and triangles==610780 and surfaces==246)
+	assert(meshes.size()==15 and triangles==611420 and surfaces==246)
 	instance.free()
-	assert(row.metrics.triangles==610780 and row.metrics.primitives==246 and row.metrics.mesh_instances==15)
+	assert(row.metrics.triangles==611420 and row.metrics.primitives==246 and row.metrics.mesh_instances==15)
 	assert(row.metrics.animations==0 and row.p16_visual_derivative.motion_admitted==false)
 	var profile=preload("res://scripts/velocity_inspection_profile.gd")
 	var views:Array=profile.VIEWS

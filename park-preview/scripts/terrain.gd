@@ -20,6 +20,7 @@ var terrain_ready: bool = false
 var _material: Material
 var _north_extension: Node3D
 var _context_extensions: Array[Node3D]=[]
+var _velocity_underpass: RefCounted
 var _zoo_detail: RefCounted
 var _saki_lake: Node3D
 var _east_zoo_pond: Node3D
@@ -36,9 +37,14 @@ func _ready() -> void:
 		var detail:RefCounted=load("res://scripts/zoo_terrain_detail.gd").new()
 		if detail.call("initialize",self):
 			_zoo_detail=detail
+	if FileAccess.file_exists("res://data/velocity_underpass_meta.json"):
+		var underpass:RefCounted=preload("res://scripts/velocity_underpass.gd").new()
+		if underpass.initialize():
+			_velocity_underpass=underpass
 	for z0: int in range(0, depth - 1, CHUNK_CELLS):
 		for x0: int in range(0, width - 1, CHUNK_CELLS):
 			_build_chunk(x0, z0, mini(CHUNK_CELLS, width - 1 - x0), mini(CHUNK_CELLS, depth - 1 - z0))
+	if _velocity_underpass!=null:_velocity_underpass.install_corridor(self)
 	terrain_ready = true
 	if _zoo_detail!=null:
 		print("ZOO_SURVEY_DETAIL_READY: ",_zoo_detail.get("chunk_count")," historical native-detail chunks")
@@ -244,6 +250,9 @@ func _lod_indices(cw: int, cd: int, step: int) -> PackedInt32Array:
 	return result
 
 func _build_chunk(x0: int,z0: int,cw: int,cd: int) -> void:
+	if _velocity_underpass!=null and _velocity_underpass.has_chunk(x0,z0):
+		_velocity_underpass.build_chunk(self,x0,z0,_material)
+		return
 	if _zoo_detail!=null and _zoo_detail.call("has_chunk",self,x0,z0,cw,cd):
 		_zoo_detail.call("build_chunk",self,x0,z0,_material)
 		return

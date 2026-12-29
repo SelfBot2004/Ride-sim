@@ -19,7 +19,7 @@ func _run()->void:
 		check(false,"Pinned detail failed closed unexpectedly")
 		quit(1);return
 	check(d.get("chunk_count")==6,"exact six replacement chunks")
-	check(t.get("near_triangles")==513024,"near triangles exact")
+	check(t.get("near_triangles")==513024+(316 if t.get("_velocity_underpass")!=null else 0),"near triangles exact")
 	check(d.get("near_triangles")==49152,"detail near triangle count")
 	check(t.get("_north_extension").get("chunk_count")==6,"north extension retained")
 	check(t.get("_context_extensions").size()==3,"context strips retained")
