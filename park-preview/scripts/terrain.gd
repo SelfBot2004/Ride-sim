@@ -23,6 +23,7 @@ var _context_extensions: Array[Node3D]=[]
 var _zoo_detail: RefCounted
 var _saki_lake: Node3D
 var _east_zoo_pond: Node3D
+var _giraffe_barn: Node3D
 
 func _ready() -> void:
 	if terrain_ready:
@@ -59,6 +60,15 @@ func _ready() -> void:
 			_east_zoo_pond=pond
 			add_child(pond)
 		else:pond.free()
+	# Surveyed external barn at the mapped giraffe enclosure. No public access or interior.
+	if FileAccess.file_exists("res://data/giraffe_enclosure_barn_mesh.json") and ResourceLoader.exists("res://scripts/giraffe_enclosure_barn.gd"):
+		var barn:=Node3D.new()
+		barn.name="MappedGiraffeEnclosureBarn"
+		barn.set_script(load("res://scripts/giraffe_enclosure_barn.gd"))
+		if barn.call("initialize",self):
+			_giraffe_barn=barn
+			add_child(barn)
+		else:barn.free()
 	# Optional evidence-only terrain; fail closed to original bounds when absent or invalid.
 	if FileAccess.file_exists("res://data/north_terrain_meta.json") and ResourceLoader.exists("res://scripts/north_terrain.gd"):
 		var candidate := Node3D.new()
