@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal closed
 
+const PRACTICE = preload("res://scripts/navigator_practice.gd")
+
 const ACTIONS := [
 	{"id":"load", "label":"Load (game)", "flag":"can_load", "method":"request_load"},
 	{"id":"start", "label":"Play / resume", "flag":"can_start_or_resume", "method":"request_start"},
@@ -31,6 +33,13 @@ var disclaimer_label: Label
 var state_label: Label
 var progress_label: Label
 var error_label: Label
+var practice_label: Label
+var practice_button: Button
+var practice := PRACTICE.new()
+var _practice_raw := ""
+var _practice_recommended := ""
+var _normal_styles: Dictionary = {}
+var _highlight_styles: Dictionary = {}
 var progress_bar: ProgressBar
 var close_button: Button
 var buttons: Dictionary = {}
@@ -58,6 +67,8 @@ func _ready() -> void:
 ## Can be called either before or after adding the CanvasLayer to World.
 ## For player modal integration, pass the existing Player CharacterBody3D.
 func open_panel(visual_controller: Node, modal_player: Node = null) -> void:
+	if controller != visual_controller:
+		practice = PRACTICE.new()
 	controller = visual_controller
 	player = modal_player
 	_pending_open = true
@@ -132,9 +143,19 @@ func _build() -> void:
 	state_label = _new_label(Color(0.9,0.99,1.0))
 	progress_label = _new_label(Color(0.70,0.86,0.90))
 	error_label = _new_label(Color(1.0,0.68,0.40))
+	practice_label = _new_label(Color(0.65,0.96,0.88))
+	practice_label.hide()
 	close_button = _new_button("Close", close_panel)
 	for item in ACTIONS:
 		buttons[item.id] = _new_button(item.label, _request.bind(item))
+		var normal:=buttons[item.id].get_theme_stylebox("normal") as StyleBoxFlat
+		_normal_styles[item.id]=normal
+		var highlight:=normal.duplicate() as StyleBoxFlat
+		highlight.bg_color=Color(0.10,0.31,0.33)
+		highlight.border_color=Color(0.56,0.96,0.80)
+		highlight.set_border_width_all(2)
+		_highlight_styles[item.id]=highlight
+	practice_button=_new_button("Practice",_toggle_practice)
 	progress_bar = ProgressBar.new()
 	progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	progress_bar.min_value = 0.0
@@ -201,6 +222,7 @@ func _refresh_snapshot() -> void:
 	var before_state := _state_raw
 	var before_progress := _progress_raw
 	var before_error := _error_raw
+	var before_practice := _practice_raw
 	_snapshot = _read_snapshot()
 	var valid := _valid_snapshot(_snapshot)
 	var actual_state: String = str(_snapshot.get("state","")) if valid else ""
@@ -227,16 +249,40 @@ func _refresh_snapshot() -> void:
 	var controller_error := str(_snapshot.get("error","")) if valid else "Visual controller is missing or invalid."
 	_error_raw = controller_error if not controller_error.is_empty() else _action_error
 	error_label.visible = not _error_raw.is_empty()
-	if before_state != _state_raw or before_progress != _progress_raw or before_error != _error_raw:
+	practice.observe(_snapshot)
+	_refresh_practice()
+	if before_state != _state_raw or before_progress != _progress_raw or before_error != _error_raw or before_practice != _practice_raw:
 		_layout_for_viewport()
+
+func _refresh_practice() -> void:
+	var view:=practice.get_view(_snapshot)
+	_practice_raw=str(view.hint)
+	practice_label.visible=bool(view.enabled)
+	practice_button.text="Practice ON" if view.enabled else "Practice"
+	practice_button.disabled=(not _valid_snapshot(_snapshot) or _snapshot.get("state") in ["UNBOUND","ERROR"]) and not view.enabled
+	var recommend:=str(view.recommended)
+	if recommend!=_practice_recommended:
+		_practice_recommended=recommend
+		for id in buttons.keys():
+			var style:StyleBox=(_highlight_styles[id] if id==recommend else _normal_styles[id])
+			buttons[id].add_theme_stylebox_override("normal",style)
+
+func _toggle_practice() -> void:
+	_snapshot=_read_snapshot()
+	practice.set_enabled(not practice.enabled,_snapshot)
+	_refresh_practice()
+	_layout_for_viewport()
 
 func _request(item: Dictionary) -> void:
 	var fresh := _read_snapshot()
+	practice.observe(fresh)
 	if not _valid_snapshot(fresh) or fresh.get(item.flag) != true or not controller.has_method(item.method):
 		_action_error = "This command is not available in the current visual state."
 	else:
 		var response: Variant = controller.call(item.method)
 		_action_error = "" if response == true else "Controller rejected the command."
+		if response==true:
+			practice.accepted(str(item.id),fresh,_read_snapshot())
 	_refresh_snapshot()
 	_layout_for_viewport()
 
@@ -306,7 +352,8 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 	close_button.add_theme_font_size_override("font_size",roundi(17.0*scale))
 	var title_h := _label_layout(title_label,"NAVIGATOR  •  VISUAL OPERATOR",maxf(1.0,inner-close_w-gap),roundi(21.0*scale),Vector2(pad,y),3)
 	y += maxf(title_h,bh)+gap
-	y += _label_layout(disclaimer_label,"Game-only authored animation preview. No actual ride timing, gates, restraints or safety controls.",inner,roundi(14.0*scale),Vector2(pad,y),3)+gap
+	var disclaimer:="Game-only authored clip • no actual ride timing or safety controls." if usable_h<400.0 else "Game-only authored animation preview. No actual ride timing, gates, restraints or safety controls."
+	y += _label_layout(disclaimer_label,disclaimer,inner,roundi(14.0*scale),Vector2(pad,y),3)+gap
 	y += _label_layout(state_label,_state_raw,inner,roundi(19.0*scale),Vector2(pad,y),2)+gap
 	y += _label_layout(progress_label,_progress_raw,inner,roundi(14.0*scale),Vector2(pad,y),2)
 	if progress_bar.visible:
@@ -316,15 +363,17 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 		y += progress_bar.size.y
 	y += gap
 	if error_label.visible:
-		y += _label_layout(error_label,_error_raw,inner,roundi(14.0*scale),Vector2(pad,y),3)+gap
+		y += _label_layout(error_label,_error_raw,inner,roundi(14.0*scale),Vector2(pad,y),2 if usable_h<400.0 else 3)+gap
+	if practice_label.visible:
+		y += _label_layout(practice_label,_practice_raw,inner,roundi(14.0*scale),Vector2(pad,y),2)+gap
 	var cols := 3 if inner >= 460.0*scale else 2
 	var button_width := (inner-float(cols-1)*gap)/float(cols)
-	for i in range(ACTIONS.size()):
-		var button: Button = buttons[ACTIONS[i].id]
+	for i in range(ACTIONS.size()+1):
+		var button: Button = practice_button if i==ACTIONS.size() else buttons[ACTIONS[i].id]
 		button.position = Vector2(pad+float(i%cols)*(button_width+gap),y+floorf(float(i)/cols)*(bh+gap))
 		button.size = Vector2(button_width,bh)
 		button.add_theme_font_size_override("font_size",maxi(12,roundi(17.0*scale)))
-	var rows := ceili(float(ACTIONS.size())/float(cols))
+	var rows := ceili(float(ACTIONS.size()+1)/float(cols))
 	y += rows*bh+maxi(0,rows-1)*gap+pad
 	card.size = Vector2(width,y)
 	card.position = Vector2(safe.x+inset+maxf(0.0,usable_w-width) if view.x>=view.y else safe.x+inset+(usable_w-width)*0.5,safe.y+inset+maxf(0.0,usable_h-y))
@@ -332,6 +381,8 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 func _button_at(position: Vector2) -> Button:
 	if close_button.get_global_rect().has_point(position):
 		return close_button
+	if not practice_button.disabled and practice_button.get_global_rect().has_point(position):
+		return practice_button
 	for button: Button in buttons.values():
 		if not button.disabled and button.get_global_rect().has_point(position):
 			return button

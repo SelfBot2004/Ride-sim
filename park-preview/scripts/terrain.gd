@@ -18,6 +18,7 @@ var mid_triangles: int = 0
 var far_triangles: int = 0
 var terrain_ready: bool = false
 var _material: Material
+var _north_extension: Node3D
 
 func _ready() -> void:
 	if terrain_ready:
@@ -30,6 +31,16 @@ func _ready() -> void:
 		for x0: int in range(0, width - 1, CHUNK_CELLS):
 			_build_chunk(x0, z0, mini(CHUNK_CELLS, width - 1 - x0), mini(CHUNK_CELLS, depth - 1 - z0))
 	terrain_ready = true
+	# Optional evidence-only terrain; fail closed to original bounds when absent or invalid.
+	if FileAccess.file_exists("res://data/north_terrain_meta.json") and ResourceLoader.exists("res://scripts/north_terrain.gd"):
+		var candidate := Node3D.new()
+		candidate.name="NorthTerrainExtension"
+		candidate.set_script(load("res://scripts/north_terrain.gd"))
+		if candidate.call("initialize",self):
+			_north_extension=candidate
+			add_child(candidate)
+		else:
+			candidate.free()
 
 func _load_height_grid() -> bool:
 	var document: Variant = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
@@ -68,7 +79,11 @@ func _h(ix: int, iz: int) -> float:
 	return heights[iz * width + ix]
 
 func height_at(x: float, z: float) -> float:
-	if heights.is_empty() or not is_finite(x) or not is_finite(z) or x < min_x or x > max_x or z < min_z or z > max_z:
+	if heights.is_empty() or not is_finite(x) or not is_finite(z):
+		return NAN
+	if x<min_x or x>max_x or z<min_z or z>max_z:
+		if is_instance_valid(_north_extension):
+			return float(_north_extension.call("height_at",x,z))
 		return NAN
 	var gx: float = (x - min_x) / spacing
 	var gz: float = (z - min_z) / spacing

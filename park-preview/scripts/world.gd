@@ -16,6 +16,8 @@ var visual_quality: Node
 var navigator_guide: Node
 var visit_session: Node
 var visit_panel: CanvasLayer
+var hub_inspection: Node3D
+var hub_inspection_panel: CanvasLayer
 
 func _ready() -> void:
 	environment_setup()
@@ -140,12 +142,13 @@ func _model_unloading(id: String, _node: Node3D) -> void:
 	var paving: Node=layers.get("PavingCollision")
 	if is_instance_valid(paving): paving.set_model_active(id,false)
 	if id=="fences": layers["FenceCollision"].set_model_active(false)
+	if id=="hub_f1":close_hub_inspection()
 	if id!="navigator": return
 	if is_instance_valid(navigator_panel):
 		navigator_panel.close_panel()
 		navigator_panel.queue_free()
 		navigator_panel=null
-	if is_instance_valid(player): player.set_operator_modal(false)
+	if is_instance_valid(player) and not (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened): player.set_operator_modal(false)
 	navigator_controller=null
 	if is_instance_valid(visit_session):visit_session.bind_navigator_controller(null)
 
@@ -160,7 +163,7 @@ func operator_available() -> bool:
 	return at.distance_to(booth)<=4.5 and height>=1.28 and height<=2.35
 
 func request_operator() -> void:
-	if not operator_available(): return
+	if not operator_available() or (is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened): return
 	if not is_instance_valid(navigator_panel):
 		navigator_panel=CanvasLayer.new()
 		navigator_panel.set_script(preload("res://scripts/navigator_operator_panel.gd"))
@@ -204,6 +207,7 @@ func preview_destinations() -> Array[Dictionary]:
 
 ## The actual authored-source overview, not a visitor navigation claim.
 func request_park_map() -> bool:
+	if is_instance_valid(hub_inspection_panel) and hub_inspection_panel.opened:return false
 	if not FileAccess.file_exists("res://data/park_map_data.json") or not is_instance_valid(player): return false
 	if not is_instance_valid(park_map_panel):
 		var script:=load("res://scripts/park_map_panel.gd") as Script
@@ -263,3 +267,34 @@ func request_visit_journal() -> bool:
 
 func record_visit_checkpoint(id:String)->void:
 	if is_instance_valid(visit_session):visit_session.note_checkpoint_selected(id)
+
+
+func hub_inspection_available()->bool:
+	if not is_instance_valid(player):return false
+	var loader:Node=layers.get("ActualModels")
+	if not is_instance_valid(loader) or not loader.loaded_model_ids.has("hub_f1"):return false
+	var hub:Node3D=loader.model_nodes.get("hub_f1")
+	if not is_instance_valid(hub) or not hub.is_inside_tree():return false
+	# Only from the existing Hub game-map viewpoint vicinity (not measured public access).
+	var at:=Vector2(player.global_position.x,player.global_position.z)
+	return at.distance_to(Vector2(-21.237,-70.592))<=48.0
+
+func request_hub_inspection()->bool:
+	if not hub_inspection_available() or player.operator_modal:return false
+	if is_instance_valid(visit_panel) and visit_panel.opened:return false
+	if not is_instance_valid(hub_inspection):
+		hub_inspection=Node3D.new()
+		hub_inspection.set_script(preload("res://scripts/hub_inspection.gd"))
+		add_child(hub_inspection)
+	if not is_instance_valid(hub_inspection_panel):
+		hub_inspection_panel=CanvasLayer.new()
+		hub_inspection_panel.set_script(preload("res://scripts/hub_inspection_panel.gd"))
+		add_child(hub_inspection_panel)
+		hub_inspection_panel.closed.connect(_refresh_guide_modal)
+	close_park_map()
+	var ok:bool=hub_inspection_panel.open_panel(self,player,hub_inspection)
+	_refresh_guide_modal()
+	return ok
+
+func close_hub_inspection()->void:
+	if is_instance_valid(hub_inspection_panel):hub_inspection_panel.close_panel()

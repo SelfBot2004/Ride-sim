@@ -326,8 +326,14 @@ func _selected_candidate() -> Dictionary:
 		if v.id==selected:return v
 	return {}
 
+func _can_inspect_hub(v:Dictionary)->bool:
+	if v.get("id","")!="hub_f1" or not is_instance_valid(player):return false
+	var park:=player.get_parent()
+	return is_instance_valid(park) and park.has_method("hub_inspection_available") and bool(park.call("hub_inspection_available"))
+
 func _update_selection() -> void:
 	var v:=_selected_candidate()
+	travel_button.text="INSPECT HUB" if _can_inspect_hub(v) else "GO TO VIEW"
 	travel_button.disabled=v.is_empty() or not v.get("available",false) or not is_instance_valid(player) or not player.has_method("teleport_destination")
 	if not message.is_empty():status.text=message
 	elif not v.is_empty():status.text=v.name+(" • entrance" if v.id=="entrance" else (" • loaded" if v.loaded else (" • will stream nearby" if v.available else " • model unavailable")))
@@ -376,6 +382,12 @@ func _next_view() -> void:
 func _travel() -> void:
 	_refresh_models()
 	var v:=_selected_candidate()
+	if _can_inspect_hub(v):
+		var park:=player.get_parent()
+		if park.has_method("request_hub_inspection") and bool(park.call("request_hub_inspection")):return
+		message="Hub inspection is currently unavailable."
+		_update_selection()
+		return
 	if v.is_empty() or not v.get("available",false) or not is_instance_valid(player):message="Viewpoint currently unavailable.";_update_selection();return
 	var h:=_ground(v.point)
 	if h==INF or not bool(player.call("teleport_destination",Vector3(v.point.x,h,v.point.y))):message="Viewpoint could not be reached in this preview.";_update_selection();return
