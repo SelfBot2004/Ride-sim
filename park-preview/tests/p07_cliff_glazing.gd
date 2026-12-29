@@ -21,6 +21,6 @@ func _run()->void:
 	var scene:PackedScene=load("res://actual_assets/cliff.glb")
 	assert(scene!=null)
 	var n:=scene.instantiate();root.add_child(n);visit(n)
-	assert(triangles==231904 and surfaces==33 and glazing==1)
+	assert(triangles==231952 and surfaces==33 and glazing==1)
 	print("P07_CLIFF_GLAZING_PASS ",triangles," triangles, ",surfaces," surfaces, source tint, transparent booth")
 	quit()

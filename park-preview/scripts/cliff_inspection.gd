@@ -7,7 +7,8 @@ const VIEWS:Array[Dictionary]=[
 	{"id":"cliff_approach","label":"Queue and arch exterior","camera":Vector3(-12.8,2.75,-163.0),"target":Vector3(-27.5,6.1,-184.1),"fov":54.0,"fill":false},
 	{"id":"cliff_loading","label":"Loading carriage at authored home","camera":Vector3(-24.95,2.25,-175.0),"target":Vector3(-24.95,2.6,-183.25),"fov":53.0,"fill":false},
 	{"id":"cliff_booth","label":"Rock-side booth and pool model","camera":Vector3(-39.0,2.9,-176.0),"target":Vector3(-31.05,1.9,-184.8),"fov":43.0,"fill":false},
-	{"id":"cliff_tower","label":"Elevated crown inspection (camera only)","camera":Vector3(-14.5,49.5,-174.5),"target":Vector3(-24.95,58.4,-183.25),"fov":38.0,"fill":false}
+	{"id":"cliff_tower","label":"Elevated crown inspection (camera only)","camera":Vector3(-14.5,49.5,-174.5),"target":Vector3(-24.95,58.4,-183.25),"fov":38.0,"fill":false},
+	{"id":"cliff_dome_rail","label":"Dome rail and finials (camera only)","camera":Vector3(-24.95,11.70,-174.25),"target":Vector3(-24.95,7.95,-183.25),"fov":40.0,"fill":false}
 ]
 var _camera:Camera3D
 var _authored_lights:Node3D

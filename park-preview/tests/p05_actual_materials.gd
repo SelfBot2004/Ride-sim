@@ -28,7 +28,7 @@ func run()->void:
 		elif id=="velocity_station":
 			assert(out.meshes==20 and out.tris==483325 and out.vertex_colored>=6)
 		else:
-			assert(out.meshes==1 and out.tris==231904)
+			assert(out.meshes==1 and out.tris==231952)
 		print("P05_ACTUAL_ART_PASS ",id," tris=",out.tris," vertex color uses=",out.vertex_colored," animations=",out.anims)
 		n.queue_free();await process_frame
 	quit()
