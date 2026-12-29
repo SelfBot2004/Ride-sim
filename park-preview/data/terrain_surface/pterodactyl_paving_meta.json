@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "osm_id": "way/875447402",
+  "source_osm_sha256": "7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd",
+  "ostn15_sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa",
+  "source_way_version": "6",
+  "source_way_timestamp": "2025-10-26T17:16:30Z",
+  "source_tags": {
+    "attraction": "swing_carousel",
+    "barrier": "fence",
+    "name": "Pterodactyl",
+    "surface": "paved",
+    "tourism": "attraction"
+  },
+  "origin_bng_odn_m": [
+    477811.6840217991,
+    480005.8051896143,
+    23.0
+  ],
+  "terrain_sha256": "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
+  "base_mask_sha256": "283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f",
+  "width": 64,
+  "depth": 64,
+  "spacing_m": 0.5,
+  "min_corner_xz": [
+    80.0,
+    78.0
+  ],
+  "max_corner_xz": [
+    112.0,
+    110.0
+  ],
+  "sha256": "97338926b5dd0a5323596def126226da77eec6019cbea891ac414af029334891",
+  "polygon_area_m2": 677.7668,
+  "raster_area_m2": 677.7627,
+  "map_max_vertex_error_m": 0.0005867049855629522,
+  "height_geometry_changed": false,
+  "collision_changed": false,
+  "scope": "Mapped closed paved area. Concrete surface visually confirmed by onride frames 0009,0018,0084,0085,0086,0094,0095. Not precise deck height, construction thickness, seam geometry, or verified public access. OSM fence encompasses both loading pad and paved circulation. Actual K33 fence remains a mapped visual study and is not claimed accurate."
+}

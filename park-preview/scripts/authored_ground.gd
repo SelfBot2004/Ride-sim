@@ -38,6 +38,7 @@ static func create_material()->Material:
 			out.set_shader_parameter(slot+"_"+kind,t)
 	_attach_arrival(out,m,g)
 	_attach_mapped_grass(out,m,g)
+	_attach_pterodactyl_paving(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -87,3 +88,26 @@ static func _attach_mapped_grass(out: ShaderMaterial, base: Dictionary, terrain:
 	out.set_shader_parameter("mapped_grass_size",Vector2(w,h))
 	out.set_shader_parameter("mapped_grass_enabled",true)
 	print("MAPPED_GRASS_READY ",c.get("admitted_cells")," source cells; visual only")
+
+# P13 exact mapped Pterodactyl paved enclosure; no inferred platform height.
+# The OSM source polygon and on-ride views establish the paved material class.
+static func _attach_pterodactyl_paving(out: ShaderMaterial, base: Dictionary, terrain: Dictionary) -> void:
+	var mp := DIR + "pterodactyl_paving_meta.json"
+	var bp := DIR + "pterodactyl_paving_mask.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary:return
+	if c.get("schema")!=1 or c.get("osm_id")!="way/875447402" or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("base_mask_sha256")!=base.get("mask_sha256"):return
+	if c.get("source_osm_sha256")!="7153350520eb7981aa54de3ae4e0427512a38c2421078583a8e0ca85d5b4cacd" or c.get("ostn15_sha256")!="5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa":return
+	if c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m") or c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false:return
+	var w:=int(c.get("width",0));var h:=int(c.get("depth",0))
+	if w!=64 or h!=64 or c.get("spacing_m")!=0.5 or c.get("min_corner_xz")!=[80.0,78.0] or c.get("max_corner_xz")!=[112.0,110.0]:return
+	var b:=FileAccess.get_file_as_bytes(bp)
+	var sha:=HashingContext.new();sha.start(HashingContext.HASH_SHA256);sha.update(b)
+	if b.size()!=4096 or sha.finish().hex_encode()!=c.get("sha256") or c.get("sha256")!="97338926b5dd0a5323596def126226da77eec6019cbea891ac414af029334891":return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(w,h,false,Image.FORMAT_R8,b))
+	out.set_shader_parameter("pterodactyl_paving_mask",tex)
+	out.set_shader_parameter("pterodactyl_min",Vector2(80.0,78.0))
+	out.set_shader_parameter("pterodactyl_span",Vector2(32.0,32.0))
+	out.set_shader_parameter("pterodactyl_paving_enabled",true)
+	print("PTERODACTYL_PAVING_READY ",c.get("raster_area_m2")," m2 mapped concrete-class surface; existing terrain unchanged")

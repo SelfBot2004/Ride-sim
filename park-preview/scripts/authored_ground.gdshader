@@ -14,6 +14,11 @@ uniform bool mapped_grass_enabled = false;
 uniform sampler2D mapped_grass_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 mapped_grass_min = vec2(0.0);
 uniform vec2 mapped_grass_size = vec2(1.0);
+// P13 source-tagged paved enclosure; fractional coverage remains local.
+uniform bool pterodactyl_paving_enabled = false;
+uniform sampler2D pterodactyl_paving_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 pterodactyl_min = vec2(80.0,78.0);
+uniform vec2 pterodactyl_span = vec2(32.0);
 uniform sampler2D grass_color : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_rough : filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_normal : hint_normal,filter_linear_mipmap,repeat_enable;
@@ -62,6 +67,11 @@ void fragment(){
 	if(mapped_grass_enabled && all(greaterThanEqual(grass_uv,vec2(0.0))) && all(lessThanEqual(grass_uv,vec2(1.0)))) {
 		// Preserve existing authored coverage; fill unclassified fraction only.
 		mask.b=max(mask.b,texture(mapped_grass_mask,grass_uv).r);
+	}
+	vec2 pterodactyl_uv=(world_xz-pterodactyl_min)/pterodactyl_span;
+	if(pterodactyl_paving_enabled && all(greaterThanEqual(pterodactyl_uv,vec2(0.0))) && all(lessThanEqual(pterodactyl_uv,vec2(1.0)))) {
+		// Use existing PBR concrete material and existing surveyed ground.
+		mask=mix(mask,vec3(1.0,0.0,1.0),texture(pterodactyl_paving_mask,pterodactyl_uv).r);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
