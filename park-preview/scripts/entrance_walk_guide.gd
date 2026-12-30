@@ -2,6 +2,8 @@ extends "res://scripts/hub_walk_guide.gd"
 ## Optional on-foot guide for one exact 46.08m paved OSM approach line,
 ## bidirectionally traversed by the real game capsule. No real access claim.
 const ENTRANCE=preload("res://scripts/entrance_route_data.gd")
+const INNER=preload("res://scripts/entrance_inner_route_data.gd")
+var inner_mode:=false
 var toward_park:=true
 
 func _build()->void:
@@ -10,7 +12,9 @@ func _build()->void:
 
 func _read_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	var d:=ENTRANCE.verified()
+	title_label.text="INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK"
+	streaming_pos=Vector3.INF;prior_stream_phase=""
+	var d:=INNER.verified() if inner_mode else ENTRANCE.verified()
 	if d.is_empty() or not is_instance_valid(world):return
 	var terrain_node:Variant=world.get("terrain")
 	if not is_instance_valid(terrain_node) or not terrain_node.has_method("height_at"):return
@@ -27,7 +31,7 @@ func _read_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-ENTRANCE.LENGTH_M)>0.003:return
+	if absf(total_m-(INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M))>0.003:return
 	authored_m=total_m
 	route_valid=true
 
@@ -37,6 +41,14 @@ func _navigator_resident()->bool:
 	if not resident is Array:return false
 	for id:String in ENTRANCE.REQUIRED:
 		if not resident.has(id):return false
+	if inner_mode:
+		if not is_instance_valid(player):return false
+		var at:=Vector2(player.global_position.x,player.global_position.z)
+		for row:Dictionary in loader.get("records"):
+			if row.id not in INNER.REQUIRED:continue
+			var b:Rect2=row.bounds_rect
+			var distance:=at.distance_to(Vector2(clampf(at.x,b.position.x,b.end.x),clampf(at.y,b.position.y,b.end.y)))
+			if distance<=40.0 and not resident.has(row.id):return false
 	var layers:Variant=world.get("layers")
 	if not layers is Dictionary:return false
 	var p:Variant=layers.get("PavingCollision");var f:Variant=layers.get("FenceCollision")
@@ -45,11 +57,34 @@ func _navigator_resident()->bool:
 	return active_models is Dictionary and active_models.has("paving")
 
 func _notify_completion()->void:
+	if inner_mode:return # Preserve P12 journal-count semantics.
 	var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
 	if is_instance_valid(journal) and journal.has_method("record_entrance_walk_completed"):
 		journal.call("record_entrance_walk_completed",self,completion_serial)
 
+# Only the newly tested segment holds progress on a local streaming interruption.
+func _update_live(delta:float)->void:
+	if not inner_mode:
+		super._update_live(delta);return
+	if not route_valid:
+		phase="UNAVAILABLE";_update_hud();return
+	var present:=_navigator_resident()
+	_asset_present=present
+	if not present:
+		if phase!="STREAMING":
+			prior_stream_phase=phase;streaming_pos=player.global_position
+		phase="STREAMING";_update_hud();return
+	if phase=="STREAMING":
+		if streaming_pos.is_finite() and player.global_position.distance_to(streaming_pos)<=0.65 and prior_stream_phase in ["TRACKING","ARRIVED"]:
+			phase=prior_stream_phase;last_pos=player.global_position
+		else:_reset_tracking()
+		streaming_pos=Vector3.INF;prior_stream_phase=""
+	if is_instance_valid(player):update_position(player.global_position,delta)
+	_update_hud()
+
 func _update_hud()->void:
+	if inner_mode:
+		_update_inner_hud();return
 	var target:=target_point()
 	arrow.active=target.is_finite() and is_instance_valid(player)
 	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
@@ -60,4 +95,17 @@ func _update_hud()->void:
 		"WAITING":status_label.text="Go to approach start";detail_label.text="Game walk • real access unverified"
 		"TRACKING":status_label.text="Return to walk line" if off_route else "Walk toward park side" if toward_park else "Walk toward arrival";detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
 		"ARRIVED":status_label.text="Approach walk complete";detail_label.text="46.08 m • game walk complete"
+	arrow.queue_redraw()
+
+func _update_inner_hud()->void:
+	var target:=target_point()
+	arrow.active=target.is_finite() and is_instance_valid(player) and phase!="STREAMING"
+	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
+	progress_bar.value=clampf(station_m/total_m,0.0,1.0) if total_m>0 else 0.0
+	match phase:
+		"UNAVAILABLE":status_label.text="Source walk unavailable";detail_label.text="No route generated."
+		"STREAMING":status_label.text="Wait for local source models";detail_label.text="Stay here • game route only"
+		"WAITING":status_label.text="Go to approach endpoint" if toward_park else "Go to inner junction";detail_label.text="Game walk • not connected to Hub"
+		"TRACKING":status_label.text="Return to walk line" if off_route else "Walk toward inner junction" if toward_park else "Walk toward approach";detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Junction walk complete";detail_label.text="63.67 m • no onward Hub route"
 	arrow.queue_redraw()

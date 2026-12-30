@@ -28,7 +28,7 @@ func run()->void:
 					checked_roof=true
 				for a:Vector3 in v:assert(a.is_finite())
 	assert(mesh_count==12)
-	assert(triangles==283659)
+	assert(triangles==280837)
 	assert(materials.size()==6 and checked_roof)
 	print("P20_F1_PORTAL_ROOF_PASS ",triangles," tris; ",materials)
 	quit(0)

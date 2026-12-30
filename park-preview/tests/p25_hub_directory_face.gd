@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="ac1b4e82002b5fb62cfde0e44a33b1207f916b1cb7092194bad650371f362d85" and row.metrics.triangles==283659
+  if row.id=="hub_f1":pinned=row.asset_sha256=="c9de4d8f7967d26e32ae17901245955e4fd65d78dcc943187498eecfaae2ee81" and row.metrics.triangles==280837
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -32,7 +32,7 @@ func run()->void:
     for k in range(0,faces.size(),3):
      covered+=absf((uv[faces[k+1]]-uv[faces[k]]).cross(uv[faces[k+2]]-uv[faces[k]]))*.5
     assert(absf(covered-1.0)<.01)
- assert(meshes==12 and surfaces==140 and triangles==283659 and red==12 and dark==2 and other_red==776 and other_dark==46)
+ assert(meshes==12 and surfaces==141 and triangles==280837 and red==12 and dark==2 and other_red==776 and other_dark==46)
  print("P25_HUB_DIRECTORY_FACE_PASS ",meshes," meshes ",triangles," exact source tris; 12 shell and 2 front tris; texture UV full board")
  n.free()
  quit()

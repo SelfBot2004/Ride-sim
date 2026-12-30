@@ -20,14 +20,14 @@ func _initialize()->void:
      assert(mat is BaseMaterial3D and mat.albedo_texture!=null and mat.normal_enabled and mat.normal_texture!=null)
      assert(mat.albedo_texture.get_width()==2048 and mat.albedo_texture.get_height()==1024)
      assert(mat.normal_texture.get_width()==2048 and mat.normal_texture.get_height()==1024)
- assert(meshes.size()==3 and tris==850963 and surfaces==75 and details.size()==2)
+ assert(meshes.size()==3 and tris==850963 and surfaces==76 and details.size()==2)
  assert(details.values().has(96) and details.values().has(144))
  assert(FileAccess.get_sha256("res://actual_assets/navigator_collision.bin")=="fe081231a3d9d95e1e18df7ea077f10cfc325948220c8889e6882a6932aaa78d")
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var found:=false
  for row:Dictionary in manifest.models:
   if row.id=="navigator":
-   assert(row.asset_sha256=="c7ac93c772f8fb0bf0fba94a1a6a92dc370149651ee616538c018ee9f7570f65")
+   assert(row.asset_sha256=="33ffa72d1f5322681082c81c02b323713de52c6b7146b2358845aef76ba187ec")
    found=true
  assert(found)
  print("P21_NAVIGATOR_TIMBER_PASS ",tris," tris, ",surfaces," surfaces; ",details)
