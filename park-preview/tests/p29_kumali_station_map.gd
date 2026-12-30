@@ -14,7 +14,7 @@ func run()->void:
 	var player:Node=w.player
 	var t:Node=panel.terrain
 	var initial:Vector3=player.position
-	assert(panel.canvas.authored_routes.size()==9)
+	assert(panel.canvas.authored_routes.size()==10)
 	assert(panel.opened and panel.canvas.valid)
 	assert(panel.place_rows.size()==87 and panel.canvas.places.is_empty())
 	assert(panel.heritage_landmark.id=="nhle/1149704")
@@ -61,7 +61,7 @@ func run()->void:
 	panel.canvas.fit()
 	panel._select_at(panel.canvas.screen_from_world(other))
 	assert(panel.selected_place!="osm/way/875702556")
-	assert(panel.canvas.authored_routes.size()==9)
+	assert(panel.canvas.authored_routes.size()==10)
 	panel.toolbar[3].pressed.emit();assert(panel.directory_open and panel.place_category=="rides")
 	panel.toolbar[2].pressed.emit();assert(panel.place_category=="zoo" and panel.directory_rows.size()==23)
 	panel._back_action();assert(panel.opened and not panel.directory_open)

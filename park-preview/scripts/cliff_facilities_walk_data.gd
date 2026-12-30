@@ -1,0 +1,33 @@
+extends RefCounted
+## Connected facilities-side branch from Cliff-east. Original authored source support, game only.
+const PATH:="res://data/cliff_facilities_walk.json"
+const SHA:="6c91ec62ad1749af93526394662335dd71e6ce191bd5be25f2b9e22f156d4489"
+const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
+const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
+const POINT_COUNT:=357
+const LENGTH_M:=70.46830924834626
+
+static func verified(map_path:String="res://data/park_map_data.json")->Dictionary:
+	if not FileAccess.file_exists(PATH) or FileAccess.get_sha256(PATH)!=SHA:return {}
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not d is Dictionary or d.get("id")!="cliff_facilities_walk" or d.get("schema")!=1 or d.get("origin")!=ORIGIN or d.get("points",[]).size()!=POINT_COUNT or d.get("bidirectional_sections")!=POINT_COUNT*2 or d.get("grounded_frames")!=d.get("physics_frames") or d.get("required_models")!=REQUIRED or d.get("exact_paving_samples")!=3207 or d.get("source_mask_only_samples")!=6 or d.get("source_support_samples")!=3213:return {}
+	var main:=preload("res://scripts/cliff_east_walk_data.gd").verified(map_path)
+	if main.is_empty() or d.get("parent_route_sha256")!=FileAccess.get_sha256("res://data/cliff_east_walk.json") or d.get("parent_point_index")!=357 or main.points[357]!=d.points[0]:return {}
+	if not FileAccess.file_exists(map_path):return {}
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(map_path))
+	if not m is Dictionary or m.get("origin")!=ORIGIN:return {}
+	for expected:Dictionary in d.source_map_rows:
+		var match_row:=false
+		for row:Variant in m.get("paths",[]):
+			if row is Dictionary and row.get("id")==expected.id and row.get("kind")==expected.kind and row.get("points")==expected.points:match_row=true
+		if not match_row:return {}
+	for path:String in d.source_file_hashes:
+		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=d.source_file_hashes[path]:return {}
+	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not manifest is Dictionary or manifest.get("origin")!=ORIGIN:return {}
+	for id:String in REQUIRED:
+		var found:=false
+		for row:Variant in manifest.get("models",[]):
+			if row is Dictionary and row.get("id")==id and row.get("kind")=="authored_actual_recreation" and row.get("asset_sha256")==d.source_visual_hashes[id]:found=true
+		if not found:return {}
+	return d

@@ -147,7 +147,7 @@ func _refresh(relayout:bool=true)->void:
 			body.text="Left finger: move  |  Right finger: look\nWALK/RUN pace • MAP: existing model views\nVISIT: local checkpoint • OPERATOR: authored deck\nMENU or Android Back: pause walking\nDesktop: WASD, click look, P menu, Esc frees cursor"
 			if gamepad_help:
 				status.text="Controller • standard Godot button layout"
-				body.text="Move/look: left/right sticks • L3 run\nStart menu • X map • Y visit\nD-pad menus • A select • B back\nMap: right stick pointer, A select\nA near ride: game-only action"
+				body.text="Move/look: left/right sticks • L3 run\nStart menu • X map • Y visit\nD-pad menus • A select • B back\nMap: left pan / right pointer, A select\nA near ride: game-only action"
 			buttons.pad_help.text="TOUCH / PC" if gamepad_help else "GAMEPAD"
 			active_buttons=[buttons.graphics,buttons.pad_help]
 			buttons.graphics.disabled=not _has_world("cycle_graphics_quality")

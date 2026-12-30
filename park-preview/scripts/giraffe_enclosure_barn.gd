@@ -3,7 +3,7 @@ extends Node3D
 const DATA: String="res://data/giraffe_enclosure_barn_mesh.json"
 const META: String="res://data/giraffe_enclosure_barn_meta.json"
 const DATA_SHA: String="ed8777b26fe64d48030984fbc0a4ac10062aa94efaf954f0613f4cc3f99077fb"
-const META_SHA: String="f3fe5f525ae35fe9e6b7838b47045078449126c976949111a6a95d18e60ae98a"
+const META_SHA: String="129e40dd95cb6d391c1c3604357c78fb8c30b3836e421bbe890a175bef856a8d"
 const TEX:String="res://data/giraffe_barn_wood_color.bin"
 var visual:MeshInstance3D
 var triangles:int=0

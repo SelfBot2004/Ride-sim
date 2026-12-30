@@ -3,6 +3,8 @@ extends RefCounted
 ## Modal transitions require each stick to return neutral; no held input leakage.
 const DZ:=0.18
 const LOOK_RATE:=2.4
+const MAP_PAN_RATE:=460.0
+const MAP_POINTER_RATE:=460.0
 var device:=-1
 var left:=Vector2.ZERO
 var right:=Vector2.ZERO
@@ -13,6 +15,7 @@ var selected:Button
 var selected_scope:Node
 var cursor:Control
 var cursor_point:=Vector2.ZERO
+var cursor_canvas_size:=Vector2.ZERO
 var cursor_scope:Node
 
 func reset_sticks()->void:
@@ -29,6 +32,7 @@ func clear_focus()->void:
 	if is_instance_valid(cursor):cursor.queue_free()
 	cursor=null
 	cursor_scope=null
+	cursor_canvas_size=Vector2.ZERO
 
 func drop_device(id:int)->void:
 	if id!=device:return
@@ -116,7 +120,8 @@ func _show_cursor(scope:Node)->void:
 	if is_instance_valid(cursor) and cursor_scope==scope:return
 	clear_focus()
 	cursor_scope=scope
-	cursor_point=scope.canvas.size*0.5
+	cursor_canvas_size=scope.canvas.size
+	cursor_point=cursor_canvas_size*0.5
 	var marker:=Panel.new()
 	marker.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	marker.size=Vector2(18,18)
@@ -129,14 +134,46 @@ func _show_cursor(scope:Node)->void:
 	scope.canvas.add_child(marker)
 	cursor=marker
 
+# Keep the pointer in the same normalized map position through orientation
+# and safe-area changes, even with the stick at neutral. Never click stale
+# coordinates outside a resized canvas.
+func _sync_cursor(scope:Node)->void:
+	if not is_instance_valid(cursor) or cursor_scope!=scope:return
+	var size:Vector2=scope.canvas.size
+	if size.x<=0.0 or size.y<=0.0:return
+	if size!=cursor_canvas_size:
+		if cursor_canvas_size.x>0.0 and cursor_canvas_size.y>0.0:
+			cursor_point=cursor_point/cursor_canvas_size*size
+		cursor_canvas_size=size
+	var inset:=Vector2(minf(9.0,size.x*0.5),minf(9.0,size.y*0.5))
+	cursor_point=cursor_point.clamp(inset,size-inset)
+	cursor.position=cursor_point-cursor.size*0.5
+
+func _map_touch_active(scope:Node)->bool:
+	return not scope.map_touches.is_empty() or not scope.touch_buttons.is_empty() or scope.mouse_down
+
 func tick(p:Node,dt:float)->void:
 	var scope:=_modal(p) if p.map_open or p.operator_modal else null
 	if is_instance_valid(selected) and selected_scope!=scope:clear_focus()
 	if is_instance_valid(cursor) and cursor_scope!=scope:clear_focus()
-	if scope==null or scope!=p.get_parent().get("park_map_panel") or not look_axis().length_squared()>0.0:return
-	_show_cursor(scope)
-	cursor_point=(cursor_point+look_axis()*460.0*dt).clamp(Vector2(9,9),scope.canvas.size-Vector2(9,9))
-	cursor.position=cursor_point-cursor.size*0.5
+	if scope==null or scope!=p.get_parent().get("park_map_panel"):return
+	if _map_touch_active(scope):
+		# A touch drag owns the map. Held sticks cannot restart motion as
+		# soon as the finger leaves; neutral is required again.
+		reset_sticks()
+		clear_focus()
+		return
+	# Left stick moves the camera centre in the direction of the stick using
+	# the map's existing zoom-aware, bounds-clamped pan operation.
+	var pan_axis:=move_axis()
+	if not scope.directory_open and scope.canvas.zoom>1.0 and pan_axis.length_squared()>0.0:
+		scope.canvas.pan(-pan_axis*MAP_PAN_RATE*dt)
+	var pointer_axis:=look_axis()
+	if pointer_axis.length_squared()>0.0:
+		_show_cursor(scope)
+		_sync_cursor(scope)
+		cursor_point+=pointer_axis*MAP_POINTER_RATE*dt
+	if is_instance_valid(cursor) and cursor_scope==scope:_sync_cursor(scope)
 
 func handle(p:Node,event:InputEvent)->bool:
 	var joy:=event as InputEventJoypadMotion
@@ -166,6 +203,7 @@ func handle(p:Node,event:InputEvent)->bool:
 	if p.map_open or p.operator_modal:
 		var scope:=_modal(p)
 		if not is_instance_valid(scope):return true
+		if scope==p.get_parent().get("park_map_panel") and _map_touch_active(scope) and id!=JOY_BUTTON_B:return true
 		match id:
 			JOY_BUTTON_B:_back(p,scope)
 			JOY_BUTTON_DPAD_UP:_nav(scope,Vector2.UP)
@@ -174,7 +212,8 @@ func handle(p:Node,event:InputEvent)->bool:
 			JOY_BUTTON_DPAD_RIGHT:_nav(scope,Vector2.RIGHT)
 			JOY_BUTTON_A:
 				if is_instance_valid(cursor) and cursor_scope==scope:
-					scope._select_at(cursor_point)
+					_sync_cursor(scope)
+					if Rect2(Vector2.ZERO,scope.canvas.size).has_point(cursor_point):scope._select_at(cursor_point)
 				elif is_instance_valid(selected) and selected_scope==scope and selected.is_visible_in_tree() and not selected.disabled:
 					selected.pressed.emit()
 				else:_nav(scope,Vector2.ZERO)
