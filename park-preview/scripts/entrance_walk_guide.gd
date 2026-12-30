@@ -6,6 +6,8 @@ const INNER=preload("res://scripts/entrance_inner_route_data.gd")
 const ZOO=preload("res://scripts/zoo_paths_route_data.gd")
 var inner_mode:=false
 var zoo_mode:=false
+const ZOO_BRANCH=preload("res://scripts/zoo_north_branch_data.gd")
+var zoo_branch_mode:=false
 var toward_park:=true
 
 func _build()->void:
@@ -14,9 +16,9 @@ func _build()->void:
 
 func _read_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	title_label.text="ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
+	title_label.text="ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
 	streaming_pos=Vector3.INF;prior_stream_phase=""
-	var d:=ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
+	var d:=ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
 	if d.is_empty() or not is_instance_valid(world):return
 	var terrain_node:Variant=world.get("terrain")
 	if not is_instance_valid(terrain_node) or not terrain_node.has_method("height_at"):return
@@ -33,7 +35,7 @@ func _read_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-(ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
+	if absf(total_m-(ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
 	authored_m=total_m
 	route_valid=true
 
@@ -85,6 +87,8 @@ func _update_live(delta:float)->void:
 	_update_hud()
 
 func _update_hud()->void:
+	if zoo_branch_mode:
+		_update_zoo_branch_hud();return
 	if zoo_mode:
 		_update_zoo_hud();return
 	if inner_mode:
@@ -125,4 +129,17 @@ func _update_zoo_hud()->void:
 		"WAITING":status_label.text="Go to Mansion House vicinity" if toward_park else "Go to eastern zoo path";detail_label.text="Game walk • real access unverified"
 		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk toward eastern zoo path" if toward_park else "Walk toward Mansion House vicinity");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
 		"ARRIVED":status_label.text="Zoo paths walk complete";detail_label.text="528.92 m • this path only"
+	arrow.queue_redraw()
+
+func _update_zoo_branch_hud()->void:
+	var target:=target_point()
+	arrow.active=target.is_finite() and is_instance_valid(player) and phase!="STREAMING"
+	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
+	progress_bar.value=clampf(station_m/total_m,0.0,1.0) if total_m>0 else 0.0
+	match phase:
+		"UNAVAILABLE":status_label.text="Source branch unavailable";detail_label.text="No route generated."
+		"STREAMING":status_label.text="Wait for zoo source models";detail_label.text="Stay here • game route only"
+		"WAITING":status_label.text="Go to existing zoo walk junction" if toward_park else "Go to north path endpoint";detail_label.text="On foot • no arrival connection"
+		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk toward north path endpoint" if toward_park else "Walk back to zoo walk junction");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Zoo branch walk complete";detail_label.text="83.51 m • no onward arrival route"
 	arrow.queue_redraw()

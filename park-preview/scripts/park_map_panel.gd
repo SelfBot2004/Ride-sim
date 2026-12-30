@@ -446,6 +446,7 @@ func _read_map() -> void:
 	_attach_entrance_approach_route()
 	_attach_entrance_inner_route()
 	_attach_zoo_paths_route()
+	_attach_zoo_north_branch()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
 	elif FileAccess.file_exists(relief_path):
 		var image:=Image.load_from_file(relief_path)
@@ -964,6 +965,23 @@ func _attach_zoo_paths_route()->void:
 	if not checkpoint.is_empty() and canvas.base_bounds.has_point(checkpoint.point):candidates.append(checkpoint)
 	print("ZOO_PATHS_WALK_READY 528.92m bidirectional game-only path; no public access claim")
 
+
+func _attach_zoo_north_branch()->void:
+	var source=preload("res://scripts/zoo_north_branch_data.gd")
+	var data:=source.verified(data_path)
+	if data.is_empty():return
+	# Parent exact map route must also have admitted successfully.
+	var parent_ok:=false
+	for row:Dictionary in route_rows:
+		if row.id=="zoo_paths_walk":parent_ok=true;break
+	if not parent_ok:return
+	var parsed:=_load_geometry([data])
+	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
+	for point:Vector2 in parsed[0].points:
+		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
+	route_rows.append(parsed[0])
+	print("ZOO_NORTH_BRANCH_READY 83.51m connected game-only branch; no onward arrival route")
+
 func _refresh_models(snapshot:Array=[]) -> void:
 	model_refresh_passes+=1
 	_last_model_snapshot=_model_snapshot() if snapshot.is_empty() else snapshot
@@ -1033,7 +1051,7 @@ func _can_inspect_hub(v:Dictionary)->bool:
 	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
 func _selected_hub_walk() -> Dictionary:
-	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:return {}
+	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:return {}
 	for route in canvas.authored_routes:
 		if route.id==selected:return route
 	return {}
@@ -1065,12 +1083,12 @@ func _update_selection() -> void:
 		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
 		canvas.queue_redraw();return
 	var walk:=_selected_hub_walk()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
 		travel_button.text="GUIDE WALK"
 		travel_button.disabled=walk.is_empty() or not is_instance_valid(player)
-		var route_name:="Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
+		var route_name:="Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
 		status.text=message if not message.is_empty() else ("%s • %.2f m" % [route_name,float(walk.get("route_length_m",0))] if not walk.is_empty() else route_name+" unavailable")
-		detail.text="On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else "Follow the tested game walk on foot • no teleport")
+		detail.text="On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else "Follow the tested game walk on foot • no teleport"))
 		canvas.selected=selected;canvas.selected_ride=""
 		canvas.queue_redraw()
 		return
@@ -1118,7 +1136,7 @@ func _select_at(p:Vector2) -> void:
 	else:
 		selected="";selected_ride=""
 		for route in canvas.authored_routes:
-			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:continue
+			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:continue
 			for i in range(1,route.points.size()):
 				var a:=canvas.screen_from_world(route.points[i-1])
 				var b:=canvas.screen_from_world(route.points[i])
@@ -1161,7 +1179,7 @@ func _next_view() -> void:
 	for v in candidates:
 		if v.get("available",false):valid.append(v)
 	for route in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:valid.append({"id":route.id,"point":route.points[0]})
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:valid.append({"id":route.id,"point":route.points[0]})
 	if valid.is_empty():message="No valid game viewpoints available.";_update_selection();return
 	var index:=-1
 	for i in range(valid.size()):
@@ -1174,11 +1192,11 @@ func _travel() -> void:
 	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
 	if selected_place in [HERITAGE_ID,KUMALI_STATION_ID]:_update_selection();return
 	_refresh_models()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
 		var walk:=_selected_hub_walk()
 		if walk.is_empty() or not is_instance_valid(player):message="Walk unavailable.";_update_selection();return
 		var walk_world:=player.get_parent()
-		var method:="request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
+		var method:="request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
 		if not is_instance_valid(walk_world) or not walk_world.has_method(method):
 			message="Walk guide unavailable.";_update_selection();return
 		close_panel()
@@ -1251,8 +1269,8 @@ func _rebuild_directory()->void:
 		if not v.get("available",false) or not str(v.get("ride_id","")).is_empty():continue
 		directory_rows.append({"id":v.id,"ride":"","candidate":v.id,"point":v.point,"name":v.name,"available":true,"status":"Game viewpoint available"})
 	for route:Dictionary in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk"]:
-			var title:="Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
+			var title:="Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
 			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":title,"available":true,"status":"Game-tested walking guide"})
 	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
 	canvas.directory_rows=directory_rows

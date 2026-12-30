@@ -38,6 +38,7 @@ static func create_material()->Material:
 			out.set_shader_parameter(slot+"_"+kind,t)
 	_attach_arrival(out,m,g)
 	_attach_mapped_grass(out,m,g)
+	_attach_zoo_rhino_grass(out,m,g)
 	_attach_pterodactyl_paving(out,m,g)
 	_attach_swoosh_paving(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
@@ -130,3 +131,23 @@ static func _attach_swoosh_paving(out:ShaderMaterial,base:Dictionary,terrain:Dic
 	out.set_shader_parameter("swoosh_paving_mask",tex)
 	out.set_shader_parameter("swoosh_paving_enabled",true)
 	print("SWOOSH_PAVING_READY ",c.get("raster_area_m2")," m2 source-tagged visual hardstanding, no geometry changes")
+
+# P32 historic open-grass interior, exact source and protected base masks.
+static func _attach_zoo_rhino_grass(out:ShaderMaterial,base:Dictionary,terrain:Dictionary)->void:
+	var mp:=DIR+"zoo_rhino_grass_meta.json"
+	var bp:=DIR+"zoo_rhino_grass_mask.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	if FileAccess.get_sha256(mp)!="4c772d5268431a0a3dffbddd8fb9b9109acb0f41c06b158648abf0c157a2f3a2" or FileAccess.get_sha256(bp)!="093d681f3b81bf53c63dab85b6383f56c6fefb97ba38ef3e7f783bafcbb766bf":return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary or c.get("schema")!=1:return
+	if c.get("base_mask_sha256")!=base.get("mask_sha256") or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return
+	if c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false:return
+	if FileAccess.get_sha256("res://actual_assets/paving_collision.bin")!=c.get("paving_collision_sha256"):return
+	var raw:=FileAccess.get_file_as_bytes(bp)
+	if raw.size()!=546 or c.get("width")!=26 or c.get("depth")!=21 or c.get("spacing_m")!=1:return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(26,21,false,Image.FORMAT_R8,raw))
+	out.set_shader_parameter("zoo_rhino_grass_mask",tex)
+	out.set_shader_parameter("zoo_rhino_grass_min",Vector2(434.0,233.0))
+	out.set_shader_parameter("zoo_rhino_grass_size",Vector2(26.0,21.0))
+	out.set_shader_parameter("zoo_rhino_grass_enabled",true)
+	print("ZOO_RHINO_GRASS_READY ",c.get("admitted_cells")," source-backed visual-only grassland cells")
