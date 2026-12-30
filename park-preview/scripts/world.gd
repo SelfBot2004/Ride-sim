@@ -288,7 +288,10 @@ func close_hub_walk_guide()->void:
 func request_entrance_inner_walk_guide()->bool:
 	return request_entrance_walk_guide(true)
 
-func request_entrance_walk_guide(inner_mode:bool=false) -> bool:
+func request_zoo_paths_walk_guide()->bool:
+	return request_entrance_walk_guide(false,true)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -301,6 +304,7 @@ func request_entrance_walk_guide(inner_mode:bool=false) -> bool:
 	close_navigator_guide()
 	close_hub_walk_guide()
 	entrance_walk_guide.inner_mode=inner_mode
+	entrance_walk_guide.zoo_mode=zoo_mode
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()

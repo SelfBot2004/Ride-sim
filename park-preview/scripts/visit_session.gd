@@ -70,6 +70,9 @@ func _read_checkpoints()->void:
 		if id.is_empty() or id.length()>64 or not p.is_finite() or checkpoints.has(id):continue
 		checkpoints[id]={"id":id,"name":str(row.get("name",id)),"point":p,"required_models":row.required_models}
 
+	var zoo:=preload("res://scripts/zoo_paths_route_data.gd").start_checkpoint(preload("res://scripts/zoo_paths_route_data.gd").verified(map_path))
+	if not zoo.is_empty():checkpoints[zoo.id]=zoo
+
 static func _finite(value:Variant)->bool:
 	return (value is int or value is float) and is_finite(float(value))
 

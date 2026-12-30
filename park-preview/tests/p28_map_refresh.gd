@@ -18,7 +18,7 @@ func _run()->void:
 	m.set_process(false)
 	m.canvas.draw.connect(func():draws+=1)
 	await process_frame;await process_frame
-	ck(m.canvas.holiday_outline_lines.size()==7364 and m.canvas.authored_routes.size()==5,"all existing map source geometry and routes loaded")
+	ck(m.canvas.holiday_outline_lines.size()==7364 and m.canvas.authored_routes.size()==6,"all existing map source geometry and routes loaded")
 	for directory:bool in [false,true]:
 		if directory!=m.directory_open:m._toggle_directory()
 		if directory:

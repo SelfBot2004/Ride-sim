@@ -45,6 +45,9 @@ var rider_previous:Button
 var rider_next:Button
 var rider_action:Button
 var _rider_action_id:=""
+var _rider_raw:=""
+var _rider_normal_style:StyleBox
+var _rider_highlight_style:StyleBox
 var rider_banner:Panel
 var rider_label:Label
 var _practice_raw := ""
@@ -186,6 +189,8 @@ func _build() -> void:
 	rider_next.reparent(rider_banner)
 	rider_action=_new_button("Load",_rider_visual_action)
 	rider_action.reparent(rider_banner)
+	_rider_normal_style=rider_action.get_theme_stylebox("normal")
+	_rider_highlight_style=_highlight_styles["load"]
 	rider_banner.hide()
 	progress_bar = ProgressBar.new()
 	progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -330,7 +335,18 @@ func _refresh_rider_controls()->void:
 	rider_next.disabled=rider.seat_count()<2
 	var seat_title:="Seat %02d / %d  •  Game POV" % [rider.seat_number(),rider.seat_count()]
 	var hint:="Authored demo only  •  "+str(STATUS_NAMES.get(state,"Unavailable"))
-	rider_label.text=seat_title+"\n"+hint
+	var view:=practice.get_view(_snapshot)
+	var recommendation:=str(view.recommended)
+	var raw:=seat_title+"\n"+hint
+	if view.enabled:
+		raw+="\n"+str(view.hint)
+	var recommended:=bool(view.enabled) and not rider_action.disabled and not recommendation.is_empty() and recommendation==_rider_action_id
+	var style:=_rider_highlight_style if recommended else _rider_normal_style
+	if rider_action.get_theme_stylebox("normal")!=style:
+		rider_action.add_theme_stylebox_override("normal",style)
+	if raw!=_rider_raw:
+		_rider_raw=raw
+		_layout_for_viewport()
 
 func _rider_visual_action()->void:
 	if not rider_open:return
@@ -430,10 +446,7 @@ func layout_for(view: Vector2, safe: Vector4) -> void:
 		var pad:=8.0
 		var gap:=6.0
 		var text_size:=maxi(11,roundi(15.0*scale))
-		var lh:=ceilf(rider_label.get_theme_font("font").get_height(text_size)*2+4.0)
-		rider_label.position=Vector2(pad,pad)
-		rider_label.size=Vector2(bw-2.0*pad,lh)
-		rider_label.add_theme_font_size_override("font_size",text_size)
+		var lh:=_label_layout(rider_label,_rider_raw,bw-2.0*pad,text_size,Vector2(pad,pad),5)
 		var rider_buttons:Array[Button]=[rider_previous,rider_next,rider_action,rider_back]
 		var button_w:=(bw-2.0*pad-3.0*gap)/4.0
 		var header_h:=pad+lh+gap

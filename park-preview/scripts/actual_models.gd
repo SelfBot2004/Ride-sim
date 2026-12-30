@@ -174,6 +174,7 @@ func _batch_vegetation(inst: Node3D) -> int:
 		groups[key]["transforms"].append(local)
 		groups[key]["nodes"].append(node)
 	var instanced:=0
+	var released_empty_leaves:=0
 	for key in groups:
 		var group:Dictionary=groups[key]
 		var tile:Vector2i=group["tile"]
@@ -195,9 +196,20 @@ func _batch_vegetation(inst: Node3D) -> int:
 		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		inst.add_child(batch)
 		instanced+=transforms.size()
-		# Detach the mesh resource from original nodes without removing child transforms.
-		for node in group["nodes"]:node.mesh=null
-	vegetation_stats={"original_mesh_instances":original_count,"native_batches":groups.size(),"batched_instances":instanced,"preserved_meshes":preserved}
+		# The new batch already owns the exact mesh and source transforms.
+		# Unused imported static leaf nodes otherwise retain a rendering instance
+		# RID for the entire residency period, even after mesh=null. Preserve
+		# non-leaves, scripts/groups and other meaningful runtime node state.
+		var source_records:Array[Dictionary]=[]
+		for node:MeshInstance3D in group["nodes"]:
+			node.mesh=null
+			if node.get_child_count()==0 and node.get_script()==null and node.get_groups().is_empty() and (node.get_meta_list().is_empty() or node.get_meta_list()==[&"extras"]) and node.get_signal_connection_list("tree_exiting").is_empty() and node.get_signal_connection_list("tree_exited").is_empty():
+				source_records.append({"source_name":str(node.name),"source_extras":node.get_meta("extras",{}),"released":true})
+				node.free()
+				released_empty_leaves+=1
+			else:source_records.append({"source_name":str(node.name),"released":false})
+		batch.set_meta("source_instance_records",source_records)
+	vegetation_stats={"original_mesh_instances":original_count,"native_batches":groups.size(),"batched_instances":instanced,"preserved_meshes":preserved,"released_empty_leaves":released_empty_leaves}
 	assert(instanced+preserved==original_count)
 	print("ACTUAL_VEGETATION_BATCH ",JSON.stringify(vegetation_stats))
 	return groups.size()+preserved

@@ -4,7 +4,7 @@ extends Node3D
 const META:String="res://data/saki_lake_meta.json"
 const DATA:String="res://data/saki_lake_mesh.json"
 const SHA:String="88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f"
-const META_SHA:String="bddf687479f8164336c83c8927fc3adbf9f35ae4c5d94531fedf62c0294e05af"
+const META_SHA:String="7d4103db08ef8261bd7a22820ded0a195dc5b29730c2c55fe93f9394eaf26203"
 var source_area_m2:float=0.0
 var source_proxy_odn_m:float=0.0
 var display_bias_m:float=0.0
