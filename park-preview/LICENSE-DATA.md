@@ -18,3 +18,5 @@ P22 mapped water edges: © OpenStreetMap contributors, ODbL 1.0 (https://www.ope
 P23 mapped path lines: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); exact source OSM geometry and audit in private data manifest.
 
 P27 historical marker: official Historic England National Heritage List for England (NHLE 1149704), coordinate reference and public facts only; no third-party image asset included.
+
+P28 Kumali mapped building footprint: © OpenStreetMap contributors, ODbL1.0, https://www.openstreetmap.org/copyright. Environment Agency LiDAR data used for map-only surveyed roof reference under OGL3.0. No proprietary source photographs included.

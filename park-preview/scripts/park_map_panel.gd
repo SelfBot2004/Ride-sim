@@ -52,6 +52,9 @@ var selected_place:=""
 const HERITAGE_ID:="nhle/1149704"
 const HERITAGE_SHA:="59a9ba94f787ae7a6c59c0b2fae17f4fa779bc3b3013d4e367737565f7c135fe"
 var heritage_landmark:Dictionary={}
+const KUMALI_STATION_ID:="osm/way/875702556"
+const KUMALI_STATION_SHA:="712be146187ddbbee3c4fc601f9141708fad62435ff9501df0834af186c7c7ff"
+var kumali_station:Dictionary={}
 
 class MapCanvas extends Control:
 	var bounds := Rect2(-400,-392,960,992)
@@ -89,6 +92,7 @@ class MapCanvas extends Control:
 	var places:Array[Dictionary]=[]
 	var selected_place:=""
 	var heritage_landmark:Dictionary={}
+	var kumali_station:Dictionary={}
 	const DIR_HEADER := 24.0
 	const DIR_ROW := 48.0
 	func rows_per_page()->int:
@@ -207,6 +211,21 @@ class MapCanvas extends Control:
 			if r.get("loaded",false):tint=Color(0.38,0.91,0.85)
 			if r.id==selected_ride:tint=Color(1.0,0.94,0.60)
 			_outline(r.points,tint,2.2 if r.id==selected_ride else 1.5,true)
+		# Actual mapped station footprint only, distinct from ride perimeter.
+		if not kumali_station.is_empty():
+			var tint:=Color(0.99,0.78,0.51) if selected_place==kumali_station.id else Color(0.87,0.69,0.94)
+			draw_colored_polygon(_screen_points(kumali_station.outline),Color(0.77,0.52,0.85,0.32))
+			_outline(kumali_station.outline,tint,2.7 if selected_place==kumali_station.id else 1.8,true)
+			if zoom>=3.0 or selected_place==kumali_station.id:
+				var mark:=screen_from_world(kumali_station.point)
+				if Rect2(Vector2.ZERO,size).has_point(mark):
+					var font:=ThemeDB.fallback_font
+					var caption:="Station • mapped"
+					var label_size:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12)
+					var tx:=clampf(mark.x+9.0,4.0,maxf(4.0,size.x-label_size.x-6.0))
+					var ty:=clampf(mark.y-9.0,16.0,size.y-4.0)
+					draw_rect(Rect2(tx-3,ty-12,label_size.x+6,16),Color(0.06,0.09,0.10,0.94))
+					draw_string(font,Vector2(tx,ty),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12,tint)
 		for route in authored_routes:
 			_outline(route.points,Color(1.0,0.94,0.60) if route.id==selected else Color(0.45,0.96,0.96,0.92),4.0 if route.id==selected else 2.5)
 			if zoom>=2.0 and route.has("label"):
@@ -318,11 +337,44 @@ func _release_player() -> void:
 func _exit_tree() -> void:
 	if opened:_release_player()
 
+# The modal pauses walking, but streaming can still finish while it is open.
+# Poll only the exact model/position state consumed by _refresh_models, rather
+# than rebuilding all rows and redrawing the full geography twice per second.
+# Direct actions and opening always call _refresh_models unconditionally.
+var _last_model_snapshot:Array=[]
+var model_refresh_passes:=0
+
+func _model_snapshot()->Array:
+	var records:Array=[]
+	var resident:Array=[]
+	var missing:Array=[]
+	var loader_id:=0
+	if is_instance_valid(loader):
+		loader_id=loader.get_instance_id()
+		var raw:Variant=loader.get("records")
+		if raw is Array:
+			for row:Variant in raw:
+				if not row is Dictionary:continue
+				var bounds:Variant=row.get("bounds_xz",[])
+				records.append([row.get("id"),row.get("kind"),bounds.duplicate() if bounds is Array else bounds])
+		var loaded_raw:Variant=loader.get("loaded_model_ids")
+		var missing_raw:Variant=loader.get("missing_model_ids")
+		if loaded_raw is Array:resident=loaded_raw.duplicate()
+		if missing_raw is Array:missing=missing_raw.duplicate()
+	var at:=Vector2.INF
+	var player_id:=0
+	if is_instance_valid(player) and player is Node3D:
+		player_id=player.get_instance_id()
+		at=Vector2(player.global_position.x,player.global_position.z)
+	var ground_id:=terrain.get_instance_id() if is_instance_valid(terrain) else 0
+	return [loader_id,ground_id,player_id,at,records,resident,missing]
+
 func _process(delta: float) -> void:
 	_refresh_clock+=delta
 	if _refresh_clock>=0.5:
 		_refresh_clock=0.0
-		_refresh_models()
+		var snapshot:=_model_snapshot()
+		if snapshot!=_last_model_snapshot:_refresh_models(snapshot)
 
 func _build() -> void:
 	surface=Control.new();surface.mouse_filter=Control.MOUSE_FILTER_STOP
@@ -370,6 +422,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 func _read_map() -> void:
 	map_data={}
 	heritage_landmark.clear();canvas.heritage_landmark.clear()
+	kumali_station.clear();canvas.kumali_station.clear()
 	candidates.clear();ride_rows.clear();route_rows.clear()
 	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.mapped_water_edges.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear();canvas.holiday_reliefs.clear();canvas.holiday_outline_lines.clear();canvas.holiday_foot_lines.clear();canvas.holiday_service_lines.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
@@ -406,6 +459,7 @@ func _read_map() -> void:
 	_attach_mapped_water_edges()
 	_load_places(parsed)
 	_load_heritage_landmark(parsed)
+	_load_kumali_station(parsed)
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
 	for row:Variant in parsed.get("candidates",[]):
@@ -464,8 +518,44 @@ func _load_heritage_landmark(parsed:Dictionary)->void:
 	if not is_finite(h) or h+float(ORIGIN[2])<float(d.native_dtm_3m_odn_range[0]) or h+float(ORIGIN[2])>float(d.native_dtm_3m_odn_range[1]):return
 	d.point=p;d.ground_y=h
 	heritage_landmark=d;canvas.heritage_landmark=d
+# Independently pinned actual building outline. Reject altered source/ground.
+func _load_kumali_station(parsed:Dictionary)->void:
+	kumali_station.clear();canvas.kumali_station.clear()
+	var path:="res://data/kumali_station_reference_p28.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=KUMALI_STATION_SHA:return
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
+	if d.get("id")!=KUMALI_STATION_ID or d.get("grade")!="reference_only" or d.get("status")!="HOLD" or d.get("game_destination")!=false or d.get("access")!="unverified":return
+	if d.get("source_url")!="https://www.openstreetmap.org/way/875702556" or d.get("osm_version")!=4 or d.get("original_map_sha256")!=FileAccess.get_sha256(data_path):return
+	var mp:="res://data/terrain_meta.json";var hp:="res://data/terrain_heights.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(hp):return
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not m is Dictionary or m.get("origin_bng_odn_m")!=ORIGIN or m.get("source_sha256")!=d.source_dtm_sha256 or m.get("data_sha256")!=d.base_height_sha256:return
+	if parsed.get("terrain",{}).get("source_sha256")!=d.source_dtm_sha256 or FileAccess.get_sha256(hp)!=d.base_height_sha256:return
+	if not is_instance_valid(terrain) or not bool(terrain.get("terrain_ready")):return
+	if not d.get("polygon_xz") is Array or d.polygon_xz.size()!=10 or not d.get("polygon_bng") is Array or d.polygon_bng.size()!=10:return
+	var outline:=PackedVector2Array()
+	for i in range(d.polygon_xz.size()):
+		var xz:Variant=d.polygon_xz[i];var en:Variant=d.polygon_bng[i]
+		if not xz is Array or xz.size()!=2 or not en is Array or en.size()!=2:return
+		var p:=Vector2(float(xz[0]),float(xz[1]))
+		var expected:=Vector2(float(en[0])-float(ORIGIN[0]),float(ORIGIN[1])-float(en[1]))
+		if not p.is_finite() or p.distance_to(expected)>0.001 or not canvas.base_bounds.has_point(p):return
+		var h:=_ground(p)+float(ORIGIN[2])
+		if not is_finite(h) or h<22.45 or h>22.76:return
+		outline.append(p)
+	if outline[0]!=outline[-1]:return
+	outline.remove_at(outline.size()-1)
+	if Geometry2D.triangulate_polygon(outline).size()!=21:return
+	var pt:=Vector2(float(d.point_xz[0]),float(d.point_xz[1]))
+	if not pt.is_finite() or not Geometry2D.is_point_in_polygon(pt,outline):return
+	var h:=_ground(pt)+float(ORIGIN[2])
+	if not is_finite(h) or h<22.45 or h>22.76:return
+	d.point=pt;d.outline=outline
+	kumali_station=d;canvas.kumali_station=d
 func _mapped_place(id:String)->Dictionary:
 	if id==HERITAGE_ID:return heritage_landmark
+	if id==KUMALI_STATION_ID:return kumali_station
 	for row:Dictionary in place_rows:
 		if row.id==id:return row
 	return {}
@@ -859,7 +949,9 @@ func _attach_entrance_inner_route()->void:
 	route_rows.append(parsed[0])
 	print("ENTRANCE_INNER_WALK_READY 63.67m bidirectional game-only junction walk; not connected to Hub")
 
-func _refresh_models() -> void:
+func _refresh_models(snapshot:Array=[]) -> void:
+	model_refresh_passes+=1
+	_last_model_snapshot=_model_snapshot() if snapshot.is_empty() else snapshot
 	available_ids.clear();loaded_ids.clear();missing_ids.clear()
 	canvas.extents.clear()
 	var records:Array=[]
@@ -939,6 +1031,12 @@ func _update_selection() -> void:
 		detail.text="Selecting a row centres the map. It never moves you."
 		return
 	var place:=_mapped_place(selected_place)
+	if selected_place==KUMALI_STATION_ID and not place.is_empty() and selected.is_empty() and selected_ride.is_empty():
+		travel_button.text="MAP ONLY";travel_button.disabled=true
+		status.text="Kumali station • mapped roof"
+		detail.text="Reference only • shared fence edge; supports unresolved; no game destination or verified access."
+		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
+		canvas.queue_redraw();return
 	if selected_place==HERITAGE_ID and not place.is_empty() and selected.is_empty() and selected_ride.is_empty():
 		travel_button.text="MAP ONLY";travel_button.disabled=true
 		status.text="Historic obelisk • Grade II"
@@ -988,6 +1086,12 @@ func _select_at(p:Vector2) -> void:
 		if Rect2(Vector2.ZERO,canvas.size).has_point(mark) and mark.distance_to(p)<=20.0:
 			selected="";selected_ride="";selected_place=HERITAGE_ID
 			_update_selection();return
+	# Exact surveyed map-only footprint must win over a nearby viewpoint's
+	# fixed screen-pixel hit radius, especially at compact fit zoom.
+	var world_point:=canvas.world_from_screen(p)
+	if not kumali_station.is_empty() and Geometry2D.is_point_in_polygon(world_point,kumali_station.outline):
+		selected="";selected_ride="";selected_place=KUMALI_STATION_ID
+		_update_selection();return
 	var best:Dictionary={};var d:=25.0
 	for v in candidates:
 		if not v.get("available",false):continue
@@ -997,7 +1101,6 @@ func _select_at(p:Vector2) -> void:
 		selected=best.id;selected_ride=best.get("ride_id","")
 	else:
 		selected="";selected_ride=""
-		var world_point:=canvas.world_from_screen(p)
 		for route in canvas.authored_routes:
 			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk"]:continue
 			for i in range(1,route.points.size()):
@@ -1053,7 +1156,7 @@ func _next_view() -> void:
 
 func _travel() -> void:
 	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
-	if selected_place==HERITAGE_ID:_update_selection();return
+	if selected_place in [HERITAGE_ID,KUMALI_STATION_ID]:_update_selection();return
 	_refresh_models()
 	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk"]:
 		var walk:=_selected_hub_walk()
@@ -1214,7 +1317,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var legend_h:=maxf(30.0,36.0*scale)
 	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference • Lilac fill: mapped station\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
 	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var map_top:=y+maxf(bh,roundi(63*scale))+gap
 	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))

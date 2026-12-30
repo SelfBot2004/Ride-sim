@@ -9,6 +9,8 @@ var records: Array[Dictionary]=[]
 var active: Dictionary={}
 var raw: PackedByteArray
 var _last:=Vector2.INF
+var shape_cache:=preload("res://scripts/collision_shape_cache.gd").new()
+var shape_builds:=0
 
 func _ready() -> void:
 	if not FileAccess.file_exists(META): return
@@ -54,6 +56,7 @@ func set_model_active(enabled: bool) -> void:
 	model_active=enabled
 	_last=Vector2.INF
 	if not enabled:
+		shape_cache.clear()
 		for id in active.keys():
 			var body: StaticBody3D=active[id]
 			body.collision_layer=0
@@ -78,22 +81,27 @@ func update_near(at: Vector2) -> void:
 			if distance>48.0:
 				var body: StaticBody3D=active[id]
 				body.collision_layer=0
+				var collider:=body.get_child(0) as CollisionShape3D
+				if collider!=null:shape_cache.store(id,"fences",collider.shape as ConcavePolygonShape3D,int(row["count"]))
 				body.queue_free()
 				active.erase(id)
 		elif distance<=32.0: _add_chunk(row)
 
 func _add_chunk(row: Dictionary) -> void:
-	var offset: int=row["offset"]
-	var count: int=row["count"]
-	var values:=raw.slice(offset,offset+count*36).to_float32_array()
-	var faces:=PackedVector3Array()
-	faces.resize(count*3)
-	for i: int in faces.size():
-		var base:=i*3
-		faces[i]=Vector3(values[base],values[base+1],values[base+2])
-	var shape:=ConcavePolygonShape3D.new()
-	shape.backface_collision=true
-	shape.set_faces(faces)
+	var shape:=shape_cache.take(row["key"])
+	if shape==null:
+		var offset: int=row["offset"]
+		var count: int=row["count"]
+		var values:=raw.slice(offset,offset+count*36).to_float32_array()
+		var faces:=PackedVector3Array()
+		faces.resize(count*3)
+		for i: int in faces.size():
+			var base:=i*3
+			faces[i]=Vector3(values[base],values[base+1],values[base+2])
+		shape=ConcavePolygonShape3D.new()
+		shape.backface_collision=true
+		shape.set_faces(faces)
+		shape_builds+=1
 	var body:=StaticBody3D.new()
 	body.name="AuthoredFence_%s_%s" % [row["key"].x,row["key"].y]
 	body.collision_layer=2
