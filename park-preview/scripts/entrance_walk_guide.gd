@@ -7,6 +7,8 @@ const ZOO=preload("res://scripts/zoo_paths_route_data.gd")
 var inner_mode:=false
 var zoo_mode:=false
 const ZOO_BRANCH=preload("res://scripts/zoo_north_branch_data.gd")
+const ZOO_NATURE=preload("res://scripts/zoo_nature_walk_data.gd")
+var zoo_nature_mode:=false
 var zoo_branch_mode:=false
 const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
 var underpass_link_mode:=false
@@ -18,9 +20,9 @@ func _build()->void:
 
 func _read_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	title_label.text="INNER JUNCTION LINK" if underpass_link_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
+	title_label.text="INNER JUNCTION LINK" if underpass_link_mode else "NATURE DISCOVERY-SIDE WALK" if zoo_nature_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
 	streaming_pos=Vector3.INF;prior_stream_phase=""
-	var d:=UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
+	var d:=UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_NATURE.verified() if zoo_nature_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
 	if d.is_empty() or not is_instance_valid(world):return
 	var terrain_node:Variant=world.get("terrain")
 	if not is_instance_valid(terrain_node) or not terrain_node.has_method("height_at"):return
@@ -37,7 +39,7 @@ func _read_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-(UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
+	if absf(total_m-(UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_NATURE.LENGTH_M if zoo_nature_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
 	authored_m=total_m
 	route_valid=true
 
@@ -92,6 +94,8 @@ func _update_live(delta:float)->void:
 func _update_hud()->void:
 	if underpass_link_mode:
 		_update_underpass_link_hud();return
+	if zoo_nature_mode:
+		_update_zoo_nature_hud();return
 	if zoo_branch_mode:
 		_update_zoo_branch_hud();return
 	if zoo_mode:
@@ -147,6 +151,19 @@ func _update_zoo_branch_hud()->void:
 		"WAITING":status_label.text="Go to existing zoo walk junction" if toward_park else "Go to north path endpoint";detail_label.text="On foot • no arrival connection"
 		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk toward north path endpoint" if toward_park else "Walk back to zoo walk junction");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
 		"ARRIVED":status_label.text="Zoo branch walk complete";detail_label.text="83.51 m • no onward arrival route"
+	arrow.queue_redraw()
+
+func _update_zoo_nature_hud()->void:
+	var target:=target_point()
+	arrow.active=target.is_finite() and is_instance_valid(player) and phase!="STREAMING"
+	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
+	progress_bar.value=clampf(station_m/total_m,0.0,1.0) if total_m>0 else 0.0
+	match phase:
+		"UNAVAILABLE":status_label.text="Source branch unavailable";detail_label.text="No route generated."
+		"STREAMING":status_label.text="Wait for zoo source models";detail_label.text="Stay here • game route only"
+		"WAITING":status_label.text="Go to existing zoo walk junction" if toward_park else "Go to Nature Discovery-side path";detail_label.text="On foot • no attraction entry claim"
+		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk toward Nature Discovery-side path" if toward_park else "Walk back to zoo walk junction");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Nature-side walk complete";detail_label.text="86.53 m • no attraction entry claim"
 	arrow.queue_redraw()
 
 func _update_underpass_link_hud()->void:

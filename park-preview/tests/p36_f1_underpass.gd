@@ -4,9 +4,9 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pin=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pin=row.asset_sha256=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5" and row.metrics.triangles==283520 and row.metrics.primitives==148 and row.metrics.materials==135 and row.metrics.images==33
+  if row.id=="hub_f1":pin=row.asset_sha256=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8" and row.metrics.triangles==284084 and row.metrics.primitives==149 and row.metrics.materials==136 and row.metrics.images==33
  assert(pin)
- if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5")
+ if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8")
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  var n=(load("res://actual_assets/hub_f1.glb") as PackedScene).instantiate();assert(n!=null)
  var meshes=0;var triangles=0;var surfaces=0;var wall=0;var roof=0
@@ -38,6 +38,6 @@ func run()->void:
       var w=v[ix[z]]+m.position;assert(w.x>=-7.741 and w.x<=.369 and w.z>=-140.440 and w.z<=-133.214)
       if is_wall:assert(w.y>=-.052 and w.y<=2.501 and absf(nn[ix[z]].y)<.0005)
       else:assert(w.y>=2.459 and w.y<=2.501 and nn[ix[z]].y<-.999)
- assert(meshes==12 and surfaces==148 and triangles==283520 and wall==104 and roof==2155 and prior_rail==480 and prior_crest==384 and prior_apron==4 and prior_mesh==7492)
+ assert(meshes==12 and surfaces==149 and triangles==284084 and wall==104 and roof==2155 and prior_rail==480 and prior_crest==384 and prior_apron==4 and prior_mesh==7492)
  print("P36_F1_UNDERPASS_PASS ",meshes," meshes ",triangles," tris; 104 exact wall cladding and 2155 exact soffit tris, all prior rail/crest/apron/mesh retained; 2K PBR/Tangents")
  n.free();quit()
