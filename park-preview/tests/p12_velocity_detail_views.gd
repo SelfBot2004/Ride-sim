@@ -10,7 +10,7 @@ const ORIGINAL_IDS=["boarding","booth","queue","tunnel"]
 const SOURCE_HASHES={
 	"velocity_train":"109165976ee004696df8efeea5411a2dee3a44c1d2b7de2d2229f38722943b04",
 	"velocity_track":"15cc9b7f21df14fa297c79eeeb22bfef1e9cabcff311322c5c4dabb5e4f6c686",
-	"velocity_station":"791c44fc357c6b00aff297a1b90c2793bf51987af4730aa1d5a49fef902edaa4"
+	"velocity_station":"63b6762c6d9fd90f1b9650dc0b3e2ec3d1818491516d393e8d2bfad7962aec1c"
 }
 var checks:=0
 func _initialize()->void:call_deferred("run")
@@ -31,7 +31,7 @@ func run()->void:
 			loader._instantiate(row,load(row.path))
 	for id:String in prof.models:check(loader.model_nodes.has(id),"actual source model resident "+id)
 	check(loader.model_mesh_counts["velocity_train"]==15,"actual train model retains 8 coaches and 7 connector meshes")
-	check(loader.model_mesh_counts["velocity_track"]==1 and loader.model_mesh_counts["velocity_station"]==20,"actual surrounding model scene counts")
+	check(loader.model_mesh_counts["velocity_track"]==1 and loader.model_mesh_counts["velocity_station"]==21,"actual surrounding model scene counts")
 	var h:float=w.terrain.height_at(prof.point.x,prof.point.y)
 	check(w.player.teleport_destination(Vector3(prof.point.x,h,prof.point.y)),"existing source checkpoint only")
 	await physics_frame

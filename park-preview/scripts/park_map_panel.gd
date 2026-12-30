@@ -49,6 +49,9 @@ const PLACE_NAMES:={"rides":"Rides","zoo":"Zoo","food":"Food & drink","shops":"S
 var place_category:="rides"
 var place_rows:Array[Dictionary]=[]
 var selected_place:=""
+const HERITAGE_ID:="nhle/1149704"
+const HERITAGE_SHA:="59a9ba94f787ae7a6c59c0b2fae17f4fa779bc3b3013d4e367737565f7c135fe"
+var heritage_landmark:Dictionary={}
 
 class MapCanvas extends Control:
 	var bounds := Rect2(-400,-392,960,992)
@@ -85,6 +88,7 @@ class MapCanvas extends Control:
 	var directory_title:="RIDES"
 	var places:Array[Dictionary]=[]
 	var selected_place:=""
+	var heritage_landmark:Dictionary={}
 	const DIR_HEADER := 24.0
 	const DIR_ROW := 48.0
 	func rows_per_page()->int:
@@ -233,6 +237,22 @@ class MapCanvas extends Control:
 			draw_arc(pos,10.0,0.0,TAU,32,Color(0.04,0.10,0.11),3.0,true)
 			if v.id==selected:draw_arc(pos,15.0,0.0,TAU,32,Color.WHITE,2.0,true)
 			draw_string(font,pos+Vector2(12,-8),str(v.name),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color(0.96,0.99,0.96))
+		# The designated landmark is a map reference, not an authored model.
+		if not heritage_landmark.is_empty():
+			var mark:=screen_from_world(heritage_landmark.point)
+			if Rect2(Vector2.ZERO,size).has_point(mark):
+				var halo:=Color(0.06,0.09,0.10,0.94)
+				var ink:=Color(0.98,0.90,0.67)
+				draw_circle(mark,10,halo)
+				draw_colored_polygon(PackedVector2Array([mark+Vector2(0,-7),mark+Vector2(7,0),mark+Vector2(0,7),mark+Vector2(-7,0)]),ink)
+				if selected_place==heritage_landmark.id:draw_arc(mark,13.0,0.0,TAU,32,Color.WHITE,2.0,true)
+				var caption:="Historic obelisk"
+				var label_size:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12)
+				var label_x:=clampf(mark.x+13.0,4.0,maxf(4.0,size.x-label_size.x-6.0))
+				if label_x<mark.x+10.0:label_x=maxf(4.0,mark.x-label_size.x-14.0)
+				var label_y:=clampf(mark.y-8.0,16.0,size.y-4.0)
+				draw_rect(Rect2(label_x-3,label_y-12,label_size.x+6,16),halo)
+				draw_string(font,Vector2(label_x,label_y),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12,ink)
 		if player_xz.is_finite():
 			var pos:=screen_from_world(player_xz)
 			draw_circle(pos,7.0,Color(0.51,0.76,1.0))
@@ -349,6 +369,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 
 func _read_map() -> void:
 	map_data={}
+	heritage_landmark.clear();canvas.heritage_landmark.clear()
 	candidates.clear();ride_rows.clear();route_rows.clear()
 	canvas.paths.clear();canvas.buildings.clear();canvas.rides.clear();canvas.saki_water_triangles.clear();canvas.saki_water_rings.clear();canvas.east_pond_triangles.clear();canvas.east_pond_ring.clear();canvas.mapped_water_edges.clear();canvas.relief=null;canvas.north_relief=null;canvas.north_bounds=Rect2();canvas.valid=false;canvas.context_reliefs.clear();canvas.holiday_reliefs.clear();canvas.holiday_outline_lines.clear();canvas.holiday_foot_lines.clear();canvas.holiday_service_lines.clear()
 	if not FileAccess.file_exists(data_path):message="Map source data not available.";return
@@ -384,6 +405,7 @@ func _read_map() -> void:
 	_attach_east_pond()
 	_attach_mapped_water_edges()
 	_load_places(parsed)
+	_load_heritage_landmark(parsed)
 	if entrance.is_finite() and r.has_point(Vector2(entrance.x,entrance.z)):
 		candidates.append({"id":"entrance","name":"Entrance spawn","point":Vector2(entrance.x,entrance.z),"look":Vector2.INF,"required_models":[],"source_id":"Existing game spawn","source_access":"unverified","accuracy":"Existing entrance gameplay spawn; real access unverified."})
 	for row:Variant in parsed.get("candidates",[]):
@@ -417,7 +439,33 @@ func _load_places(parsed:Dictionary)->void:
 		var v:Dictionary=row.duplicate();v.point=pt;v.outline=polygon
 		pending.append(v);ids[row.id]=true
 	place_rows=pending
+# Independent Historic England designation: reference-only, no unproven shape,
+# access, viewpoint, operation or collision. Fail closed if provenance/ground is absent.
+func _load_heritage_landmark(parsed:Dictionary)->void:
+	heritage_landmark.clear();canvas.heritage_landmark.clear()
+	var path:="res://data/heritage_landmark_p27.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=HERITAGE_SHA:return
+	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
+	if d.get("id")!=HERITAGE_ID or d.get("entry_number")!=1149704 or d.get("grade")!="reference_only" or d.get("game_destination")!=false or d.get("access")!="unverified":return
+	if d.get("source_url")!="https://historicengland.org.uk/listing/the-list/list-entry/1149704" or d.get("ngr")!="SE7817879695":return
+	if not d.get("bn_e_n") is Array or d.bn_e_n.size()!=2 or float(d.bn_e_n[0])!=478178.0 or float(d.bn_e_n[1])!=479695.0 or not d.get("point_xz") is Array or d.point_xz.size()!=2:return
+	var p:=Vector2(float(d.point_xz[0]),float(d.point_xz[1]))
+	var expected:=Vector2(478178.0-float(ORIGIN[0]),float(ORIGIN[1])-479695.0)
+	if not p.is_finite() or p.distance_to(expected)>0.001 or not canvas.base_bounds.has_point(p):return
+	var mp:="res://data/terrain_meta.json"
+	var hp:="res://data/terrain_heights.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(hp):return
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not m is Dictionary or m.get("origin_bng_odn_m")!=ORIGIN or m.get("source_sha256")!=d.source_dtm_sha256 or m.get("data_sha256")!=d.base_height_sha256:return
+	if parsed.get("terrain",{}).get("source_sha256")!=d.source_dtm_sha256 or FileAccess.get_sha256(hp)!=d.base_height_sha256:return
+	if not is_instance_valid(terrain) or not bool(terrain.get("terrain_ready")):return
+	var h:=_ground(p)
+	if not is_finite(h) or h+float(ORIGIN[2])<float(d.native_dtm_3m_odn_range[0]) or h+float(ORIGIN[2])>float(d.native_dtm_3m_odn_range[1]):return
+	d.point=p;d.ground_y=h
+	heritage_landmark=d;canvas.heritage_landmark=d
 func _mapped_place(id:String)->Dictionary:
+	if id==HERITAGE_ID:return heritage_landmark
 	for row:Dictionary in place_rows:
 		if row.id==id:return row
 	return {}
@@ -891,6 +939,12 @@ func _update_selection() -> void:
 		detail.text="Selecting a row centres the map. It never moves you."
 		return
 	var place:=_mapped_place(selected_place)
+	if selected_place==HERITAGE_ID and not place.is_empty() and selected.is_empty() and selected_ride.is_empty():
+		travel_button.text="MAP ONLY";travel_button.disabled=true
+		status.text="Historic obelisk • Grade II"
+		detail.text="Historic England 1149704 • Reference only. No game destination or verified access."
+		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
+		canvas.queue_redraw();return
 	if not place.is_empty() and selected.is_empty() and selected_ride.is_empty():
 		travel_button.text="MAP ONLY";travel_button.disabled=true
 		status.text=str(place.name)+" • "+str(place.type)
@@ -929,6 +983,11 @@ func _select_at(p:Vector2) -> void:
 		if i>=0:_select_directory(i)
 		return
 	message="";selected_place=""
+	if not heritage_landmark.is_empty():
+		var mark:=canvas.screen_from_world(heritage_landmark.point)
+		if Rect2(Vector2.ZERO,canvas.size).has_point(mark) and mark.distance_to(p)<=20.0:
+			selected="";selected_ride="";selected_place=HERITAGE_ID
+			_update_selection();return
 	var best:Dictionary={};var d:=25.0
 	for v in candidates:
 		if not v.get("available",false):continue
@@ -993,6 +1052,8 @@ func _next_view() -> void:
 	canvas.centre=v.point;canvas.zoom=maxf(canvas.zoom,2.0);canvas.recompute();_update_selection()
 
 func _travel() -> void:
+	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
+	if selected_place==HERITAGE_ID:_update_selection();return
 	_refresh_models()
 	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk"]:
 		var walk:=_selected_hub_walk()
@@ -1153,7 +1214,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var legend_h:=maxf(30.0,36.0*scale)
 	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: mapped places\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
 	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var map_top:=y+maxf(bh,roundi(63*scale))+gap
 	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))

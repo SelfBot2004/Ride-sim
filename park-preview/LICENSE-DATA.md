@@ -16,3 +16,5 @@ P21 Holiday Village bare-earth extension: Contains Environment Agency informatio
 P22 mapped water edges: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); source provenance and evaluation in private data manifest.
 
 P23 mapped path lines: © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); exact source OSM geometry and audit in private data manifest.
+
+P27 historical marker: official Historic England National Heritage List for England (NHLE 1149704), coordinate reference and public facts only; no third-party image asset included.
