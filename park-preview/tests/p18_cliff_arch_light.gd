@@ -18,7 +18,7 @@ func run()->void:
  var pin:Dictionary={}
  for row:Dictionary in pins.models:
   if row.id=="cliff":pin=row
- assert(pin.asset_sha256=="41f3a893bfbbf576e36cc5f80bab361ba2036c9b0a58089666e62bccc7269c7e")
+ assert(pin.asset_sha256=="4b67f5e820794efa407f846d0861614165d99f4691e476afc19c26b577c9285d")
  if FileAccess.file_exists("res://actual_assets/cliff.glb"):
   assert(FileAccess.get_sha256("res://actual_assets/cliff.glb")==pin.asset_sha256)
  var meshes=model.find_children("*","MeshInstance3D",true,false)
@@ -38,7 +38,7 @@ func run()->void:
     var q=v[indices[p+k]]
     hit=hit and q.x>=-21.298 and q.x<=-21.129 and q.y>=4.470 and q.y<=4.606 and q.z>=-183.374 and q.z<=-183.126
    if hit:counts[label]=counts.get(label,0)+1
- assert(tris==232300 and m.get_surface_count()==34)
+ assert(tris==232348 and m.get_surface_count()==35)
  print("P18_ARCH_LIGHT_COUNTS ",counts)
  assert(counts.get("K28 Cliff white",0)==24 and counts.get("K28 Cliff dark",0)==12 and counts.get("K28 Cliff silver",0)==12)
  print("P18_CLIFF_ARCH_LIGHT_PASS 48 actual source-relative fixture triangles; 33 surfaces")

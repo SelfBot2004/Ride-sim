@@ -3,7 +3,7 @@ func _initialize()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned:=false
  for row:Dictionary in manifest.models:
-  if row.id=="cliff":pinned=row.asset_sha256=="41f3a893bfbbf576e36cc5f80bab361ba2036c9b0a58089666e62bccc7269c7e"
+  if row.id=="cliff":pinned=row.asset_sha256=="4b67f5e820794efa407f846d0861614165d99f4691e476afc19c26b577c9285d"
  assert(pinned)
  assert(FileAccess.get_sha256("res://actual_assets/cliff_collision.bin")=="65ea2ce58108b2ffcaefebf938d5ba1cfad4cf034fc29aec2830dc511751a84e")
  var node:Node=(load("res://actual_assets/cliff.glb") as PackedScene).instantiate()
@@ -12,7 +12,7 @@ func _initialize()->void:
  var items=node.find_children("*","MeshInstance3D",true,false)
  assert(items.size()==1)
  var mesh:ArrayMesh=items[0].mesh
- assert(mesh.get_surface_count()==34)
+ assert(mesh.get_surface_count()==35)
  var total:int=0
  var count:int=0
  for s in mesh.get_surface_count():
@@ -25,6 +25,6 @@ func _initialize()->void:
    assert(material.albedo_texture.get_width()==2048 and material.albedo_texture.get_height()==2048)
    var verts:PackedVector3Array=a[Mesh.ARRAY_VERTEX]
    for i in inds:assert(abs(verts[i].y-.92)<.0001)
- assert(total==232300 and count==62)
+ assert(total==232348 and count==62)
  print("P21_CLIFF_PODIUM_PASS ",total," tri, 62 top faces, 2K material")
  quit()

@@ -18,7 +18,7 @@ func run()->void:
  var pin:Dictionary={}
  for row:Dictionary in manifest.models:
   if row.id=="cliff":pin=row
- assert(pin.asset_sha256=="41f3a893bfbbf576e36cc5f80bab361ba2036c9b0a58089666e62bccc7269c7e")
+ assert(pin.asset_sha256=="4b67f5e820794efa407f846d0861614165d99f4691e476afc19c26b577c9285d")
  if FileAccess.file_exists("res://actual_assets/cliff.glb"):
   assert(FileAccess.get_sha256("res://actual_assets/cliff.glb")==pin.asset_sha256)
  var meshes=n.find_children("*","MeshInstance3D",true,false);assert(meshes.size()==1)
@@ -38,7 +38,7 @@ func run()->void:
      ok=ok and rad<-.06 and rad>-.17 and abs(q.dot(t))<.12 and q.y>7.68 and q.y<8.15
     if ok:hits+=1
    counts[k][label]=hits
- assert(total==232300 and mesh.get_surface_count()==34)
+ assert(total==232348 and mesh.get_surface_count()==35)
  assert(counts[0]=={"K28 Cliff silver":30,"K28 Cliff white":34,"K28 Cliff dark":40})
  assert(counts[1]=={"K28 Cliff silver":0,"K28 Cliff white":6,"K28 Cliff dark":12})
  assert(counts[2]==counts[0])

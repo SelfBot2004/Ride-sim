@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="1462ddc7b4ab95ac97544a8cf73da42375b6103a6a36c2fab422b3b19ec071a7" and row.metrics.triangles==281405
+  if row.id=="hub_f1":pinned=row.asset_sha256=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f" and row.metrics.triangles==281405
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -24,7 +24,7 @@ func run()->void:
     pale+=count
     assert(mat.albedo_color.r>.65 and mat.albedo_color.g>.7 and mat.roughness>.6)
     for p in a[Mesh.ARRAY_VERTEX]:assert(p.is_finite())
- assert(meshes==12 and surfaces==144 and triangles==281405 and pale==184 and gray==1796)
+ assert(meshes==12 and surfaces==145 and triangles==281405 and pale==184 and gray==1796)
  print("P24_HUB_PALE_FASCIA_PASS ",meshes," meshes ",triangles," exact source tris ",pale," pale fascia tris; ",gray," other fascia retained")
  n.free()
  quit()

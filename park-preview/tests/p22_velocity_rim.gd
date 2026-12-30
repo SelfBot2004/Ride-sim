@@ -4,7 +4,7 @@ func _initialize()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  for record:Dictionary in manifest.models:
   if record.id=="velocity_train":row=record
- assert(row.asset_sha256=="109165976ee004696df8efeea5411a2dee3a44c1d2b7de2d2229f38722943b04")
+ assert(row.asset_sha256=="56ff722557ac9da79baf4ee459e0f90681ba26b26bb5454e398bf8b132d3bf70")
  var n:Node=(load("res://actual_assets/velocity_train.glb") as PackedScene).instantiate();assert(n!=null);root.add_child(n)
  var meshes=n.find_children("*","MeshInstance3D",true,false)
  if n is MeshInstance3D:meshes.push_back(n)

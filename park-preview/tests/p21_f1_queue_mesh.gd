@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned:=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="1462ddc7b4ab95ac97544a8cf73da42375b6103a6a36c2fab422b3b19ec071a7" and row.metrics.triangles==281405
+  if row.id=="hub_f1":pinned=row.asset_sha256=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f" and row.metrics.triangles==281405
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -14,6 +14,7 @@ func run()->void:
  var triangles=0
  var meshtris=0
  var coarse_tris=0
+ var painted_floor_tris=0
  var surface_count=0
  for m in node.find_children("*","MeshInstance3D",true,false):
   mesh_count+=1
@@ -24,11 +25,12 @@ func run()->void:
    surface_count+=1
    var mat=m.mesh.surface_get_material(s)
    if mat.resource_name=="R14 pit charcoal concrete":coarse_tris+=count
+   if mat.resource_name=="P34 F1 observed burgundy pit apron paint visual 2K":painted_floor_tris+=count
    if mat.resource_name.begins_with("P21 F1 observed galvanised"):
     meshtris=count
     assert(mat.metallic>0.5 and mat.roughness>0.5)
     for p in a[Mesh.ARRAY_VERTEX]:assert(p.is_finite())
- assert(mesh_count==12 and triangles==281405 and surface_count==144 and meshtris==7492 and coarse_tris==64)
+ assert(mesh_count==12 and triangles==281405 and surface_count==145 and meshtris==7492 and coarse_tris==60 and painted_floor_tris==4 and coarse_tris+painted_floor_tris==64)
  print("P21_F1_QUEUE_MESH_PASS",mesh_count," meshes ",triangles," tris ",meshtris," new wire-panel tris")
  node.free()
  quit()

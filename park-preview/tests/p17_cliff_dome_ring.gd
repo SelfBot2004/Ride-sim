@@ -72,7 +72,7 @@ func run()->void:
 				for v:Vector3 in [v0,v1,v2]:
 					good=good and abs(v.distance_to(centers[n])-.035)<.001
 				if good:caps[n]+=1
-	assert(total==232300 and mesh.get_surface_count()==34)
+	assert(total==232348 and mesh.get_surface_count()==35)
 	assert(rails==[812,812,812])
 	assert(caps.size()==29)
 	for count:int in caps:assert(count==120)
