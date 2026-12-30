@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f" and row.metrics.triangles==281405
+  if row.id=="hub_f1":pinned=row.asset_sha256=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5" and row.metrics.triangles==283520
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -25,7 +25,7 @@ func run()->void:
     assert(mat.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and absf(mat.alpha_scissor_threshold-.5)<.001)
     assert(mat.albedo_texture!=null and mat.albedo_texture.get_width()==512 and mat.albedo_texture.get_height()==256)
     assert(mat.cull_mode==BaseMaterial3D.CULL_DISABLED)
- assert(meshes==12 and surfaces==145 and triangles==281405 and screen==34 and wire==26208)
+ assert(meshes==12 and surfaces==148 and triangles==283520 and screen==34 and wire==26208)
  print("P26_HUB_UPPER_MESH_PASS ",meshes," meshes ",triangles," tris; 34 alpha-scissor visual screen tris, ",wire," other original wire tris")
  n.free()
  quit()

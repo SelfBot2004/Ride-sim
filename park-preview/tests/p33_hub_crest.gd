@@ -4,9 +4,9 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var match_row=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":match_row=row.asset_sha256=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f" and row.metrics.triangles==281405 and row.metrics.primitives==145 and row.metrics.materials==132
+  if row.id=="hub_f1":match_row=row.asset_sha256=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5" and row.metrics.triangles==283520 and row.metrics.primitives==148 and row.metrics.materials==135
  assert(match_row)
- if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f")
+ if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5")
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  var n=(load("res://actual_assets/hub_f1.glb") as PackedScene).instantiate()
  var meshes=0;var triangles=0;var surfaces=0;var silver=0;var casing=0
@@ -25,6 +25,6 @@ func run()->void:
     if mat.resource_name.ends_with("silver crest backing"):silver+=count
     elif mat.resource_name.ends_with("dark crest casing"):casing+=count
     else:assert(false)
- assert(meshes==12 and surfaces==145 and triangles==281405 and silver==96 and casing==288)
+ assert(meshes==12 and surfaces==148 and triangles==283520 and silver==96 and casing==288)
  print("P33_HUB_CREST_PASS ",meshes," meshes ",triangles," tris; 384 above-shell estimated visual triangles")
  n.free();quit()

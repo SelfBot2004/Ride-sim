@@ -443,8 +443,10 @@ func _read_map() -> void:
 	route_rows=_load_geometry(parsed.get("authored_routes",[]))
 	_attach_hub_west_route()
 	_attach_hub_cliff_route()
+	_attach_cliff_east_route()
 	_attach_entrance_approach_route()
 	_attach_entrance_inner_route()
+	_attach_inner_underpass_link()
 	_attach_zoo_paths_route()
 	_attach_zoo_north_branch()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
@@ -576,7 +578,7 @@ func _attach_saki_lake()->void:
 	var path:="res://data/saki_lake_mesh.json"
 	var meta_path:="res://data/saki_lake_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="7d4103db08ef8261bd7a22820ded0a195dc5b29730c2c55fe93f9394eaf26203":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="5bf44485cc4a6b85d20489fab9f09965d02ba9a552a7d12fbd8ed06a83fcb67c":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=41 or d.get("indices",[]).size()!=123:return
@@ -610,7 +612,7 @@ func _attach_east_pond()->void:
 	var path:="res://data/east_zoo_pond_mesh.json"
 	var meta_path:="res://data/east_zoo_pond_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="df88a90a9d19ae05c9c5d7bf81152e99fff9be3bc4f39219d67606f4b4d00bdc":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="004722d9ba4ca852668fe642730797f29681185d323bf74a9a26ae8891c1169e":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="28d4a10aa9bb564c8e98fe48fad0c937e85fce6734b4c1ba384c0868dfe90dcc":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=21 or d.get("indices",[]).size()!=57:return
@@ -641,7 +643,7 @@ func _attach_east_pond()->void:
 func _attach_mapped_water_edges()->void:
 	if not is_instance_valid(terrain):return
 	var path:="res://data/mapped_water_edges.json"
-	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="faaa39f2690aaead481ea399bde9cf547935c03e25eba3ac5347bc261a7ef658":return
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="19b56d8979ba7dc330364e5fed301e4d329e719a35d035b4b31f578bb960da05":return
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN:return
 	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
@@ -932,6 +934,17 @@ func _attach_hub_cliff_route()->void:
 	route_rows.append(parsed[0])
 	print("HUB_CLIFF_ROUTE_READY 140.74m bidirectional game-only viewpoint walk")
 
+func _attach_cliff_east_route()->void:
+	var source=preload("res://scripts/cliff_east_walk_data.gd")
+	var d:=source.verified(data_path)
+	if d.is_empty():return
+	var parsed:=_load_geometry([d])
+	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
+	for point:Vector2 in parsed[0].points:
+		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
+	route_rows.append(parsed[0])
+	print("CLIFF_EAST_ROUTE_READY 218.27m game-only eastern path branch")
+
 func _attach_entrance_approach_route()->void:
 	var data:=preload("res://scripts/entrance_route_data.gd").verified(data_path)
 	if data.is_empty():return
@@ -981,6 +994,22 @@ func _attach_zoo_north_branch()->void:
 		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
 	route_rows.append(parsed[0])
 	print("ZOO_NORTH_BRANCH_READY 83.51m connected game-only branch; no onward arrival route")
+
+
+func _attach_inner_underpass_link()->void:
+	var source=preload("res://scripts/inner_underpass_link_data.gd")
+	var data:=source.verified(data_path)
+	if data.is_empty():return
+	var parent_ok:=false
+	for row:Dictionary in route_rows:
+		if row.id=="entrance_inner_walk":parent_ok=true;break
+	if not parent_ok:return
+	var parsed:=_load_geometry([data])
+	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
+	for point:Vector2 in parsed[0].points:
+		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
+	route_rows.append(parsed[0])
+	print("INNER_UNDERPASS_LINK_READY 3.57m source-tested route junction; no new checkpoint")
 
 func _refresh_models(snapshot:Array=[]) -> void:
 	model_refresh_passes+=1
@@ -1051,7 +1080,7 @@ func _can_inspect_hub(v:Dictionary)->bool:
 	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
 func _selected_hub_walk() -> Dictionary:
-	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:return {}
+	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:return {}
 	for route in canvas.authored_routes:
 		if route.id==selected:return route
 	return {}
@@ -1083,12 +1112,12 @@ func _update_selection() -> void:
 		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
 		canvas.queue_redraw();return
 	var walk:=_selected_hub_walk()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:
 		travel_button.text="GUIDE WALK"
 		travel_button.disabled=walk.is_empty() or not is_instance_valid(player)
-		var route_name:="Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
+		var route_name:="Cliff junction to eastern path" if selected=="cliff_east_walk" else "Inner junction to underpass" if selected=="inner_underpass_link" else "Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
 		status.text=message if not message.is_empty() else ("%s • %.2f m" % [route_name,float(walk.get("route_length_m",0))] if not walk.is_empty() else route_name+" unavailable")
-		detail.text="On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else "Follow the tested game walk on foot • no teleport"))
+		detail.text="On foot • starts on Hub–Cliff walk • no teleport or onward ride claim" if selected=="cliff_east_walk" else "On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else ("On foot • existing inner junction to tunnel south • no teleport" if selected=="inner_underpass_link" else "Follow the tested game walk on foot • no teleport")))
 		canvas.selected=selected;canvas.selected_ride=""
 		canvas.queue_redraw()
 		return
@@ -1136,7 +1165,7 @@ func _select_at(p:Vector2) -> void:
 	else:
 		selected="";selected_ride=""
 		for route in canvas.authored_routes:
-			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:continue
+			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:continue
 			for i in range(1,route.points.size()):
 				var a:=canvas.screen_from_world(route.points[i-1])
 				var b:=canvas.screen_from_world(route.points[i])
@@ -1179,7 +1208,7 @@ func _next_view() -> void:
 	for v in candidates:
 		if v.get("available",false):valid.append(v)
 	for route in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:valid.append({"id":route.id,"point":route.points[0]})
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:valid.append({"id":route.id,"point":route.points[0]})
 	if valid.is_empty():message="No valid game viewpoints available.";_update_selection();return
 	var index:=-1
 	for i in range(valid.size()):
@@ -1192,11 +1221,11 @@ func _travel() -> void:
 	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
 	if selected_place in [HERITAGE_ID,KUMALI_STATION_ID]:_update_selection();return
 	_refresh_models()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:
 		var walk:=_selected_hub_walk()
 		if walk.is_empty() or not is_instance_valid(player):message="Walk unavailable.";_update_selection();return
 		var walk_world:=player.get_parent()
-		var method:="request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
+		var method:="request_cliff_east_walk_guide" if selected=="cliff_east_walk" else "request_underpass_link_guide" if selected=="inner_underpass_link" else "request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
 		if not is_instance_valid(walk_world) or not walk_world.has_method(method):
 			message="Walk guide unavailable.";_update_selection();return
 		close_panel()
@@ -1269,8 +1298,8 @@ func _rebuild_directory()->void:
 		if not v.get("available",false) or not str(v.get("ride_id","")).is_empty():continue
 		directory_rows.append({"id":v.id,"ride":"","candidate":v.id,"point":v.point,"name":v.name,"available":true,"status":"Game viewpoint available"})
 	for route:Dictionary in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch"]:
-			var title:="Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk"]:
+			var title:="Cliff junction to eastern path" if route.id=="cliff_east_walk" else "Inner junction to underpass" if route.id=="inner_underpass_link" else "Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
 			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":title,"available":true,"status":"Game-tested walking guide"})
 	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
 	canvas.directory_rows=directory_rows

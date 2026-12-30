@@ -5,6 +5,8 @@ const ROUTE_HASH := "4c6e35da89d7393b709f072847659a1c9f53ee087b2d0ea001cc7c0d555
 const COLLISIONS := {"paving_collision":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83","fence_collision":"45dd7959ff90844be383bc30c595ace1e5ece7cb47a13a3866fdf6a3a73b7056","hub_collision_default":"7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f","navigator_collision":"fe081231a3d9d95e1e18df7ea077f10cfc325948220c8889e6882a6932aaa78d"}
 const REQUIRED_MODELS := ["hub_context","hub_f1","paving","fences","navigator"]
 const CLIFF_WALK=preload("res://scripts/hub_cliff_route_data.gd")
+const EAST_WALK=preload("res://scripts/cliff_east_walk_data.gd")
+var east_mode:=false
 var cliff_mode:=false
 var streaming_pos:=Vector3.INF
 var prior_stream_phase:=""
@@ -16,7 +18,7 @@ func _build()->void:
 	title_label.text="HUB PLAZA WALK"
 
 func _read_route()->void:
-	title_label.text="HUB TO CLIFF WALK" if cliff_mode else "HUB PLAZA WALK"
+	title_label.text="CLIFF EAST PATH" if east_mode else ("HUB TO CLIFF WALK" if cliff_mode else "HUB PLAZA WALK")
 	streaming_pos=Vector3.INF;prior_stream_phase=""
 	if cliff_mode:
 		_read_cliff_route()
@@ -57,7 +59,7 @@ func _read_route()->void:
 
 func _read_cliff_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	var d:=CLIFF_WALK.verified()
+	var d:=EAST_WALK.verified() if east_mode else CLIFF_WALK.verified()
 	if d.is_empty() or not is_instance_valid(world):return
 	var t:Variant=world.get("terrain")
 	if not is_instance_valid(t):return
@@ -74,7 +76,7 @@ func _read_cliff_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-CLIFF_WALK.LENGTH_M)>0.004:return
+	if absf(total_m-(EAST_WALK.LENGTH_M if east_mode else CLIFF_WALK.LENGTH_M))>0.004:return
 	authored_m=total_m
 	route_valid=true
 
@@ -100,7 +102,7 @@ func _cliff_models_near()->bool:
 	var resident:Variant=loader.get("loaded_model_ids")
 	if not resident is Array:return false
 	for row:Dictionary in loader.get("records"):
-		if row.id not in CLIFF_WALK.REQUIRED:continue
+		if row.id not in (EAST_WALK.REQUIRED if east_mode else CLIFF_WALK.REQUIRED):continue
 		var b:Rect2=row.bounds_rect
 		var d:=at.distance_to(Vector2(clampf(at.x,b.position.x,b.end.x),clampf(at.y,b.position.y,b.end.y)))
 		if d<=40.0 and not resident.has(row.id):return false
@@ -187,7 +189,7 @@ func _update_cliff_hud()->void:
 	match phase:
 		"UNAVAILABLE":status_label.text="Source walk unavailable";detail_label.text="No route generated."
 		"STREAMING":status_label.text="Wait for local source models";detail_label.text="Stay here • game route only"
-		"WAITING":status_label.text="Go to Hub start" if toward_west else "Go to Cliff viewpoint";detail_label.text="Game walk • real access unverified"
-		"TRACKING":status_label.text="Return to walk line" if off_route else "Walk toward Cliff viewpoint" if toward_west else "Walk toward Hub";detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
-		"ARRIVED":status_label.text="Viewpoint walk complete";detail_label.text="140.74 m • no loading platform access"
+		"WAITING":status_label.text=("Go to Cliff junction" if toward_west else "Go to eastern path start") if east_mode else ("Go to Hub start" if toward_west else "Go to Cliff viewpoint");detail_label.text="Game walk • real access unverified"
+		"TRACKING":status_label.text="Return to walk line" if off_route else (("Walk toward eastern path" if toward_west else "Walk toward Cliff junction") if east_mode else ("Walk toward Cliff viewpoint" if toward_west else "Walk toward Hub"));detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Eastern path walk complete" if east_mode else "Viewpoint walk complete";detail_label.text="218.27 m • game walk only" if east_mode else "140.74 m • no loading platform access"
 	arrow.queue_redraw()

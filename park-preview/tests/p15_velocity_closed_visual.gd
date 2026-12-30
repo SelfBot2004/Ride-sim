@@ -8,7 +8,7 @@ func run()->void:
 	for item:Dictionary in manifest.models:
 		if item.id=="velocity_train":row=item
 	assert(not row.is_empty())
-	assert(row.asset_sha256=="56ff722557ac9da79baf4ee459e0f90681ba26b26bb5454e398bf8b132d3bf70")
+	assert(row.asset_sha256=="fee7d1bc221701f579f1caac91e19a66e6eec27437d8bca1dd93b31cc4b19704")
 	# Godot exports the imported Scene rather than raw GLB to the APK. Raw source
 	# bytes are independently pinned during host validation; packaged check must
 	# validate the actual imported scene geometry, not require an absent source file.

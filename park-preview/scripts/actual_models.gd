@@ -17,6 +17,18 @@ var manifest_valid := false
 var _elapsed := 0.0
 var _pending: Dictionary = {}
 var _test_mode := false
+# One source-verified junction-specific prefetch, never a global draw/load-radius change.
+const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
+const LINK_PREFETCH_MODEL:="hub_context"
+const LINK_PREFETCH_RADIUS:=6.0
+var _link_source_verified:=-1
+var _pending_link_prefetch:=false
+var _link_prefetched:={}
+func _link_prefetch_eligible(at:Vector2,id:String)->bool:
+	if id!=LINK_PREFETCH_MODEL or (at.distance_to(UNDERPASS_LINK.INNER_XZ)>LINK_PREFETCH_RADIUS and at.distance_to(UNDERPASS_LINK.TUNNEL_XZ)>LINK_PREFETCH_RADIUS):return false
+	if _link_source_verified<0:_link_source_verified=0 if UNDERPASS_LINK.verified().is_empty() else 1
+	return _link_source_verified==1
+
 
 func _ready() -> void:
 	if not FileAccess.file_exists(MANIFEST):
@@ -62,13 +74,19 @@ func _process(delta: float) -> void:
 			var still_near:=true
 			if current!=null:
 				var at0:=Vector2(current.global_position.x,current.global_position.z)
-				still_near=distance_to_box(at0,_pending["bounds_rect"])<=UNLOAD_DISTANCE
-			if still_near: _instantiate(_pending,resource)
+				var current_dist:=distance_to_box(at0,_pending["bounds_rect"])
+				still_near=current_dist<=UNLOAD_DISTANCE
+				if _pending_link_prefetch and current_dist>LOAD_DISTANCE and not _link_prefetch_eligible(at0,str(_pending["id"])):still_near=false
+			if still_near:
+				_instantiate(_pending,resource)
+				if _pending_link_prefetch and current!=null and model_nodes.has(str(_pending["id"])) and distance_to_box(Vector2(current.global_position.x,current.global_position.z),_pending["bounds_rect"])>LOAD_DISTANCE:
+					_link_prefetched[str(_pending["id"])]=true
+					print("ACTUAL_UNDERPASS_LINK_PREFETCH_LOADED ",_pending["id"])
 			else: print("ACTUAL_MODEL_SKIPPED_STALE ",_pending["id"])
-			_pending={}
+			_pending={};_pending_link_prefetch=false
 		elif status==ResourceLoader.THREAD_LOAD_FAILED or status==ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			missing_model_ids.append(str(_pending["id"]))
-			_pending={}
+			_pending={};_pending_link_prefetch=false
 	_elapsed+=delta
 	if _elapsed<0.25:return
 	_elapsed=0.0
@@ -77,20 +95,28 @@ func _process(delta: float) -> void:
 	var at:=Vector2(player.global_position.x,player.global_position.z)
 	var best: Dictionary={}
 	var best_distance:=INF
+	var best_prefetch:=false
 	for row in records:
 		var id:=str(row["id"]); var box:Rect2=row["bounds_rect"]
 		var dist:=distance_to_box(at,box)
 		if model_nodes.has(id):
+			# Once ordinary load radius is reached, normal hysteresis takes over.
+			if _link_prefetched.has(id):
+				if dist<=LOAD_DISTANCE:_link_prefetched.erase(id)
+				elif not _link_prefetch_eligible(at,id):
+					_unload(id)
+					continue
 			if dist>UNLOAD_DISTANCE:
 				_unload(id)
 			continue
 		if missing_model_ids.has(id) or not _pending.is_empty():continue
-		if dist<=LOAD_DISTANCE and dist<best_distance:
+		var prefetch:=dist>LOAD_DISTANCE and _link_prefetch_eligible(at,id)
+		if (dist<=LOAD_DISTANCE or prefetch) and dist<best_distance:
 			best_distance=dist
-			best=row
+			best=row;best_prefetch=prefetch
 	if not best.is_empty():
 		var err:=ResourceLoader.load_threaded_request(str(best["path"]),"PackedScene",true)
-		if err==OK:_pending=best
+		if err==OK:_pending=best;_pending_link_prefetch=best_prefetch
 		else:missing_model_ids.append(str(best["id"]))
 
 static func distance_to_box(at: Vector2, box: Rect2) -> float:
@@ -130,6 +156,7 @@ func _unload(id: String) -> void:
 	model_unloading.emit(id,model_nodes[id])
 	model_nodes[id].queue_free()
 	model_nodes.erase(id)
+	_link_prefetched.erase(id)
 	mesh_instances-=int(model_mesh_counts.get(id,0))
 	model_mesh_counts.erase(id)
 	loaded_model_ids.erase(id)

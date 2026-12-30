@@ -17,6 +17,7 @@ var navigator_guide: Node
 var hub_walk_guide: Node
 var entrance_walk_guide: Node
 var underpass_walk_guide: Node
+const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
 const UNDERPASS_GUIDE=preload("res://scripts/velocity_underpass_guide.gd")
 var visit_session: Node
 var visit_panel: CanvasLayer
@@ -263,7 +264,10 @@ func close_navigator_guide() -> void:
 func request_hub_cliff_walk_guide()->bool:
 	return request_hub_walk_guide(true)
 
-func request_hub_walk_guide(cliff_mode:bool=false) -> bool:
+func request_cliff_east_walk_guide()->bool:
+	return request_hub_walk_guide(true,true)
+
+func request_hub_walk_guide(cliff_mode:bool=false,east_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(hub_walk_guide):
@@ -276,6 +280,7 @@ func request_hub_walk_guide(cliff_mode:bool=false) -> bool:
 	close_navigator_guide()
 	close_entrance_walk_guide()
 	hub_walk_guide.cliff_mode=cliff_mode
+	hub_walk_guide.east_mode=east_mode
 	hub_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not hub_walk_guide.route_valid:
 		hub_walk_guide.close_guide()
@@ -294,7 +299,10 @@ func request_zoo_paths_walk_guide()->bool:
 func request_zoo_north_branch_guide()->bool:
 	return request_entrance_walk_guide(false,true,true)
 
-func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false) -> bool:
+func request_underpass_link_guide()->bool:
+	return request_entrance_walk_guide(false,false,false,true)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -309,6 +317,7 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 	entrance_walk_guide.inner_mode=inner_mode
 	entrance_walk_guide.zoo_mode=zoo_mode
 	entrance_walk_guide.zoo_branch_mode=zoo_branch_mode
+	entrance_walk_guide.underpass_link_mode=underpass_link_mode
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()
@@ -317,6 +326,24 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 
 func close_entrance_walk_guide()->void:
 	if is_instance_valid(entrance_walk_guide):entrance_walk_guide.close_guide()
+
+# Local contextual transition, never a checkpoint or automatic walk.
+var _underpass_link_checked:=-1
+func underpass_link_context()->String:
+	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open or not player.is_on_floor():return ""
+	if is_instance_valid(entrance_walk_guide) and entrance_walk_guide.opened and entrance_walk_guide.underpass_link_mode:return ""
+	var at:=Vector2(player.position.x,player.position.z)
+	var forward:=at.distance_to(UNDERPASS_LINK.INNER_XZ)<=0.65
+	var reverse:bool=at.distance_to(UNDERPASS_LINK.TUNNEL_XZ)<=0.65 and is_instance_valid(underpass_walk_guide) and underpass_walk_guide.opened and underpass_walk_guide.phase=="ARRIVED"
+	if not forward and not reverse:return ""
+	if not UNDERPASS_LINK.resident(self):return ""
+	if _underpass_link_checked<0:_underpass_link_checked=0 if UNDERPASS_LINK.verified().is_empty() else 1
+	if _underpass_link_checked!=1:return ""
+	return "TO UNDERPASS" if forward else "TO JUNCTION"
+
+func request_underpass_link_context()->bool:
+	if underpass_link_context().is_empty():return false
+	return request_underpass_link_guide()
 
 func underpass_walk_available()->bool:
 	return is_instance_valid(player) and not player.operator_modal and not player.map_open and not (is_instance_valid(underpass_walk_guide) and underpass_walk_guide.opened) and UNDERPASS_GUIDE.entry_near(player,self)

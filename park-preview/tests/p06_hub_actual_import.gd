@@ -65,7 +65,7 @@ func run()->void:
 				target_tris+=t
 				print("P06_PBR_SURFACE_PASS ",name," triangles=",t," tangents=",ta.size()/4)
 	print("DEBUG_COUNTS ",count," ",tris," ",target_count," ",target_tris," ",mural_count)
-	assert(count==12 and tris==281405 and target_count==3 and target_tris==13236 and mural_count==1)
+	assert(count==12 and tris==283520 and target_count==3 and target_tris==13236 and mural_count==1)
 	assert((bounds.position-Vector3(-71.04936,-0.365,-167.696)).length()<.03)
 	assert((bounds.end-Vector3(46.28856,9.921,-23.7509)).length()<.03)
 	print("P06_GODOT_IMPORT_PASS meshes=",count," triangles=",tris," target_tris=",target_tris," mural=",mural_count," bounds=",bounds)

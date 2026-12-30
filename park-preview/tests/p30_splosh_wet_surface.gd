@@ -4,7 +4,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="water":pinned=row.asset_sha256=="45f7cda9b31fcf917607ff2a4c30af65f957552ac3bbaf7376fa4909d0843f39" and row.metrics.triangles==14584
+  if row.id=="water":pinned=row.asset_sha256=="32a0f2032eb9a59819183c758a1d4faf01422392af312afa68e776efc6ba52d6" and row.metrics.triangles==14584
  assert(pinned)
  var ps=load("res://actual_assets/water.glb") as PackedScene
  assert(ps!=null)

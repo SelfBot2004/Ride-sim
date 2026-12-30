@@ -1,7 +1,7 @@
 extends RefCounted
 ## Existing paved inner park junction segment; does not connect to Hub.
 const PATH:="res://data/entrance_inner_walk.json"
-const SHA:="a90d7d9a3aa64a6a1adb8340c1f82001d8da9493e8b1e3849271c6f8f79f8db5"
+const SHA:="cba104a8abd8e80b21a94e5efd2fcea445280a45817a3dbaf6effad709ee6991"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","scenic","water","vegetation","velocity_station","velocity_track"]
 const CORE:=["paving","fences","scenic","water","vegetation"]

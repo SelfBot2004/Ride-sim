@@ -1,7 +1,7 @@
 extends RefCounted
 ## Connected zoo route branch, exact shared native junction. No onward arrival connection or actual access claim.
 const PATH:="res://data/zoo_north_branch.json"
-const SHA:="b72189e28e96f842e5e9ca6aced0cb75f4c36494835fcdf980b750233e0b854f"
+const SHA:="314c72cb2e85bc32a58f04aebf4af151f6644075f2b330a1c87c2e9149216d70"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=424

@@ -5,7 +5,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pinned=row.asset_sha256=="b8bb6a17b406b1aa3037d18c66a47b87ae0b22a893896aa1c4e57ae249a4a24f" and row.metrics.triangles==281405
+  if row.id=="hub_f1":pinned=row.asset_sha256=="a6c8b343dd8be847ff1c523ebd0e0a812c69a8fb8fc86efcaf0c1f188bb156e5" and row.metrics.triangles==283520
  assert(pinned)
  var ps=load("res://actual_assets/hub_f1.glb") as PackedScene
  assert(ps!=null)
@@ -27,7 +27,7 @@ func run()->void:
     var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV]
     for p in normals:assert(p.y<-.999)
     assert(uv.size()==a[Mesh.ARRAY_VERTEX].size())
- assert(meshes==12 and surfaces==145 and triangles==281405 and soffit==184)
+ assert(meshes==12 and surfaces==148 and triangles==283520 and soffit==184)
  print("P27_HUB_UNDERDECK_SOFFIT_PASS ",meshes," meshes ",triangles," tris; 184 downward visual soffit tris with reused 2K PBR channels")
  n.free()
  quit()

@@ -462,7 +462,12 @@ func _toggle_help() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func _request_underpass()->void:
-	if get_parent().has_method("request_underpass_walk_guide") and bool(get_parent().call("request_underpass_walk_guide")):
+	var park:=get_parent()
+	# The ordinary underpass remains primary at its established entry; the
+	# optional link uses the same existing touch/gamepad context control.
+	if park.has_method("request_underpass_walk_guide") and bool(park.call("request_underpass_walk_guide")):
+		underpass_button.hide()
+	elif park.has_method("request_underpass_link_context") and bool(park.call("request_underpass_link_context")):
 		underpass_button.hide()
 
 func _operator_available() -> bool:
@@ -688,7 +693,12 @@ func _physics_process(delta: float) -> void:
 	if _frame_clock >= 0.25:
 		_frame_clock = 0.0
 		operator_button.visible = _operator_available() and not operator_modal and not map_open
-		if is_instance_valid(underpass_button):underpass_button.visible=not operator_button.visible and get_parent().has_method("underpass_walk_available") and bool(get_parent().call("underpass_walk_available"))
+		if is_instance_valid(underpass_button):
+			var park:=get_parent()
+			var underpass:=park.has_method("underpass_walk_available") and bool(park.call("underpass_walk_available"))
+			var link:=str(park.call("underpass_link_context")) if park.has_method("underpass_link_context") and not underpass else ""
+			underpass_button.text="UNDERPASS" if underpass else link
+			underpass_button.visible=not operator_button.visible and (underpass or not link.is_empty())
 		if is_instance_valid(menu_button):menu_button.visible=not operator_modal and not map_open
 	var keyboard := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
