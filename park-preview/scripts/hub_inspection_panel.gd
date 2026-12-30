@@ -181,6 +181,7 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 		var available_h:=maxf(1.,bar_y-top-6.)
 		var cols:=2 if w>=220. else 1
 		if available_h<ceilf(float(view_choices.size())/cols)*52.:cols=3
+		while cols<4 and w>=4.*132.+3.*gap and (available_h-(ceili(float(view_choices.size())/cols)-1)*gap)/ceili(float(view_choices.size())/cols)<44.:cols+=1
 		var rows:=ceili(float(view_choices.size())/cols)
 		var cell_w:float=(w-(cols-1)*gap)/cols
 		var cell_h:=minf(54.,(available_h-(rows-1)*gap)/rows)

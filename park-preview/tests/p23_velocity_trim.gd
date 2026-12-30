@@ -4,7 +4,7 @@ func _initialize()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  for record:Dictionary in manifest.models:
   if record.id=="velocity_train":row=record
- assert(row.asset_sha256=="fee7d1bc221701f579f1caac91e19a66e6eec27437d8bca1dd93b31cc4b19704")
+ assert(row.asset_sha256=="ff5ec2a68d81956aab5ac25a31cb513d394940e29e8092f7aca8c3d68b1f3e9e")
  var n:Node=(load("res://actual_assets/velocity_train.glb") as PackedScene).instantiate();assert(n!=null);root.add_child(n)
  var meshes=n.find_children("*","MeshInstance3D",true,false)
  if n is MeshInstance3D:meshes.push_back(n)
@@ -24,6 +24,6 @@ func _initialize()->void:
     var a0=uv[idx[i]];var a1=uv[idx[i+1]];var a2=uv[idx[i+2]]
     assert(abs((a1-a0).cross(a2-a0))>1e-10)
    coaches+=1
- assert(meshes.size()==15 and surfaces==246 and tris==611420 and coaches==8)
+ assert(meshes.size()==15 and surfaces==254 and tris==611420 and coaches==8)
  print("P23_VELOCITY_TRIM_PASS ",tris," triangles; ",coaches," coaches; 432 remapped existing trim triangles each; 2K")
  quit()

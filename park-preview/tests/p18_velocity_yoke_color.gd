@@ -28,7 +28,7 @@ func _initialize():
     assert(a[Mesh.ARRAY_INDEX].size()==8880)
     print("YOKE_SURFACE ",j," red=",red_count," dark=",dark_count," total=",colors.size())
     found+=1
- assert(meshes.size()==15 and surfaces==246 and tris==611420 and found==8)
+ assert(meshes.size()==15 and surfaces==254 and tris==611420 and found==8)
  print("P18_CURRENT_YOKE_COLOR_PASS ",found," coated surfaces, ",surfaces," surfaces total ",tris," triangles")
  n.free()
  quit()

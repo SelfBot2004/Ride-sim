@@ -28,7 +28,7 @@ func _initialize():
    assert(counts==[20,20,20,20])
    print("P19 TRAY FOUR DECALS ",counts)
    checks+=1
- assert(meshes.size()==15 and surfaces==246 and tris==611420 and checks==8)
+ assert(meshes.size()==15 and surfaces==254 and tris==611420 and checks==8)
  print("P19_TRAY_RECESS_VISUAL_PASS ",checks," verified coach meshes 32 marks, ",tris," triangles")
  n.free()
  quit()

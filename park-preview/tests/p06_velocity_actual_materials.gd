@@ -11,7 +11,7 @@ func walk(n:Node,out:Dictionary)->void:
 			out["triangles"]+=arr[Mesh.ARRAY_INDEX].size()/3
 			out["surfaces"]+=1
 			var mat:Material=n.mesh.surface_get_material(i)
-			if mat!=null and "P06 source baked roughness" in mat.resource_name:
+			if mat!=null and ("P06 source baked roughness" in mat.resource_name or mat.resource_name.begins_with("P35 Velocity yellow fairing visual fastener details")):
 				assert(mat is StandardMaterial3D and mat.roughness_texture!=null)
 				assert(mat.roughness_texture.get_width()==2048 and arr[Mesh.ARRAY_TEX_UV2].size()==arr[Mesh.ARRAY_VERTEX].size())
 				assert(mat.roughness_texture_channel==BaseMaterial3D.TEXTURE_CHANNEL_GREEN)
@@ -35,6 +35,8 @@ func walk(n:Node,out:Dictionary)->void:
 				# Godot has one UV2 selection per texture slot via texture flags; inspect actual roughness UV mapping.
 				print("ROUGH ",mat.resource_name," ",mat.roughness_texture_channel," UV2 len=",arr[Mesh.ARRAY_TEX_UV2].size()," roughness=",mat.roughness)
 				out["rough_surfaces"]+=1
+				if mat.resource_name.begins_with("P35 Velocity yellow fairing visual fastener details"):out["p35_rough_surfaces"]+=1
+				else:out["p06_named_rough_surfaces"]+=1
 			if mat!=null and "P06 Compatibility alpha" in mat.resource_name:
 				assert(mat is StandardMaterial3D and mat.transparency!=0 and absf(mat.albedo_color.a-.24)<.001 and absf(mat.roughness-.13)<.001)
 				out["glass_surfaces"]+=1
@@ -46,11 +48,11 @@ func walk(n:Node,out:Dictionary)->void:
 	for c:Node in n.get_children():walk(c,out)
 func _run()->void:
 	var new:=load_glb("res://actual_assets/velocity_train.glb")
-	var a:Dictionary={"meshes":0,"triangles":0,"surfaces":0,"rough_surfaces":0,"glass_surfaces":0,"bounds_valid":false}
+	var a:Dictionary={"meshes":0,"triangles":0,"surfaces":0,"rough_surfaces":0,"p35_rough_surfaces":0,"p06_named_rough_surfaces":0,"glass_surfaces":0,"bounds_valid":false}
 	var b:=a.duplicate()
 	walk(new,b)
-	assert(b.triangles==611420 and b.meshes==15 and b.surfaces==246)
-	assert(b.rough_surfaces==32 and b.glass_surfaces==8)
+	assert(b.triangles==611420 and b.meshes==15 and b.surfaces==254)
+	assert(b.rough_surfaces==32 and b.p06_named_rough_surfaces==24 and b.p35_rough_surfaces==8 and b.glass_surfaces==8)
 	assert(b.bounds.position.distance_to(Vector3(-13.525160,2.536478,-2.180139))<.001 and b.bounds.end.distance_to(Vector3(3.422050,4.178655,1.431975))<.001)
 	print("P06 PASS ",b)
 	quit()

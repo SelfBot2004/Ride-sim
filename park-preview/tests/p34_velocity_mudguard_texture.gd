@@ -35,6 +35,6 @@ func run()->void:
    assert(selected>400)
    coaches+=1
    print("P34 coach ",coaches," selected ",selected," mask center ",center)
- assert(meshes.size()==15 and surfaces==246 and tris==611420 and coaches==8)
+ assert(meshes.size()==15 and surfaces==254 and tris==611420 and coaches==8)
  print("P34_VELOCITY_MUDGUARD_TEXTURE_PASS ",tris," triangles ",surfaces," surfaces ",coaches," coaches")
  quit()

@@ -27,7 +27,7 @@ func run()->void:
 		var panel:Node=w.hub_inspection_panel
 		assert(panel.opened and w._inspection_area==area and not map.opened)
 		assert(w.player.operator_modal and not w.player.is_physics_processing() and not w.player.hud.visible)
-		var expected_views:int=9 if area=="velocity" else (5 if area=="cliff" else 4)
+		var expected_views:int=11 if area=="velocity" else (5 if area=="cliff" else 4)
 		assert(w.hub_inspection.inspection_count()==expected_views)
 		for i in range(expected_views):
 			assert(w.hub_inspection.active_index()==i)

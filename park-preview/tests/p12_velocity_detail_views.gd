@@ -5,11 +5,11 @@ extends SceneTree
 ## reachability, real access or track/vehicle motion claim is made here.
 const MAP_PROFILE=preload("res://scripts/model_inspection_profiles.gd")
 const VIEWS=preload("res://scripts/velocity_inspection_profile.gd").VIEWS
-const DETAIL_IDS=["front_cowls","cockpit","rear_pads","wheel_face","connector"]
+const DETAIL_IDS=["front_cowls","cockpit","rear_pads","wheel_face","connector","launch_line","station_rollers"]
 const ORIGINAL_IDS=["boarding","booth","queue","tunnel"]
 const SOURCE_HASHES={
-	"velocity_train":"fee7d1bc221701f579f1caac91e19a66e6eec27437d8bca1dd93b31cc4b19704",
-	"velocity_track":"15cc9b7f21df14fa297c79eeeb22bfef1e9cabcff311322c5c4dabb5e4f6c686",
+	"velocity_train":"ff5ec2a68d81956aab5ac25a31cb513d394940e29e8092f7aca8c3d68b1f3e9e",
+	"velocity_track":"f4427b16ce1cc121beea85f6380975063d0f698dac1456d3a487ee03762179cf",
 	"velocity_station":"63b6762c6d9fd90f1b9650dc0b3e2ec3d1818491516d393e8d2bfad7962aec1c"
 }
 var checks:=0
@@ -44,9 +44,9 @@ func run()->void:
 	map._travel()
 	var panel:Node=w.hub_inspection_panel
 	check(panel.opened and w._inspection_area=="velocity" and not map.opened,"actual inspection panel")
-	check(w.hub_inspection.inspection_count()==9,"four prior plus five new source views")
+	check(w.hub_inspection.inspection_count()==11,"nine previous plus two trackside detail views")
 	check(w.player.operator_modal and not w.player.is_physics_processing() and not w.player.hud.visible,"player frozen, retained")
-	for i in range(9):
+	for i in range(11):
 		var row:Dictionary=VIEWS[i]
 		var cam:Camera3D=root.get_camera_3d()
 		check(w.hub_inspection.active_index()==i and cam!=w.player.camera,"active source view "+str(i))
@@ -61,9 +61,9 @@ func run()->void:
 			check(is_finite(ground) and row.camera.y-ground>.22,"camera above actual terrain (no walking/access claim)")
 		check(w.player.global_transform==before and w.visit_session.state==journal,"camera-only no player or journal mutation")
 		panel.next_button.pressed.emit()
-	check(w.hub_inspection.active_index()==0,"nine-view forward wrap")
+	check(w.hub_inspection.active_index()==0,"eleven-view forward wrap")
 	panel.prev_button.pressed.emit()
-	check(w.hub_inspection.active_index()==8,"reverse wrap includes final connector")
+	check(w.hub_inspection.active_index()==10,"reverse wrap includes new station detail")
 	# Exercise compact phone-like landscape safe margins, not physical device.
 	var view:=Vector2(960,443);var safe:=Vector4(30,8,8,24)
 	panel.layout_for(view,safe)
@@ -82,5 +82,5 @@ func run()->void:
 	for id:String in prof.models:
 		if loader.model_nodes.has(id):loader._unload(id)
 	await process_frame
-	print("P12_VELOCITY_DETAIL_VIEWS_MAIN_PASS ",checks," (9 actual source cameras; 5 new detailed source-triangle views; no operation/access)")
+	print("P12_VELOCITY_DETAIL_VIEWS_MAIN_PASS ",checks," (11 actual source cameras; 7 detail source-triangle views; no operation/access)")
 	quit()
