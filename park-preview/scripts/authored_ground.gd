@@ -39,6 +39,7 @@ static func create_material()->Material:
 	_attach_arrival(out,m,g)
 	_attach_mapped_grass(out,m,g)
 	_attach_zoo_rhino_grass(out,m,g)
+	_attach_zoo_addax_grass(out,m,g)
 	_attach_pterodactyl_paving(out,m,g)
 	_attach_swoosh_paving(out,m,g)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
@@ -151,3 +152,23 @@ static func _attach_zoo_rhino_grass(out:ShaderMaterial,base:Dictionary,terrain:D
 	out.set_shader_parameter("zoo_rhino_grass_size",Vector2(26.0,21.0))
 	out.set_shader_parameter("zoo_rhino_grass_enabled",true)
 	print("ZOO_RHINO_GRASS_READY ",c.get("admitted_cells")," source-backed visual-only grassland cells")
+
+# P33 historic open-grass interior, exact source and protected base masks.
+static func _attach_zoo_addax_grass(out:ShaderMaterial,base:Dictionary,terrain:Dictionary)->void:
+	var mp:=DIR+"zoo_addax_grass_meta.json"
+	var bp:=DIR+"zoo_addax_grass_mask.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	if FileAccess.get_sha256(mp)!="7172bea2befbe284653698e33f4d84991dc5cb8ec67a396b2e6e176d239e6f1e" or FileAccess.get_sha256(bp)!="5145302b29b645785cef1627eb31d410f84ae0280a6bf13c8bb12637b2814115":return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary or c.get("schema")!=1:return
+	if c.get("base_mask_sha256")!=base.get("mask_sha256") or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return
+	if c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false:return
+	if FileAccess.get_sha256("res://actual_assets/paving_collision.bin")!=c.get("paving_collision_sha256"):return
+	var raw:=FileAccess.get_file_as_bytes(bp)
+	if raw.size()!=660 or c.get("width")!=20 or c.get("depth")!=33 or c.get("spacing_m")!=1:return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(20,33,false,Image.FORMAT_R8,raw))
+	out.set_shader_parameter("zoo_addax_grass_mask",tex)
+	out.set_shader_parameter("zoo_addax_grass_min",Vector2(429.0,375.0))
+	out.set_shader_parameter("zoo_addax_grass_size",Vector2(20.0,33.0))
+	out.set_shader_parameter("zoo_addax_grass_enabled",true)
+	print("ZOO_ADDAX_GRASS_READY ",c.get("admitted_cells")," source-backed visual-only grassland cells")

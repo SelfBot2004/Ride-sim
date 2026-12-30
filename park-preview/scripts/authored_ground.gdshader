@@ -19,6 +19,11 @@ uniform bool zoo_rhino_grass_enabled = false;
 uniform sampler2D zoo_rhino_grass_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 zoo_rhino_grass_min = vec2(0.0);
 uniform vec2 zoo_rhino_grass_size = vec2(1.0);
+// P33 observed Addax grassland interior; no surface geometry.
+uniform bool zoo_addax_grass_enabled = false;
+uniform sampler2D zoo_addax_grass_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 zoo_addax_grass_min = vec2(0.0);
+uniform vec2 zoo_addax_grass_size = vec2(1.0);
 // P13 source-tagged paved enclosure; fractional coverage remains local.
 uniform bool pterodactyl_paving_enabled = false;
 uniform sampler2D pterodactyl_paving_mask : hint_default_black, filter_linear, repeat_disable;
@@ -80,6 +85,11 @@ void fragment(){
 	if(zoo_rhino_grass_enabled && all(greaterThanEqual(zoo_rhino_uv,vec2(0.0))) && all(lessThanEqual(zoo_rhino_uv,vec2(1.0)))) {
 		// Exact previously unclassified nodes only; never replace authored coverage.
 		mask.b=max(mask.b,texture(zoo_rhino_grass_mask,zoo_rhino_uv).r);
+	}
+	vec2 zoo_addax_uv=(world_xz-zoo_addax_grass_min+vec2(0.5))/zoo_addax_grass_size;
+	if(zoo_addax_grass_enabled && all(greaterThanEqual(zoo_addax_uv,vec2(0.0))) && all(lessThanEqual(zoo_addax_uv,vec2(1.0)))) {
+		// Exact previously unclassified nodes only; never replace authored coverage.
+		mask.b=max(mask.b,texture(zoo_addax_grass_mask,zoo_addax_uv).r);
 	}
 	vec2 pterodactyl_uv=(world_xz-pterodactyl_min)/pterodactyl_span;
 	if(pterodactyl_paving_enabled && all(greaterThanEqual(pterodactyl_uv,vec2(0.0))) && all(lessThanEqual(pterodactyl_uv,vec2(1.0)))) {
