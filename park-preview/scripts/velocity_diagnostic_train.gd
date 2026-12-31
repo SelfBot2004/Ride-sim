@@ -4,7 +4,7 @@ const ROUTE=preload("res://scripts/velocity_diagnostic_route.gd")
 const TRAIN="res://actual_assets/velocity_train.glb"
 const ROUTE_FILE="res://data/velocity_source_route.json"
 const MOUNT_FILE="res://data/velocity_source_mounts.json"
-const ROUTE_SHA="9c3a7ab7af83f1e2452af54159baea9b7946c99b2995239fbcffde2125bb75bd"
+const ROUTE_SHA="6b5f0d5ec9a67bf78ebe758821e8b76d6377c2fd4c9ca8d44353a6b24bf32355"
 const MOUNT_SHA="d10ef114e70aebe741da0eb24964539549c958a2c8c9ae9ecc21e3993030a74c"
 var route=ROUTE.new()
 var clone:Node3D

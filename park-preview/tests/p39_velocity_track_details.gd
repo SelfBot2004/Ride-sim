@@ -8,8 +8,8 @@ func _run()->void:
  for r:Dictionary in d.models:
   if r.id=="velocity_track":trackrow=r
   if r.id=="velocity_station":stationrow=r
- assert(trackrow.asset_sha256=="5856fa25fb45e82b5bae4708f0248ce7670bc6f61668b42c8758c0ae2f72a8b5")
- assert(stationrow.asset_sha256=="7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532")
+ assert(trackrow.asset_sha256=="056a80b99282893891b18439012acb83d3d7c2cfb8af7e3d664c1e86024967bc")
+ assert(stationrow.asset_sha256=="67842a16c0cb6463f81f1b08b0ff69508ce84f4fa8f40f5b12866585a8485907")
  assert(trackrow.metrics.triangles==412460 and trackrow.metrics.mesh_instances==1 and trackrow.metrics.animations==0)
  assert(trackrow.p42_visual_derivative.source_faces_clipped==4080 and trackrow.p42_visual_derivative.net_added_visual_triangles==13728 and not trackrow.p42_visual_derivative.collision_changed)
  assert(trackrow.p40_visual_derivative.source_triangles_preserved==398540 and trackrow.p40_visual_derivative.added_visual_triangles==144 and not trackrow.p40_visual_derivative.collision_changed)
@@ -46,7 +46,7 @@ func _run()->void:
    if prefix in label:count+=int(totals[label])
   assert(count==requested[prefix],prefix+" actual imported triangles "+str(count))
  assert(bounds.position.distance_to(Vector3(-193.624222,-.469,-27.370226))<.001)
- assert(bounds.end.distance_to(Vector3(8.886410,16.650141,15.173906))<.001)
+ assert(bounds.end.distance_to(Vector3(8.890578,16.650141,15.173906))<.001)
  print("P39_VELOCITY_TRACK_DETAILS_PASS ",tri," triangles, ",m.get_surface_count()," surfaces, 23 material groups; no collision object")
  inst.queue_free()
  quit()

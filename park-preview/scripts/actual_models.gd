@@ -20,7 +20,7 @@ var _test_mode := false
 # One source-verified junction-specific prefetch, never a global draw/load-radius change.
 const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
 const VELOCITY_TUNNEL_VISUAL=preload("res://scripts/velocity_tunnel_visual.gd")
-const VELOCITY_STATION_VISUAL_SHA="7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
+const VELOCITY_STATION_VISUAL_SHA="67842a16c0cb6463f81f1b08b0ff69508ce84f4fa8f40f5b12866585a8485907"
 const LINK_PREFETCH_MODEL:="hub_context"
 const LINK_PREFETCH_RADIUS:=6.0
 var _link_source_verified:=-1

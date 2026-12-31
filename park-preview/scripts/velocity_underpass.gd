@@ -3,7 +3,7 @@ extends RefCounted
 ## authored footway surface, not arbitrary cut-and-fill. Original survey and
 ## its height_at query remain untouched; no actual-world access claim.
 const META := "res://data/velocity_underpass_meta.json"
-const STATION_SHA := "7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
+const STATION_SHA := "67842a16c0cb6463f81f1b08b0ff69508ce84f4fa8f40f5b12866585a8485907"
 const TERRAIN_SHA := "b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76"
 const FLOOR_SHA := "b7827aed8a4218c94af1b1ad37b96d1581f4d49b5e310f3058e7f55f0870cbbc"
 const SHELL_SHA := "f7ee277f3c0ba6c3a9476507317506ee5a4710cb9c3c86c4dec795a3078ad9bf"

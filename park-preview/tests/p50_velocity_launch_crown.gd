@@ -1,6 +1,6 @@
 extends SceneTree
 ## Source-local decorative rail reflection visual only; no engineering or operational claim.
-const SHA="5856fa25fb45e82b5bae4708f0248ce7670bc6f61668b42c8758c0ae2f72a8b5"
+const SHA="056a80b99282893891b18439012acb83d3d7c2cfb8af7e3d664c1e86024967bc"
 func _initialize()->void:call_deferred("run")
 func run()->void:
  var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))

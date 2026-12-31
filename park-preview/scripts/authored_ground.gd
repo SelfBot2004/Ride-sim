@@ -316,7 +316,7 @@ static func _attach_broad_paths(out:ShaderMaterial)->void:
 
 
 # P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
-const P49_PROMENADE_META_SHA="200f26231c78671cfbe7757a7c4bd8f98d02a6bbf4bd5105f42552ef57388a5a"
+const P49_PROMENADE_META_SHA="64bf3bac4281f561529a4e2787ac59713fcfbdaac6ec16449ad4744c85a3dd42"
 static func _p49_sha(b:PackedByteArray)->String:
 	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
 	return c.finish().hex_encode()
@@ -362,7 +362,7 @@ static func _attach_p49_east_walk(out:ShaderMaterial)->void:
 
 
 # Separate exact source-backed Navigator south / Velocity north forecourt.
-const P50_FORECOURT_META_SHA="49e738d13ebf18747ba1a80f0201868793a87646bd3abe86a72290337498e2f8"
+const P50_FORECOURT_META_SHA="c290f817b43ce80f307353eb42f1e1e882159e09c96ded2216f795dbcc233dda"
 static func _p50_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*177 or _p49_sha(old)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
 	if raw.size()!=103*34 or _p49_sha(raw)!="5593ac5b000bbd053d1a995bbf2712d3c6160a7942d8fc0c99df35687dd64c40":return PackedByteArray()
@@ -404,7 +404,7 @@ static func _attach_p50_forecourt(out:ShaderMaterial)->void:
 
 
 # Two small, independently traced source-supported hardstanding gaps (P51).
-const P51_PATHS_META_SHA="c1eab4a106dd7b40fa1bf8adbc8ac56585a2c4c24ed7d29c1644a4cef73fade0"
+const P51_PATHS_META_SHA="da5208d4ca0e3fa2da8dd1ac9c56ade0338768fec45c69df21e39a2f3204f3d1"
 static func _p51_atlas_candidate(old:PackedByteArray,a:PackedByteArray,b:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*211 or _p49_sha(old)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
 	if a.size()!=17*26 or _p49_sha(a)!="8754f5b7e9bac2acb35d2ec48d53f4ce604bddb891ab9bbb0165dfefc676e9e8":return PackedByteArray()

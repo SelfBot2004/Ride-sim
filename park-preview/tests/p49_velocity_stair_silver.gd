@@ -1,6 +1,6 @@
 extends SceneTree
 ## Exact photo-supported material partition, no altered geometry or collider.
-const SHA="7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
+const SHA="67842a16c0cb6463f81f1b08b0ff69508ce84f4fa8f40f5b12866585a8485907"
 const STAIR_KEYS_SHA="0caec77141f66cd4e6e0a1c4cd3bb77fa21ae71e257d515c7d385c39fb819659"
 const SOURCE_ROWS_SHA="ab653854bfb7d723efdafaad705d6ab7b88bdd865cb4b8474a5d3932f5b4f39d"
 func _initialize()->void:call_deferred("run")

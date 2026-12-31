@@ -9,8 +9,8 @@ const DETAIL_IDS=["front_cowls","cockpit","rear_pads","wheel_face","connector","
 const ORIGINAL_IDS=["boarding","booth","queue","tunnel"]
 const SOURCE_HASHES={
 	"velocity_train":"1479ea2c3c47da0cc4c59bc791b86c2b53ae7eb89c646bd26b3439f2e188f5ee",
-	"velocity_track":"5856fa25fb45e82b5bae4708f0248ce7670bc6f61668b42c8758c0ae2f72a8b5",
-	"velocity_station":"7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
+	"velocity_track":"056a80b99282893891b18439012acb83d3d7c2cfb8af7e3d664c1e86024967bc",
+	"velocity_station":"67842a16c0cb6463f81f1b08b0ff69508ce84f4fa8f40f5b12866585a8485907"
 }
 var checks:=0
 func _initialize()->void:call_deferred("run")
