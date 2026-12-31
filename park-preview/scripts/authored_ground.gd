@@ -49,6 +49,10 @@ static func create_material()->Material:
 	_attach_p50_forecourt(out)
 	_attach_p51_path_patches(out)
 	_attach_p57_west_hardstanding(out)
+	_attach_p60_azur_south_gap(out)
+	_attach_p61_west_link_hardstanding(out)
+	_attach_p62_dino_apron(out)
+	_attach_p63_west_exposed(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -480,3 +484,222 @@ static func _attach_p57_west_hardstanding(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,301))
 	out.set_shader_parameter("p57_west_hardstanding_enabled",true)
 	print("P57_WEST_HARDSTANDING_READY 94.8284 m2 visual only; no route or collision admission")
+
+
+# P60 conservative unobstructed south Azur approach hardstanding; exact finish/cutline HOLD.
+# Reuses nearest atlas sampler, exact P57 prefix, independent 2021 walk/current aerial/native DTM.
+const P60_AZUR_SOUTH_META_SHA="d2ee7fa8aad0cee86d4bfbc0292b5b7c2d618b4fb886e1709ca800368db3248f"
+static func _p60_azur_south_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*301 or _p49_sha(old)!="6c149b6aa17f9b112cbe46a1f678dd5962173b04f16f1b73328b363e72eb5a71":return PackedByteArray()
+	if raw.size()!=20*10 or _p49_sha(raw)!="d57b6439a9c2ef23f99c67be675646ddf94df094eb8ba0cfcc2239aa31637454":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*311)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(10):
+		for x:int in range(20):atlas[(301+y)*124+x]=raw[y*20+x]
+	if _p49_sha(atlas)!="5ed41f2fb2b3c7198c95a1739241db147debe3d10305d8d009864065cde5b343":return PackedByteArray()
+	return atlas
+static func _attach_p60_azur_south_gap(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p57_west_hardstanding_enabled")!=true:return
+	var mp:=DIR+"p60_azur_south_gap_meta.json"
+	if FileAccess.get_sha256(mp)!=P60_AZUR_SOUTH_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_path_changed")!=false:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p50_preview_match(previews.models,meta.preview_pin) or not _p51_previews_disjoint(previews.models,meta.bounds_no_preview_overlap):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=301:return
+	var raw:=FileAccess.get_file_as_bytes(DIR+"p60_azur_south_gap_mask.bin")
+	var atlas:=_p60_azur_south_atlas_candidate(src.get_image().get_data(),raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,311,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,311))
+	out.set_shader_parameter("p60_azur_south_gap_enabled",true)
+	print("P60_AZUR_SOUTH_GAP_READY 37.3245 m2 visual-only buff hardstanding; no route or collision change")
+
+
+# P61 visual-only source hardstanding at the western junction, no route admitted.
+# Exact unchanged P60 atlas prefix, no new GPU sampler. Historic open ground,
+# stop before unresolved Azur hut/shadow edge. Only exact current SIK preview
+# may have an overlapping AABB because its transformed mesh has zero triangles
+# in this padded ROI. Revalidate if any protected source changes.
+const P61_WEST_LINK_META_SHA="8c7f605584bc671d944ce35c39ba457051bf671519b738f5745457f4255a22ef"
+static func _p61_west_link_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*311 or _p49_sha(old)!="5ed41f2fb2b3c7198c95a1739241db147debe3d10305d8d009864065cde5b343":return PackedByteArray()
+	if raw.size()!=60*53 or _p49_sha(raw)!="6c3fbd48f4dac11acddc614fd54a08cf01becd15a2ec24d92dc60a64fdfb1679":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*364)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(53):
+		for x:int in range(60):atlas[(311+y)*124+x]=raw[y*60+x]
+	if _p49_sha(atlas)!="b24dcb29727b94d3abb6bc57d195438a94464355599ce067748e8cea35e09525":return PackedByteArray()
+	return atlas
+
+static func _p61_west_link_preview_guard(rows:Array,pin:Dictionary,box:Array)->bool:
+	if pin.get("id")!="sik" or pin.get("triangles_in_padded_roi")!=0 or pin.get("projected_subpixels")!=0 or pin.get("proof_sha256")!="b9b008e428125240305cb4b6a835aac583a3009c91a3461c3335c3f53ed47fbe":return false
+	if box!=[-12.85,50.15,-6.15,56.15]:return false
+	var seen:=false
+	for r:Variant in rows:
+		if not r is Dictionary or not r.get("bounds_xz") is Array or r.bounds_xz.size()!=4:return false
+		var b:Array=r.bounds_xz
+		for v:Variant in b:
+			if not (v is float or v is int) or not is_finite(float(v)):return false
+		if b[0]>b[2] or b[1]>b[3]:return false
+		if r.get("id")=="sik":
+			if seen or r.get("sha256")!=pin.get("sha256") or r.get("bounds_xz")!=pin.get("bounds_xz") or r.get("path")!=pin.get("path") or r.get("status")!="approximate_visual_only" or r.get("collision")!=false or r.get("ride_admitted")!=false:return false
+			if FileAccess.file_exists(str(r.path)) and FileAccess.get_sha256(str(r.path))!=pin.get("sha256"):return false
+			seen=true
+			continue # exact same zero-intersection geometry only
+		if b[0]<box[2] and b[2]>box[0] and b[1]<box[3] and b[3]>box[1]:return false
+	return seen
+
+static func _attach_p61_west_link_hardstanding(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p60_azur_south_gap_enabled")!=true:return
+	var mp:=DIR+"p61_west_link_hardstanding_meta.json"
+	if FileAccess.get_sha256(mp)!=P61_WEST_LINK_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("schema")!=1 or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_path_changed")!=false or meta.get("physical_walk_admitted")!=false:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p61_west_link_preview_guard(previews.models,meta.allowed_intersecting_preview,meta.padded_bounds_xz):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=311:return
+	var raw:=FileAccess.get_file_as_bytes(DIR+"p61_west_link_hardstanding_mask.bin")
+	var atlas:=_p61_west_link_atlas_candidate(src.get_image().get_data(),raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,364,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,364))
+	out.set_shader_parameter("p61_west_link_hardstanding_enabled",true)
+	print("P61_WEST_LINK_HARDSTANDING_READY 12.68247 m2 exposed source visual only; onward route HOLD")
+
+# P62 exact covered-base material correction (gravel -> locally confirmed concrete).
+# Preserve source coverage B and untouched base bytes; no new texture sampler/collider/route.
+const P62_DINO_META_SHA="12792e1681320254087bd44dafbd2dd8efd0523931ec499170759fc5b4c31686"
+static func _p62_dino_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*364 or _p49_sha(old)!="b24dcb29727b94d3abb6bc57d195438a94464355599ce067748e8cea35e09525":return PackedByteArray()
+	if raw.size()!=27*25 or _p49_sha(raw)!="529fddb797505c26e9c67e4f0db696b15dbd06052228b1f89b606df7a4d2dc35":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*389)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(25):
+		for x:int in range(27):atlas[(364+y)*124+x]=raw[y*27+x]
+	if _p49_sha(atlas)!="ad4b6e71bcb3da89ec245f72f104a90330f9d71fd120819f8405c7b29aa06e71":return PackedByteArray()
+	return atlas
+
+static func _p62_dino_preview_guard(rows:Array,pin:Dictionary,box:Array)->bool:
+	if pin.get("id")!="cyclosoar" or pin.get("exact_projected_triangle_rect_intersections")!=0 or pin.get("proof_sha256")!="1d8a9058b3f693cef8c5d3895a5e8a0aab4cde94e09381bb1aba2ff38e0f9e76":return false
+	if box!=[56.3,137.3,70.2,150.2]:return false
+	var seen:=false
+	for r:Variant in rows:
+		if not r is Dictionary or not r.get("bounds_xz") is Array or r.bounds_xz.size()!=4:return false
+		var b:Array=r.bounds_xz
+		for v:Variant in b:
+			if not (v is float or v is int) or not is_finite(float(v)):return false
+		if b[0]>b[2] or b[1]>b[3]:return false
+		if r.get("id")=="cyclosoar":
+			if seen or r.get("sha256")!=pin.get("sha256") or r.get("bounds_xz")!=pin.get("bounds_xz") or r.get("path")!=pin.get("path") or r.get("status")!="approximate_visual_only" or r.get("collision")!=false or r.get("ride_admitted")!=false:return false
+			if FileAccess.file_exists(str(r.path)) and FileAccess.get_sha256(str(r.path))!=pin.get("sha256"):return false
+			seen=true
+			continue
+		if b[0]<box[2] and b[2]>box[0] and b[1]<box[3] and b[3]>box[1]:return false
+	return seen
+
+static func _p62_dino_base_class_guard(base:PackedByteArray,raw:PackedByteArray)->bool:
+	if base.size()!=961*993*4 or raw.size()!=27*25:return false
+	for y:int in 25:
+		for x:int in 27:
+			if raw[y*27+x]==0:continue
+			var ix:=int(floor(456.75+.5*x));var iz:=int(floor(529.75+.5*y))
+			for dy:int in 2:
+				for dx:int in 2:
+					var i:=((iz+dy)*961+ix+dx)*4
+					if base[i]!=0 or base[i+1]<128 or base[i+2]!=255:return false
+	return true
+
+static func _attach_p62_dino_apron(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p61_west_link_hardstanding_enabled")!=true:return
+	var mp:=DIR+"p62_dino_apron_meta.json"
+	if FileAccess.get_sha256(mp)!=P62_DINO_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("schema")!=1 or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_path_changed")!=false or meta.get("physical_walk_admitted")!=false or meta.get("base_mask_changed")!=false:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or mf.models.size()!=meta.model_count or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p62_dino_preview_guard(previews.models,meta.allowed_intersecting_preview,meta.padded_bounds_xz):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=364:return
+	var raw:=FileAccess.get_file_as_bytes(DIR+"p62_dino_apron_mask.bin")
+	var base:=FileAccess.get_file_as_bytes(MASK)
+	if not _p62_dino_base_class_guard(base,raw):return
+	var atlas:=_p62_dino_atlas_candidate(src.get_image().get_data(),raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,389,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,389))
+	out.set_shader_parameter("p62_dino_apron_enabled",true)
+	print("P62_DINO_APRON_READY 42.1431 m2 covered gravel to source concrete; no geometry/collision/route change")
+
+# P63 independent exposed source hardstanding, west walkway remains HOLD.
+const P63_WEST_EXPOSED_META_SHA="024f0f4d3ba46467bb2a4abfa6df8c9a8d083188d79ba8adfce54ad7389e6d09"
+static func _p63_atlas_candidate(old:PackedByteArray,south:PackedByteArray,middle:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*389 or _p49_sha(old)!="ad4b6e71bcb3da89ec245f72f104a90330f9d71fd120819f8405c7b29aa06e71":return PackedByteArray()
+	if south.size()!=33*70 or _p49_sha(south)!="b56ab17d7339ba2f04a91818dcea66c1e2ffe3d937a334016f8e5f6d0191756d" or middle.size()!=78*110 or _p49_sha(middle)!="b636ccc64ddbe506248b4963b44374b20dbd1c607d08d9e06f9512854ec0f079":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*499)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in 70:
+		for x:int in 33:atlas[(389+y)*124+x]=south[y*33+x]
+	for y:int in 110:
+		for x:int in 78:atlas[(389+y)*124+33+x]=middle[y*78+x]
+	if _p49_sha(atlas)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
+	return atlas
+
+static func _p63_preview_guard(rows:Array,study:Dictionary)->bool:
+	var box:Array=study.padded_bounds_xz
+	if box.size()!=4:return false
+	var allowed:Dictionary={}
+	for p:Dictionary in study.allowed_previews:
+		if p.get("triangles_in_padded_roi")!=0 or p.get("projected_subpixels")!=0 or allowed.has(p.get("id")):return false
+		allowed[p.id]=p
+	var seen:Dictionary={}
+	for r:Variant in rows:
+		if not r is Dictionary or not r.get("bounds_xz") is Array or r.bounds_xz.size()!=4:return false
+		var v:Array=r.bounds_xz
+		for n:Variant in v:
+			if not (n is float or n is int) or not is_finite(float(n)):return false
+		if v[0]>v[2] or v[1]>v[3]:return false
+		if v[0]<box[2] and v[2]>box[0] and v[1]<box[3] and v[3]>box[1]:
+			if not allowed.has(r.get("id")) or seen.has(r.id):return false
+			var p:Dictionary=allowed[r.id]
+			for k:String in ["sha256","bounds_xz","path","status","collision","ride_admitted"]:
+				if p.get(k)!=r.get(k):return false
+			if FileAccess.file_exists(str(r.path)) and FileAccess.get_sha256(str(r.path))!=r.sha256:return false
+			seen[r.id]=true
+	return seen.size()==allowed.size()
+
+static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p62_dino_apron_enabled")!=true:return
+	var mp:=DIR+"p63_west_exposed_meta.json"
+	if FileAccess.get_sha256(mp)!=P63_WEST_EXPOSED_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("schema")!=1 or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_walk_admitted")!=false:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var pm:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not pm is Dictionary or not pm.get("models") is Array:return
+	for study:Dictionary in meta.studies:
+		if not _p63_preview_guard(pm.models,study):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=389:return
+	var atlas:=_p63_atlas_candidate(src.get_image().get_data(),FileAccess.get_file_as_bytes(DIR+"p63_south_exposed_mask.bin"),FileAccess.get_file_as_bytes(DIR+"p63_middle_exposed_mask.bin"))
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,499,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,499))
+	out.set_shader_parameter("p63_west_exposed_enabled",true)
+	print("P63_WEST_EXPOSED_READY 14.42957m2 visual only; west route HOLD")

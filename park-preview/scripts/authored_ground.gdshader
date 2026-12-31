@@ -41,6 +41,10 @@ uniform bool p49_promenade_enabled = false;
 uniform bool p50_forecourt_enabled = false;
 uniform bool p51_path_patches_enabled = false;
 uniform bool p57_west_hardstanding_enabled = false;
+uniform bool p60_azur_south_gap_enabled = false;
+uniform bool p61_west_link_hardstanding_enabled = false;
+uniform bool p62_dino_apron_enabled = false;
+uniform bool p63_west_exposed_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -163,6 +167,32 @@ void fragment(){
 	if(p57_west_hardstanding_enabled && all(greaterThanEqual(p57_uv,vec2(0.0))) && all(lessThan(p57_uv,vec2(1.0)))) {
 		float p57_weight=texture(swoosh_paving_mask,(vec2(0.0,237.0)+p57_uv*vec2(42.0,64.0))/velocity_atlas_size).r*(1.0-mask.b);
 		mask=mix(mask,vec3(1.0,0.0,1.0),p57_weight);
+	}
+	vec2 p60_uv=(world_xz-vec2(-7.5,43.5))/vec2(10.0,5.0);
+	if(p60_azur_south_gap_enabled && all(greaterThanEqual(p60_uv,vec2(0.0))) && all(lessThan(p60_uv,vec2(1.0)))) {
+		float p60_weight=texture(swoosh_paving_mask,(vec2(0.0,301.0)+p60_uv*vec2(20.0,10.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),p60_weight);
+	}
+	vec2 p61_uv=(world_xz-vec2(-12.5,50.5))/vec2(6.0,5.3);
+	if(p61_west_link_hardstanding_enabled && all(greaterThanEqual(p61_uv,vec2(0.0))) && all(lessThan(p61_uv,vec2(1.0)))) {
+		float p61_weight=texture(swoosh_paving_mask,(vec2(0.0,311.0)+p61_uv*vec2(60.0,53.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),p61_weight);
+	}
+	vec2 p62_uv=(world_xz-vec2(56.5,137.5))/vec2(13.5,12.5);
+	if(p62_dino_apron_enabled && all(greaterThanEqual(p62_uv,vec2(0.0))) && all(lessThan(p62_uv,vec2(1.0)))) {
+		// Intentional scoped correction of known gravel: coverage B stays exactly the same.
+		float p62_weight=texture(swoosh_paving_mask,(vec2(0.0,364.0)+p62_uv*vec2(27.0,25.0))/velocity_atlas_size).r;
+		mask.rg=mix(mask.rg,vec2(1.0,0.0),p62_weight);
+	}
+	vec2 p63_south_uv=(world_xz-vec2(-8.5,42.5))/vec2(3.3,7.0);
+	if(p63_west_exposed_enabled && all(greaterThanEqual(p63_south_uv,vec2(0.0))) && all(lessThan(p63_south_uv,vec2(1.0)))) {
+		float w63s=texture(swoosh_paving_mask,(vec2(0.0,389.0)+p63_south_uv*vec2(33.0,70.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),w63s);
+	}
+	vec2 p63_middle_uv=(world_xz-vec2(-1.0,15.5))/vec2(7.8,11.0);
+	if(p63_west_exposed_enabled && all(greaterThanEqual(p63_middle_uv,vec2(0.0))) && all(lessThan(p63_middle_uv,vec2(1.0)))) {
+		float w63m=texture(swoosh_paving_mask,(vec2(33.0,389.0)+p63_middle_uv*vec2(78.0,110.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),w63m);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;

@@ -4,7 +4,7 @@ func _initialize()->void:call_deferred("_run")
 func _run()->void:
  var m=G.create_material();assert(m is ShaderMaterial)
  assert(m.get_shader_parameter("p49_promenade_enabled")==true)
- var t:Texture2D=m.get_shader_parameter("swoosh_paving_mask");assert(t.get_width()==124 and t.get_height()==301)
+ var t:Texture2D=m.get_shader_parameter("swoosh_paving_mask");assert(t.get_width()==124 and t.get_height()>=301)
  var a:=t.get_image().get_data();var p49_prefix:=a.slice(0,124*177);var old:=p49_prefix.slice(0,124*120);var raw:=FileAccess.get_file_as_bytes("res://data/terrain_surface/p49_sik_promenade_mask.bin")
  assert(G._p49_sha(old)=="30dd75fbcdd662a563f442ff5adbdd602f7347b524f8cd904a0aade502a832c2")
  assert(G._p49_sha(p49_prefix)=="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4")

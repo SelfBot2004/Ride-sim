@@ -28,7 +28,7 @@ func run()->void:
    grass+=1
  assert(gravel==694 and grass==220)
  var atlas:Texture2D=m.get_shader_parameter("swoosh_paving_mask")
- assert(atlas.get_width()==124 and atlas.get_height()==301)
+ assert(atlas.get_width()==124 and atlas.get_height()>=301)
  var a:=atlas.get_image().get_data()
  var old:=FileAccess.get_file_as_bytes(ROOT+"swoosh_paving_mask.bin")
  var north:=FileAccess.get_file_as_bytes(ROOT+"velocity_north_link_mask.bin")

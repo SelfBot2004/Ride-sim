@@ -453,6 +453,7 @@ func _read_map() -> void:
 	_attach_zoo_paths_route()
 	_attach_zoo_north_branch()
 	_attach_zoo_nature_walk()
+	_attach_aquarium_west_walk()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
 	elif FileAccess.file_exists(relief_path):
 		var image:=Image.load_from_file(relief_path)
@@ -971,6 +972,17 @@ func _attach_splosh_east_route()->void:
 	route_rows.append(parsed[0])
 	print("SPLOSH_EAST_ROUTE_READY 86.79m connected source game walk; no attraction entry")
 
+func _attach_aquarium_west_walk()->void:
+	var source=preload("res://scripts/aquarium_west_walk_data.gd")
+	var d:=source.verified(data_path)
+	if d.is_empty():return
+	var parsed:=_load_geometry([d])
+	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
+	for point:Vector2 in parsed[0].points:
+		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
+	route_rows.append(parsed[0])
+	print("AQUARIUM_WEST_ROUTE_READY 281.83m connected game-only source path; no Aquarium entry")
+
 func _attach_zoo_nature_walk()->void:
 	var source=preload("res://scripts/zoo_nature_walk_data.gd")
 	var d:=source.verified(data_path)
@@ -1132,7 +1144,7 @@ func _can_inspect_hub(v:Dictionary)->bool:
 	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
 func _selected_hub_walk() -> Dictionary:
-	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:return {}
+	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:return {}
 	for route in canvas.authored_routes:
 		if route.id==selected:return route
 	return {}
@@ -1164,12 +1176,12 @@ func _update_selection() -> void:
 		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
 		canvas.queue_redraw();return
 	var walk:=_selected_hub_walk()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
 		travel_button.text="GUIDE WALK"
 		travel_button.disabled=walk.is_empty() or not is_instance_valid(player)
-		var route_name:="Inner junction to western junction" if selected=="inner_to_west_junction" else "Splish Splosh-side path" if selected=="splosh_east_walk" else "Nature Discovery-side zoo footway" if selected=="zoo_nature_walk" else "Eastern path to facilities-side footway" if selected=="cliff_facilities_walk" else "Cliff junction to eastern path" if selected=="cliff_east_walk" else "Inner junction to underpass" if selected=="inner_underpass_link" else "Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
+		var route_name:="Zoo north to Aquarium-side path" if selected=="aquarium_west_walk" else "Inner junction to western junction" if selected=="inner_to_west_junction" else "Splish Splosh-side path" if selected=="splosh_east_walk" else "Nature Discovery-side zoo footway" if selected=="zoo_nature_walk" else "Eastern path to facilities-side footway" if selected=="cliff_facilities_walk" else "Cliff junction to eastern path" if selected=="cliff_east_walk" else "Inner junction to underpass" if selected=="inner_underpass_link" else "Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
 		status.text=message if not message.is_empty() else ("%s • %.2f m" % [route_name,float(walk.get("route_length_m",0))] if not walk.is_empty() else route_name+" unavailable")
-		detail.text="On foot • verified western junction only • no teleport or onward route" if selected=="inner_to_west_junction" else "On foot • starts on Cliff-east path • no teleport or water play access" if selected=="splosh_east_walk" else "On foot • starts on zoo walk • no teleport or attraction entry" if selected=="zoo_nature_walk" else "On foot • starts on eastern path • no teleport or facility entry claim" if selected=="cliff_facilities_walk" else "On foot • starts on Hub–Cliff walk • no teleport or onward ride claim" if selected=="cliff_east_walk" else "On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else ("On foot • existing inner junction to tunnel south • no teleport" if selected=="inner_underpass_link" else "Follow the tested game walk on foot • no teleport")))
+		detail.text="On foot • starts on Zoo north walk • no teleport or Aquarium entry" if selected=="aquarium_west_walk" else "On foot • verified western junction only • no teleport or onward route" if selected=="inner_to_west_junction" else "On foot • starts on Cliff-east path • no teleport or water play access" if selected=="splosh_east_walk" else "On foot • starts on zoo walk • no teleport or attraction entry" if selected=="zoo_nature_walk" else "On foot • starts on eastern path • no teleport or facility entry claim" if selected=="cliff_facilities_walk" else "On foot • starts on Hub–Cliff walk • no teleport or onward ride claim" if selected=="cliff_east_walk" else "On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else ("On foot • existing inner junction to tunnel south • no teleport" if selected=="inner_underpass_link" else "Follow the tested game walk on foot • no teleport")))
 		canvas.selected=selected;canvas.selected_ride=""
 		canvas.queue_redraw()
 		return
@@ -1217,7 +1229,7 @@ func _select_at(p:Vector2) -> void:
 	else:
 		selected="";selected_ride=""
 		for route in canvas.authored_routes:
-			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:continue
+			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:continue
 			for i in range(1,route.points.size()):
 				var a:=canvas.screen_from_world(route.points[i-1])
 				var b:=canvas.screen_from_world(route.points[i])
@@ -1260,7 +1272,7 @@ func _next_view() -> void:
 	for v in candidates:
 		if v.get("available",false):valid.append(v)
 	for route in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:valid.append({"id":route.id,"point":route.points[0]})
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:valid.append({"id":route.id,"point":route.points[0]})
 	if valid.is_empty():message="No valid game viewpoints available.";_update_selection();return
 	var index:=-1
 	for i in range(valid.size()):
@@ -1273,11 +1285,11 @@ func _travel() -> void:
 	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
 	if selected_place in [HERITAGE_ID,KUMALI_STATION_ID]:_update_selection();return
 	_refresh_models()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
 		var walk:=_selected_hub_walk()
 		if walk.is_empty() or not is_instance_valid(player):message="Walk unavailable.";_update_selection();return
 		var walk_world:=player.get_parent()
-		var method:="request_inner_west_walk_guide" if selected=="inner_to_west_junction" else "request_splosh_east_walk_guide" if selected=="splosh_east_walk" else "request_zoo_nature_walk_guide" if selected=="zoo_nature_walk" else "request_cliff_facilities_walk_guide" if selected=="cliff_facilities_walk" else "request_cliff_east_walk_guide" if selected=="cliff_east_walk" else "request_underpass_link_guide" if selected=="inner_underpass_link" else "request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
+		var method:="request_aquarium_west_walk_guide" if selected=="aquarium_west_walk" else "request_inner_west_walk_guide" if selected=="inner_to_west_junction" else "request_splosh_east_walk_guide" if selected=="splosh_east_walk" else "request_zoo_nature_walk_guide" if selected=="zoo_nature_walk" else "request_cliff_facilities_walk_guide" if selected=="cliff_facilities_walk" else "request_cliff_east_walk_guide" if selected=="cliff_east_walk" else "request_underpass_link_guide" if selected=="inner_underpass_link" else "request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
 		if not is_instance_valid(walk_world) or not walk_world.has_method(method):
 			message="Walk guide unavailable.";_update_selection();return
 		close_panel()
@@ -1350,8 +1362,8 @@ func _rebuild_directory()->void:
 		if not v.get("available",false) or not str(v.get("ride_id","")).is_empty():continue
 		directory_rows.append({"id":v.id,"ride":"","candidate":v.id,"point":v.point,"name":v.name,"available":true,"status":"Game viewpoint available"})
 	for route:Dictionary in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
-			var title:="Inner junction to western junction" if route.id=="inner_to_west_junction" else "Splish Splosh-side path" if route.id=="splosh_east_walk" else "Nature Discovery-side zoo footway" if route.id=="zoo_nature_walk" else "Eastern path to facilities-side footway" if route.id=="cliff_facilities_walk" else "Cliff junction to eastern path" if route.id=="cliff_east_walk" else "Inner junction to underpass" if route.id=="inner_underpass_link" else "Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction"]:
+			var title:="Zoo north to Aquarium-side path" if route.id=="aquarium_west_walk" else "Inner junction to western junction" if route.id=="inner_to_west_junction" else "Splish Splosh-side path" if route.id=="splosh_east_walk" else "Nature Discovery-side zoo footway" if route.id=="zoo_nature_walk" else "Eastern path to facilities-side footway" if route.id=="cliff_facilities_walk" else "Cliff junction to eastern path" if route.id=="cliff_east_walk" else "Inner junction to underpass" if route.id=="inner_underpass_link" else "Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
 			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":title,"available":true,"status":"Game-tested walking guide"})
 	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
 	canvas.directory_rows=directory_rows

@@ -325,7 +325,10 @@ func request_zoo_nature_walk_guide()->bool:
 func request_inner_west_walk_guide()->bool:
 	return request_entrance_walk_guide(false,false,false,false,false,true)
 
-func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false) -> bool:
+func request_aquarium_west_walk_guide()->bool:
+	return request_entrance_walk_guide(false,true,false,false,false,false,true)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -343,6 +346,7 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 	entrance_walk_guide.zoo_nature_mode=zoo_nature_mode
 	entrance_walk_guide.underpass_link_mode=underpass_link_mode
 	entrance_walk_guide.inner_west_mode=inner_west_mode
+	entrance_walk_guide.aquarium_walk_mode=aquarium_walk_mode
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()

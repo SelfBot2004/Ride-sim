@@ -3,7 +3,7 @@ const G=preload("res://scripts/authored_ground.gd")
 func _initialize()->void:call_deferred("run")
 func run()->void:
  var m=G.create_material();assert(m is ShaderMaterial and m.get_shader_parameter("p51_path_patches_enabled")==true)
- var t:Texture2D=m.get_shader_parameter("swoosh_paving_mask");assert(t.get_width()==124 and t.get_height()==301)
+ var t:Texture2D=m.get_shader_parameter("swoosh_paving_mask");assert(t.get_width()==124 and t.get_height()>=301)
  var atlas:=t.get_image().get_data().slice(0,124*237);var old:=atlas.slice(0,124*211)
  var a:=FileAccess.get_file_as_bytes("res://data/terrain_surface/p51_navigator_north_mask.bin");var b:=FileAccess.get_file_as_bytes("res://data/terrain_surface/p51_metropolis_corner_mask.bin")
  assert(G._p49_sha(old)=="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a")
