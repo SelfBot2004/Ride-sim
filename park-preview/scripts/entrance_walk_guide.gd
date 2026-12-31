@@ -12,6 +12,8 @@ var zoo_nature_mode:=false
 var zoo_branch_mode:=false
 const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
 var underpass_link_mode:=false
+const INNER_WEST=preload("res://scripts/inner_west_walk_data.gd")
+var inner_west_mode:=false
 var toward_park:=true
 
 func _build()->void:
@@ -20,9 +22,9 @@ func _build()->void:
 
 func _read_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	title_label.text="INNER JUNCTION LINK" if underpass_link_mode else "NATURE DISCOVERY-SIDE WALK" if zoo_nature_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
+	title_label.text="WESTERN JUNCTION WALK" if inner_west_mode else "INNER JUNCTION LINK" if underpass_link_mode else "NATURE DISCOVERY-SIDE WALK" if zoo_nature_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
 	streaming_pos=Vector3.INF;prior_stream_phase=""
-	var d:=UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_NATURE.verified() if zoo_nature_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
+	var d:=INNER_WEST.verified() if inner_west_mode else UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_NATURE.verified() if zoo_nature_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
 	if d.is_empty() or not is_instance_valid(world):return
 	var terrain_node:Variant=world.get("terrain")
 	if not is_instance_valid(terrain_node) or not terrain_node.has_method("height_at"):return
@@ -39,11 +41,12 @@ func _read_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-(UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_NATURE.LENGTH_M if zoo_nature_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
+	if absf(total_m-(INNER_WEST.LENGTH_M if inner_west_mode else UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_NATURE.LENGTH_M if zoo_nature_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
 	authored_m=total_m
 	route_valid=true
 
 func _navigator_resident()->bool:
+	if inner_west_mode:return INNER_WEST.resident(world)
 	if underpass_link_mode:return UNDERPASS_LINK.resident(world)
 	if not is_instance_valid(loader) or not is_instance_valid(world):return false
 	var resident:Variant=loader.get("loaded_model_ids")
@@ -66,14 +69,14 @@ func _navigator_resident()->bool:
 	return active_models is Dictionary and active_models.has("paving")
 
 func _notify_completion()->void:
-	if inner_mode or zoo_mode or underpass_link_mode:return # Preserve P12 journal-count semantics.
+	if inner_mode or zoo_mode or underpass_link_mode or inner_west_mode:return # Preserve P12 journal-count semantics.
 	var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
 	if is_instance_valid(journal) and journal.has_method("record_entrance_walk_completed"):
 		journal.call("record_entrance_walk_completed",self,completion_serial)
 
 # Only the newly tested segment holds progress on a local streaming interruption.
 func _update_live(delta:float)->void:
-	if not inner_mode and not zoo_mode and not underpass_link_mode:
+	if not inner_mode and not zoo_mode and not underpass_link_mode and not inner_west_mode:
 		super._update_live(delta);return
 	if not route_valid:
 		phase="UNAVAILABLE";_update_hud();return
@@ -92,6 +95,8 @@ func _update_live(delta:float)->void:
 	_update_hud()
 
 func _update_hud()->void:
+	if inner_west_mode:
+		_update_inner_west_hud();return
 	if underpass_link_mode:
 		_update_underpass_link_hud();return
 	if zoo_nature_mode:
@@ -180,4 +185,18 @@ func _update_underpass_link_hud()->void:
 		"ARRIVED":
 			status_label.text="Underpass entry reached" if toward_park else "Inner park junction reached"
 			detail_label.text="Step to entry • tap UNDERPASS" if toward_park else "3.57 m • inner walk available"
+	arrow.queue_redraw()
+
+
+func _update_inner_west_hud()->void:
+	var target:=target_point()
+	arrow.active=target.is_finite() and is_instance_valid(player) and phase!="STREAMING"
+	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
+	progress_bar.value=clampf(station_m/total_m,0.0,1.0) if total_m>0 else 0.0
+	match phase:
+		"UNAVAILABLE":status_label.text="Source walk unavailable";detail_label.text="No route generated."
+		"STREAMING":status_label.text="Wait for local source models";detail_label.text="Stay here • game route only"
+		"WAITING":status_label.text="Go to inner park junction" if toward_park else "Go to western junction";detail_label.text="Game walk • real access unverified"
+		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk to western junction" if toward_park else "Walk to inner park junction");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Western junction reached" if toward_park else "Inner park junction reached";detail_label.text="20.74 m • this verified path ends here"
 	arrow.queue_redraw()
