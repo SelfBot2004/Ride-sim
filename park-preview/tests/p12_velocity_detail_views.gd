@@ -8,9 +8,9 @@ const VIEWS=preload("res://scripts/velocity_inspection_profile.gd").VIEWS
 const DETAIL_IDS=["front_cowls","cockpit","rear_pads","wheel_face","connector","launch_line","station_rollers"]
 const ORIGINAL_IDS=["boarding","booth","queue","tunnel"]
 const SOURCE_HASHES={
-	"velocity_train":"ff5ec2a68d81956aab5ac25a31cb513d394940e29e8092f7aca8c3d68b1f3e9e",
-	"velocity_track":"f4427b16ce1cc121beea85f6380975063d0f698dac1456d3a487ee03762179cf",
-	"velocity_station":"63b6762c6d9fd90f1b9650dc0b3e2ec3d1818491516d393e8d2bfad7962aec1c"
+	"velocity_train":"7ac0c35f9e3eeda5870d3ff6eb0e10712565dff2284bdc8e1dc00ea19a5caf9a",
+	"velocity_track":"2df43f5cc21913e3193eb3a28b7d7991de6cd2fa496841d81a72cb4dc3055568",
+	"velocity_station":"7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
 }
 var checks:=0
 func _initialize()->void:call_deferred("run")

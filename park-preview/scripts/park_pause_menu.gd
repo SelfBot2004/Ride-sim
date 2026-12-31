@@ -98,6 +98,7 @@ func _build()->void:
 	buttons.journal=_button("JOURNAL",_open_journal)
 	buttons.graphics=_button("GFX: FAST",_cycle_graphics)
 	buttons.copy=_button("COPY REPORT",_copy_report)
+	buttons.velocity_test=_button("VELOCITY TEST RIDE",_velocity_test)
 	buttons.pad_help=_button("GAMEPAD",_toggle_pad_help)
 
 func _label(tint:Color)->Label:
@@ -156,12 +157,12 @@ func _refresh(relayout:bool=true)->void:
 			status.text="Local diagnostics • this device/session only"
 			var d:=diagnostic_report()
 			var fps:float=d.fps
-			body.text=("FPS: %.0f" % fps if fps>0 else "FPS: sampling") + "  |  Process: %.1f ms  |  Physics: %.1f ms\nGodot static heap: %.1f MiB (not total phone RAM)\nModels: %d loaded / %d available  |  Mesh instances: %d\n" % [d.process_ms,d.physics_ms,d.static_heap_mib,d.models_loaded,d.models_available,d.mesh_instances]
+			body.text=("FPS: %.0f" % fps if fps>0 else "FPS: sampling") + "  |  Process: %.1f ms  |  Physics: %.1f ms\nGodot static heap: %.1f MiB (not total phone RAM)\nModels: actual %d/%d | scenery %d/%d | meshes %d\n" % [d.process_ms,d.physics_ms,d.static_heap_mib,d.models_loaded,d.models_available,d.scenic_loaded,d.scenic_available,d.mesh_instances+d.scenic_mesh_instances]
 			if d.rendering_available:
 				body.text+="Rendered draws: %d  |  Primitives: %d\n" % [d.draw_calls,d.primitives]
 			else:body.text+="Rendering counters unavailable in headless mode.\n"
 			body.text+="Quality: "+str(d.quality)+" • report contains no personal details"
-			buttons.copy.disabled=false;active_buttons=[buttons.copy]
+			buttons.copy.disabled=false;buttons.velocity_test.disabled=pending;active_buttons=[buttons.copy,buttons.velocity_test]
 	for b in active_buttons:b.show()
 	close_button.disabled=pending and startup
 	footer.text=_message if not _message.is_empty() else ("Choose Continue or Entrance to preserve the previous visit." if pending else "Offline • actual-model preview • incomplete park")
@@ -181,6 +182,12 @@ func _resume_walk()->void:
 func _entrance()->void:
 	if is_instance_valid(visit) and bool(visit.return_entrance()):close_menu()
 	else:_message=str(_journal().get("feedback","Entrance unavailable."));_refresh()
+func _velocity_test()->void:
+	if not is_instance_valid(visit) or _journal().get("awaiting_continue",false)==true:return
+	if not visit.save_now():
+		_message="Could not save your visit before the separate game test.";_refresh();return
+	get_tree().change_scene_to_file("res://velocity_diagnostic.tscn")
+
 func _save_visit()->void:
 	if is_instance_valid(visit):visit.save_now();_message=str(_journal().get("feedback",""));_refresh()
 func _open_map()->void:
@@ -210,8 +217,12 @@ func diagnostic_report()->Dictionary:
 					if row is Dictionary and row.get("kind")=="authored_actual_recreation" and (not missing is Array or not missing.has(str(row.get("id","")))):available+=1
 			var count:Variant=actual.get("mesh_instances")
 			if count is int or count is float:meshes=maxi(0,int(count))
+	var scenery:Dictionary={"available":0,"loaded":0,"pending":false,"mesh_instances":0,"triangles":0}
+	if is_instance_valid(park):
+		var preview:=park.get_node_or_null("ApproximateScenery")
+		if is_instance_valid(preview) and preview.has_method("residency_report"):scenery=preview.residency_report()
 	var render:=DisplayServer.get_name()!="headless"
-	return {"schema":"flamingo-preview-local-diagnostics-v1","engine":Engine.get_version_info().get("string","Godot"),"os":OS.get_name(),"headless":not render,"viewport":[get_viewport().get_visible_rect().size.x,get_viewport().get_visible_rect().size.y],"fps":maxf(0.0,Performance.get_monitor(Performance.TIME_FPS)),"process_ms":maxf(0.0,Performance.get_monitor(Performance.TIME_PROCESS)*1000.0),"physics_ms":maxf(0.0,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.0),"static_heap_mib":maxf(0.0,Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0),"models_loaded":loaded,"models_available":available,"mesh_instances":meshes,"rendering_available":render,"draw_calls":int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)) if render else null,"primitives":int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) if render else null,"quality":str(park.call("quality_label")) if _has_world("quality_label") else "unknown"}
+	return {"schema":"flamingo-preview-local-diagnostics-v1","engine":Engine.get_version_info().get("string","Godot"),"os":OS.get_name(),"headless":not render,"viewport":[get_viewport().get_visible_rect().size.x,get_viewport().get_visible_rect().size.y],"fps":maxf(0.0,Performance.get_monitor(Performance.TIME_FPS)),"process_ms":maxf(0.0,Performance.get_monitor(Performance.TIME_PROCESS)*1000.0),"physics_ms":maxf(0.0,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.0),"static_heap_mib":maxf(0.0,Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0),"models_loaded":loaded,"models_available":available,"mesh_instances":meshes,"scenic_available":scenery.available,"scenic_loaded":scenery.loaded,"scenic_loading":scenery.pending,"scenic_mesh_instances":scenery.mesh_instances,"scenic_resident_triangles":scenery.triangles,"rendering_available":render,"draw_calls":int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)) if render else null,"primitives":int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) if render else null,"quality":str(park.call("quality_label")) if _has_world("quality_label") else "unknown"}
 
 func _copy_report()->void:
 	var text:=JSON.stringify(diagnostic_report(),"",true)

@@ -19,6 +19,8 @@ var _pending: Dictionary = {}
 var _test_mode := false
 # One source-verified junction-specific prefetch, never a global draw/load-radius change.
 const UNDERPASS_LINK=preload("res://scripts/inner_underpass_link_data.gd")
+const VELOCITY_TUNNEL_VISUAL=preload("res://scripts/velocity_tunnel_visual.gd")
+const VELOCITY_STATION_VISUAL_SHA="7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532"
 const LINK_PREFETCH_MODEL:="hub_context"
 const LINK_PREFETCH_RADIUS:=6.0
 var _link_source_verified:=-1
@@ -138,6 +140,12 @@ func _instantiate(row: Dictionary, res: Resource) -> void:
 	inst.set_meta("accuracy","Authored actual recreation candidate; dimensional verification pending")
 	# World-space glTF already in Godot X east, Y up, Z south.
 	add_child(inst)
+	if id=="velocity_station" and row.get("asset_sha256")==VELOCITY_STATION_VISUAL_SHA:
+		# In APK the original source GLB is an imported scene; raw source hash is checked on host.
+		if not FileAccess.file_exists(str(row.path)) or FileAccess.get_sha256(str(row.path))==VELOCITY_STATION_VISUAL_SHA:
+			if VELOCITY_TUNNEL_VISUAL.apply(inst):print("VELOCITY_TUNNEL_VISUAL_READY scoped exterior/fascia override, source/collider untouched")
+	if id=="paving":
+		_apply_buff_concrete_finish(inst)
 	var distance:=clampf(float(row.get("visibility_end_m",240.0)),80.0,450.0)
 	var n:=0
 	if row.get("batch_kind")=="static_vegetation":
@@ -258,3 +266,23 @@ func validate_each_model_for_test() -> Dictionary:
 		await get_tree().process_frame
 	assert(model_nodes.is_empty() and mesh_instances==0)
 	return results
+
+# Scope the user-video concrete finish to existing buff poured concrete only.
+func _apply_buff_concrete_finish(inst:Node)->void:
+	var meshes:Array[MeshInstance3D]=[]
+	_collect_meshes(inst,meshes)
+	var shared:Dictionary={}
+	for node:MeshInstance3D in meshes:
+		if node.mesh==null:continue
+		for k:int in range(node.mesh.get_surface_count()):
+			var mat:=node.mesh.surface_get_material(k) as StandardMaterial3D
+			if mat==null or not mat.normal_enabled or mat.normal_texture==null:continue
+			if not "buff" in mat.resource_name.to_lower() or not "concrete" in mat.resource_name.to_lower():continue
+			if absf(mat.normal_scale-.37)>.001:continue
+			var key:=mat.get_instance_id()
+			if not shared.has(key):
+				var finish:=mat.duplicate() as StandardMaterial3D
+				finish.normal_scale=.25
+				shared[key]=finish
+			node.set_surface_override_material(k,shared[key])
+	if not shared.is_empty():print("VIDEO_CONCRETE_FINISH_READY buff paving normal .25, source geometry unchanged")

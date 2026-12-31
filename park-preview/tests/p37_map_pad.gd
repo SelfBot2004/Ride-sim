@@ -8,9 +8,11 @@ func _initialize()->void:call_deferred("_run")
 func motion(axis:JoyAxis,value:float,device:int=0)->void:
 	var e:=InputEventJoypadMotion.new();e.device=device;e.axis=axis;e.axis_value=value
 	Input.parse_input_event(e)
+	Input.flush_buffered_events()
 func press(index:JoyButton,down:bool=true)->void:
 	var e:=InputEventJoypadButton.new();e.device=0;e.button_index=index;e.pressed=down
 	Input.parse_input_event(e)
+	Input.flush_buffered_events()
 func frames(n:int)->void:
 	for i in range(n):await physics_frame
 func tap(index:JoyButton)->void:
@@ -40,11 +42,13 @@ func _run()->void:
 	var pan:float=m.canvas.centre.distance_to(before)
 	ck(pan>10 and m.canvas.centre.x>before.x,"left stick browses zoomed map east")
 	ck(p.global_position.distance_to(player_at)<.05,"map pan does not move player")
-	motion(JOY_AXIS_LEFT_X,0);await frames(2)
+	motion(JOY_AXIS_LEFT_X,0);await process_frame;await frames(2)
+	ck(p.gamepad.left.is_zero_approx() and p.gamepad.move_axis().is_zero_approx(),"neutral event actually delivered to production pad")
 	var still:Vector2=m.canvas.centre
 	await frames(20)
 	ck(m.canvas.centre.distance_to(still)<.001,"neutral pan remains idle")
-	motion(JOY_AXIS_LEFT_X,-.08);await frames(20)
+	motion(JOY_AXIS_LEFT_X,-.08);await process_frame;await frames(20)
+	ck(absf(p.gamepad.left.x+.08)<.00001 and absf(p.gamepad.left.y)<.00001 and p.gamepad.move_axis().is_zero_approx(),"small event delivered and production deadzone produces zero")
 	ck(m.canvas.centre.distance_to(still)<.001,"map neutral deadzone no drift")
 	motion(JOY_AXIS_LEFT_X,0)
 	motion(JOY_AXIS_RIGHT_X,1.0);await frames(130)

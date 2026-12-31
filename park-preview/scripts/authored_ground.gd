@@ -37,11 +37,15 @@ static func create_material()->Material:
 			if t==null or t.get_width()!=2048 or t.get_height()!=2048:return fallback()
 			out.set_shader_parameter(slot+"_"+kind,t)
 	_attach_arrival(out,m,g)
+	_attach_arrival_markings(out,m,g)
 	_attach_mapped_grass(out,m,g)
 	_attach_zoo_rhino_grass(out,m,g)
 	_attach_zoo_addax_grass(out,m,g)
 	_attach_pterodactyl_paving(out,m,g)
 	_attach_swoosh_paving(out,m,g)
+	_attach_velocity_surfaces(out,b,m,g)
+	_attach_broad_paths(out)
+	_attach_p49_east_walk(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -68,6 +72,32 @@ static func _attach_arrival(out: ShaderMaterial, base: Dictionary, terrain: Dict
 	out.set_shader_parameter("arrival_span",Vector2(float(hi[0])-float(lo[0]),float(hi[1])-float(lo[1])))
 	out.set_shader_parameter("arrival_asphalt_enabled",true)
 	print("ARRIVAL_ASPHALT_READY ",candidate.get("corrected_area_m2")," m2 mapped material class, no geometry change")
+
+# 2023 georeferenced aerial parking stripe reconstruction, optional visual mask only.
+# Shares arrival sampler, retaining original asphalt texels exactly and no extra texture units.
+static func _attach_arrival_markings(out:ShaderMaterial,base:Dictionary,terrain:Dictionary)->void:
+	if out.get_shader_parameter("arrival_asphalt_enabled")!=true:return
+	var mp:=DIR+"arrival_markings_meta.json"
+	var bp:=DIR+"arrival_markings_atlas.bin"
+	if not FileAccess.file_exists(mp) or not FileAccess.file_exists(bp):return
+	if FileAccess.get_sha256(mp)!="423045c912f6942e924934b5ca624c1400922b85595e992ecaa32508e9466674" or FileAccess.get_sha256(bp)!="b210ffe62d171dd2e0d3bda2ac1a7dfe38d3b3dc2d6a92e50e459c821482c5b3":return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary or c.get("schema")!=1 or c.get("osm_id")!="way/188998168":return
+	if c.get("base_mask_sha256")!=base.get("mask_sha256") or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return
+	if c.get("height_geometry_changed")!=false or c.get("collision_changed")!=false or c.get("paving_geometry_changed")!=false:return
+	if c.get("atlas_width")!=1014 or c.get("atlas_depth")!=1418 or c.get("paint_spacing_m")!=0.125 or c.get("min_corner_xz")!=[-68.0,145.5] or c.get("max_corner_xz")!=[33.0,322.5]:return
+	var source:=FileAccess.get_file_as_bytes(DIR+"arrival_asphalt_mask.bin")
+	if source.size()!=202*354 or FileAccess.get_sha256(DIR+"arrival_asphalt_mask.bin")!="4835e57c46f8211ba92a7ab2e1f5afdeabed66e00b4aa3a370960c3e58e0e469":return
+	var raw:=FileAccess.get_file_as_bytes(bp)
+	if raw.size()!=1014*1418:return
+	# Validate original slot and gutters at runtime before replacing old sampler.
+	for y:int in 356:
+		for x:int in 204:
+			if raw[y*1014+x]!=source[clampi(y-1,0,353)*202+clampi(x-1,0,201)]:return
+	var tex:=ImageTexture.create_from_image(Image.create_from_data(1014,1418,false,Image.FORMAT_R8,raw))
+	out.set_shader_parameter("arrival_asphalt_mask",tex)
+	out.set_shader_parameter("arrival_markings_atlas_enabled",true)
+	print("ARRIVAL_MARKINGS_READY ",c.get("segments")," visual source-fit and partially occluded paint segments, no geometry change")
 
 
 static func _attach_mapped_grass(out: ShaderMaterial, base: Dictionary, terrain: Dictionary) -> void:
@@ -172,3 +202,158 @@ static func _attach_zoo_addax_grass(out:ShaderMaterial,base:Dictionary,terrain:D
 	out.set_shader_parameter("zoo_addax_grass_size",Vector2(20.0,33.0))
 	out.set_shader_parameter("zoo_addax_grass_enabled",true)
 	print("ZOO_ADDAX_GRASS_READY ",c.get("admitted_cells")," source-backed visual-only grassland cells")
+
+# Source-evidenced Velocity visual materials. The immutable source mask and colliders
+# remain on disk byte-exact. Use the same terrain shader and sampler count.
+static func _attach_velocity_surfaces(out:ShaderMaterial,base_raw:PackedByteArray,base:Dictionary,terrain:Dictionary)->void:
+	var mp:=DIR+"velocity_surfaces_meta.json"
+	if not FileAccess.file_exists(mp) or FileAccess.get_sha256(mp)!="2758d55b7f9cda00625c9c7cce55c1887cc2fc9be547efd276c21cfbc3660dbd":return
+	var c:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not c is Dictionary or c.get("schema")!=1:return
+	if c.get("base_mask_sha256")!=base.get("mask_sha256") or c.get("terrain_sha256")!=terrain.get("data_sha256") or c.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return
+	if c.get("collision_changed")!=false or c.get("height_geometry_changed")!=false:return
+	for path:String in c.pins:
+		var res_path:="res://"+path
+		if not FileAccess.file_exists(res_path) or FileAccess.get_sha256(res_path)!=c.pins[path]:return
+	var derived:=base_raw.duplicate()
+	var changes:=0
+	var validated:Dictionary={}
+	for id:String in ["velocity_gravel","velocity_grass","velocity_north_link"]:
+		var spec:Dictionary=c.masks[id]
+		var p:=DIR+id+"_mask.bin"
+		if not FileAccess.file_exists(p) or FileAccess.get_sha256(p)!=spec.sha256:return
+		var raw:=FileAccess.get_file_as_bytes(p)
+		var w:=int(spec.width);var h:=int(spec.depth)
+		if raw.size()!=w*h:return
+		var n:=0
+		for q:int in raw:
+			if q>0:n+=1
+		if n!=int(spec.admitted_nonzero):return
+		validated[id]=raw
+		if id=="velocity_north_link":continue
+		if spec.spacing_m!=1:return
+		var x0:=int(spec.min_xz[0])+400;var z0:=int(spec.min_xz[1])+392
+		for j:int in range(h):
+			for i:int in range(w):
+				var value:=int(raw[j*w+i])
+				if value==0:continue
+				if value!=255:return
+				var x:=x0+i;var z:=z0+j
+				if x<2 or x>958 or z<2 or z>990:return
+				# Agent's source validation includes two-node zero apron on original mask.
+				for zz:int in range(z-2,z+3):
+					for xx:int in range(x-2,x+3):
+						var k:=(zz*961+xx)*4
+						if base_raw[k]!=0 or base_raw[k+1]!=0 or base_raw[k+2]!=0:return
+				var k:=(z*961+x)*4
+				if derived[k]!=0 or derived[k+1]!=0 or derived[k+2]!=0:return
+				derived[k+1]=255 if id=="velocity_gravel" else 0
+				derived[k+2]=255
+				changes+=1
+	if changes!=914:return
+	var north:PackedByteArray=validated["velocity_north_link"]
+	if north.size()!=2240:return
+	# 56x56 existing Swoosh +40x56 Velocity north. Existing shader sampler retained.
+	var atlas:=PackedByteArray();atlas.resize(96*56);atlas.fill(0)
+	if bool(out.get_shader_parameter("swoosh_paving_enabled")):
+		var old_path:=DIR+"swoosh_paving_mask.bin"
+		if FileAccess.get_sha256(old_path)!="5466c6657e1f2ef8d089a13aceedf88af961c218728d98cd2319a8125b03094a":return
+		var old:=FileAccess.get_file_as_bytes(old_path)
+		if old.size()!=3136:return
+		for y:int in range(56):
+			for x:int in range(56):atlas[y*96+x]=old[y*56+x]
+	for y:int in range(56):
+		for x:int in range(40):atlas[y*96+56+x]=north[y*40+x]
+	out.set_shader_parameter("evidence_mask",ImageTexture.create_from_image(Image.create_from_data(961,993,false,Image.FORMAT_RGBA8,derived)))
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(96,56,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_surface_atlas_enabled",true)
+	out.set_shader_parameter("velocity_north_enabled",true)
+	print("VELOCITY_SURFACE_VISUAL_READY 694 gravel nodes + 220 grass nodes + 364 north link mask samples; no geometry/collision/route change")
+
+# Reuse the existing sampler; exact original atlas data remains top-left.
+static func _attach_broad_paths(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("velocity_surface_atlas_enabled")!=true:return
+	var mp:=DIR+"broad_paths_meta.json"
+	if FileAccess.get_sha256(mp)!="464153bf3ba4569e677627d6581ea3dc94bbc536dd1600afa737576cfd5a3056":return
+	var m:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	for path:String in m.pins:
+		if FileAccess.get_sha256("res://"+path)!=m.pins[path]:return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=96 or src.get_height()!=56:return
+	var old:=src.get_image().get_data()
+	var atlas:=PackedByteArray();atlas.resize(124*120);atlas.fill(0)
+	for y:int in range(56):
+		for x:int in range(96):atlas[y*124+x]=old[y*96+x]
+	var offsets:Dictionary={"navigator_apron":0,"velocity_east_plaza":28,"inner_plaza":56}
+	for name:String in offsets:
+		var spec:Dictionary=m.masks[name]
+		var file:=DIR+name+"_mask.bin"
+		if FileAccess.get_sha256(file)!=spec.sha256:return
+		var raw:=FileAccess.get_file_as_bytes(file)
+		var w:=int(spec.width);var h:=int(spec.depth)
+		if raw.size()!=w*h:return
+		var n:=0
+		for y:int in range(h):
+			for x:int in range(w):
+				var v:=raw[y*w+x]
+				if v>0:n+=1
+				atlas[(y+56)*124+int(offsets[name])+x]=v
+		if n!=int(spec.admitted_nonzero):return
+	# Source-observed mulched ornamental bed, existing free atlas slot.
+	var bed_path:=DIR+"ornamental_bed_mask.bin"
+	if FileAccess.get_sha256(bed_path)=="b477e476842246afb62feaae132724469e0420197d00a07183cea85f482aed7b":
+		var bed:=FileAccess.get_file_as_bytes(bed_path)
+		if bed.size()==630:
+			for y:int in range(18):
+				for x:int in range(35):atlas[(78+y)*124+56+x]=bed[y*35+x]
+			out.set_shader_parameter("ornamental_bed_enabled",true)
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,120,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,120))
+	out.set_shader_parameter("broad_paths_enabled",true)
+	print("BROAD_PATHS_READY 627.87 m2 weighted source-traced hardstanding; visual only")
+
+
+# P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
+const P49_PROMENADE_META_SHA="1bb37d0713c44002218c990e56cf8da5f9cf1be75ecc0d55233c6787e3bf017e"
+static func _p49_sha(b:PackedByteArray)->String:
+	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
+	return c.finish().hex_encode()
+static func _p49_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*120 or _p49_sha(old)!="30dd75fbcdd662a563f442ff5adbdd602f7347b524f8cd904a0aade502a832c2":return PackedByteArray()
+	if raw.size()!=62*57 or _p49_sha(raw)!="76e439dfc1f0c3ea90969ab17c99cfd2075d5c430c3e1175875a50583cf5f783":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*177)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(57):
+		for x:int in range(62):atlas[(120+y)*124+x]=raw[y*62+x]
+	if _p49_sha(atlas)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
+	return atlas
+static func _p49_models_match(rows:Array,pins:Dictionary)->bool:
+	var found:Dictionary={}
+	for row:Variant in rows:
+		if not row is Dictionary:continue
+		var id:=str(row.get("id",""))
+		if not pins.has(id):continue
+		if found.has(id) or row.get("kind")!="authored_actual_recreation" or row.get("asset_sha256")!=pins[id] or row.get("path")!="res://actual_assets/"+id+".glb":return false
+		var path:=str(row.path)
+		if FileAccess.file_exists(path) and FileAccess.get_sha256(path)!=pins[id]:return false
+		found[id]=true
+	return found.size()==pins.size()
+static func _attach_p49_east_walk(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("broad_paths_enabled")!=true:return
+	var mp:=DIR+"p49_sik_promenade_meta.json"
+	if FileAccess.get_sha256(mp)!=P49_PROMENADE_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=120:return
+	var old:=src.get_image().get_data();var raw:=FileAccess.get_file_as_bytes(DIR+"p49_sik_promenade_mask.bin")
+	var atlas:=_p49_atlas_candidate(old,raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,177,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,177))
+	out.set_shader_parameter("p49_promenade_enabled",true)
+	print("P49_SIK_PROMENADE_READY 311.9304 m2 source-supported hardstanding appearance; no geometry/collision/route change")

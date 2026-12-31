@@ -11,6 +11,6 @@ func run()->void:
    if mi.name.begins_with("P27 Velocity booth open leaf crown visual estimate"):
     crown+=ids.size()/3
     assert(mi.mesh.surface_get_material(k).resource_name=="Grey painted structural steel")
- assert(items.size()==21 and surfaces==84 and total==486277 and crown==2952)
+ assert(items.size()==21 and surfaces==87 and total==497745 and crown==2952)
  print("P27_VELOCITY_CROWN_PASS ",total," triangles ",surfaces," surfaces ",crown," decorative open leaf crown triangles")
  quit()

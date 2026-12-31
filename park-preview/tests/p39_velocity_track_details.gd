@@ -8,9 +8,11 @@ func _run()->void:
  for r:Dictionary in d.models:
   if r.id=="velocity_track":trackrow=r
   if r.id=="velocity_station":stationrow=r
- assert(trackrow.asset_sha256=="f4427b16ce1cc121beea85f6380975063d0f698dac1456d3a487ee03762179cf")
- assert(stationrow.asset_sha256=="63b6762c6d9fd90f1b9650dc0b3e2ec3d1818491516d393e8d2bfad7962aec1c")
- assert(trackrow.metrics.triangles==398540 and trackrow.metrics.mesh_instances==1 and trackrow.metrics.animations==0)
+ assert(trackrow.asset_sha256=="2df43f5cc21913e3193eb3a28b7d7991de6cd2fa496841d81a72cb4dc3055568")
+ assert(stationrow.asset_sha256=="7d67e266ae5f7aaeb1b9e9670ffa2ccab03bc109971929dca99247f28ab22532")
+ assert(trackrow.metrics.triangles==412460 and trackrow.metrics.mesh_instances==1 and trackrow.metrics.animations==0)
+ assert(trackrow.p42_visual_derivative.source_faces_clipped==4080 and trackrow.p42_visual_derivative.net_added_visual_triangles==13728 and not trackrow.p42_visual_derivative.collision_changed)
+ assert(trackrow.p40_visual_derivative.source_triangles_preserved==398540 and trackrow.p40_visual_derivative.added_visual_triangles==144 and not trackrow.p40_visual_derivative.collision_changed)
  assert(trackrow.p39_visual_derivative.source_triangles_preserved==385728 and trackrow.p39_visual_derivative.added_visual_triangles==12812 and not trackrow.p39_visual_derivative.collision_changed)
  var sc:PackedScene=load("res://actual_assets/velocity_track.glb")
  assert(sc!=null)
@@ -36,8 +38,8 @@ func _run()->void:
   if "footing top" in label or "footing side" in label:
    assert(mat is StandardMaterial3D and mat.albedo_texture!=null)
    assert(mat.albedo_texture.get_width()==2048 and mat.albedo_texture.get_height()==2048)
- assert(tri==398540 and m.get_surface_count()==17)
- var requested:Dictionary={"Modern red painted steel":344456,"Grey painted structural steel":23924,"R8 painted concrete panel 2K PBR":1050,"Bike brushed alloy":12600,"return rail crown":128,"footing top":1050,"footing side":2520,"Weathered silver-dark line":5600,"Observed red launch inner surface":1400,"Observed red upper strip":1400,"visible station roller rubber":1920,"visible station roller recessed graphite hub":1248,"visible red station plinth":384,"visible grey tapered housing":288,"aged platform fascia plate":312,"visible silver head accents":260}
+ assert(tri==412460 and m.get_surface_count()==23)
+ var requested:Dictionary={"Modern red painted steel":358944,"Grey painted structural steel":21340,"R8 painted concrete panel 2K PBR":1050,"Bike brushed alloy":12600,"return rail crown":128,"footing top":1050,"footing side":2520,"Weathered silver-dark line":5600,"Observed red launch inner surface":1400,"Observed red upper strip":1400,"visible station roller rubber":1920,"visible station roller recessed graphite hub":1248,"visible red station plinth":384,"visible grey tapered housing":288,"aged platform fascia plate":312,"visible silver head accents":260,"Velocity support flange red upper and silver lower visual finish":1824,"P40 plaque backing charcoal":20,"P40 original source-relative plaque art":4,"P41 photographed bright silver appearance":120,"Velocity observed blank charcoal exterior casing":36,"Velocity blank dark face appearance":12}
  for prefix:String in requested:
   var count:=0
   for label:String in totals:
@@ -45,6 +47,6 @@ func _run()->void:
   assert(count==requested[prefix],prefix+" actual imported triangles "+str(count))
  assert(bounds.position.distance_to(Vector3(-193.624222,-.469,-27.370226))<.001)
  assert(bounds.end.distance_to(Vector3(8.886410,16.650141,15.173906))<.001)
- print("P39_VELOCITY_TRACK_DETAILS_PASS ",tri," triangles, ",m.get_surface_count()," surfaces, 16 material groups; no collision object")
+ print("P39_VELOCITY_TRACK_DETAILS_PASS ",tri," triangles, ",m.get_surface_count()," surfaces, 22 material groups; no collision object")
  inst.queue_free()
  quit()

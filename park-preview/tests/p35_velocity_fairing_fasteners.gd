@@ -26,6 +26,6 @@ func run()->void:
     assert(count>=5)
    var white=im.get_pixel(100,100);assert(white.r>.94 and white.g>.94 and white.b>.94)
    coaches+=1
- assert(meshes.size()==15 and surfaces==254 and tris==611420 and coaches==8)
+ assert(meshes.size()==15 and surfaces==278 and tris==611420 and coaches==8)
  print("P35_VELOCITY_FAIRING_FASTENERS_PASS ",tris," triangles ",surfaces," surfaces ",coaches," coaches, four atlas marks each, old roughness preserved")
  quit()

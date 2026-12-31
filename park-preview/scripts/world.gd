@@ -62,6 +62,10 @@ func _ready() -> void:
 	player.set_script(player_script)
 	player.position = spawn
 	add_child(player)
+	var previews:=Node3D.new()
+	previews.name="ApproximateScenery"
+	previews.set_script(preload("res://scripts/scenic_preview_models.gd"))
+	add_child(previews)
 	visit_session=Node.new()
 	visit_session.name="VisitSession"
 	visit_session.set_script(preload("res://scripts/visit_session.gd"))

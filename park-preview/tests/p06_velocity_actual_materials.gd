@@ -51,7 +51,7 @@ func _run()->void:
 	var a:Dictionary={"meshes":0,"triangles":0,"surfaces":0,"rough_surfaces":0,"p35_rough_surfaces":0,"p06_named_rough_surfaces":0,"glass_surfaces":0,"bounds_valid":false}
 	var b:=a.duplicate()
 	walk(new,b)
-	assert(b.triangles==611420 and b.meshes==15 and b.surfaces==254)
+	assert(b.triangles==611420 and b.meshes==15 and b.surfaces==278)
 	assert(b.rough_surfaces==32 and b.p06_named_rough_surfaces==24 and b.p35_rough_surfaces==8 and b.glass_surfaces==8)
 	assert(b.bounds.position.distance_to(Vector3(-13.525160,2.536478,-2.180139))<.001 and b.bounds.end.distance_to(Vector3(3.422050,4.178655,1.431975))<.001)
 	print("P06 PASS ",b)

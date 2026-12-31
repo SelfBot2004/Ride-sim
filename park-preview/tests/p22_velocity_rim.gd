@@ -4,7 +4,7 @@ func _initialize()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  for record:Dictionary in manifest.models:
   if record.id=="velocity_train":row=record
- assert(row.asset_sha256=="ff5ec2a68d81956aab5ac25a31cb513d394940e29e8092f7aca8c3d68b1f3e9e")
+ assert(row.asset_sha256=="7ac0c35f9e3eeda5870d3ff6eb0e10712565dff2284bdc8e1dc00ea19a5caf9a")
  var n:Node=(load("res://actual_assets/velocity_train.glb") as PackedScene).instantiate();assert(n!=null);root.add_child(n)
  var meshes=n.find_children("*","MeshInstance3D",true,false)
  if n is MeshInstance3D:meshes.push_back(n)
@@ -32,6 +32,6 @@ func _initialize()->void:
     if istray:tray+=1
    assert(red==({16:0,17:1536,18:0,19:804}[k]))
    if k==19:assert(tray==80);coaches+=1
- assert(meshes.size()==15 and surfaces==254 and tris==611420 and coaches==8)
+ assert(meshes.size()==15 and surfaces==278 and tris==611420 and coaches==8)
  print("P22_VELOCITY_RIM_PASS ",tris," triangles; ",coaches," coaches; red ring and subdued visual dimples, all tray marks neutral")
  quit()

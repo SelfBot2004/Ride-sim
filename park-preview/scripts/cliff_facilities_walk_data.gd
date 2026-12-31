@@ -1,7 +1,7 @@
 extends RefCounted
 ## Connected facilities-side branch from Cliff-east. Original authored source support, game only.
 const PATH:="res://data/cliff_facilities_walk.json"
-const SHA:="b9c201899c3ecc4a2b611b299f4ae5e4cb2beea465e0495cfb019875c6c0a9c9"
+const SHA:="f2d34e833f0e916d379928e1357a44e5b1cdee5da6b661b43f8d11e4eafe4fff"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
 const POINT_COUNT:=357

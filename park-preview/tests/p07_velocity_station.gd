@@ -55,7 +55,7 @@ func _run()->void:
 	var a={"meshes":0,"triangles":0,"surfaces":0,"textured_surfaces":0,"top_triangles":0,"glass":0,"opaque_original":0,"bounds_valid":false}
 	var b:=a.duplicate()
 	walk(new,b)
-	assert(b.meshes==21 and b.triangles==486277 and b.surfaces==84)
+	assert(b.meshes==21 and b.triangles==497745 and b.surfaces==87)
 	assert(b.textured_surfaces==4 and b.top_triangles==500 and b.glass==4)
 	print("P07 PASS ",a," => ",b)
 	quit()

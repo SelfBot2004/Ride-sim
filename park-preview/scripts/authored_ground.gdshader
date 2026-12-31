@@ -6,6 +6,8 @@ uniform vec2 mask_min = vec2(-400.0,-392.0);
 uniform vec2 mask_size = vec2(961.0,993.0);
 // Optional P05 exact mapped asphalt footprint; no physical surface geometry.
 uniform bool arrival_asphalt_enabled = false;
+// Optional 2023 aerial-derived carpark paint. Shares original arrival sampler.
+uniform bool arrival_markings_atlas_enabled = false;
 uniform sampler2D arrival_asphalt_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec2 arrival_min = vec2(0.0);
 uniform vec2 arrival_span = vec2(1.0);
@@ -31,6 +33,13 @@ uniform vec2 pterodactyl_min = vec2(80.0,78.0);
 uniform vec2 pterodactyl_span = vec2(32.0);
 // Optional P21 Swoosh Air photo-backed warm hardstanding class, exact mapped fenced footprint.
 uniform bool swoosh_paving_enabled = false;
+// P41 shares existing Swoosh sampler to avoid exceeding mobile texture units.
+uniform bool velocity_surface_atlas_enabled = false;
+uniform bool velocity_north_enabled = false;
+uniform bool broad_paths_enabled = false;
+uniform bool p49_promenade_enabled = false;
+uniform bool ornamental_bed_enabled = false;
+uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
 uniform sampler2D grass_color : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D grass_rough : filter_linear_mipmap,repeat_enable;
@@ -99,14 +108,49 @@ void fragment(){
 	float swoosh_weight=0.0;
 	vec2 swoosh_uv=(world_xz-vec2(91.0,6.0))/vec2(14.0,14.0);
 	if(swoosh_paving_enabled && all(greaterThanEqual(swoosh_uv,vec2(0.0))) && all(lessThan(swoosh_uv,vec2(1.0)))) {
-		swoosh_weight=texture(swoosh_paving_mask,swoosh_uv).r;
+		vec2 swoosh_sample=velocity_surface_atlas_enabled?swoosh_uv*vec2(56.0)/velocity_atlas_size:swoosh_uv;
+		swoosh_weight=texture(swoosh_paving_mask,swoosh_sample).r;
 		mask=mix(mask,vec3(1.0,0.0,1.0),swoosh_weight);
+	}
+	vec2 velocity_north_uv=(world_xz-vec2(-49.0,-32.0))/vec2(10.0,14.0);
+	if(velocity_north_enabled && all(greaterThanEqual(velocity_north_uv,vec2(0.0))) && all(lessThan(velocity_north_uv,vec2(1.0)))) {
+		float north_weight=texture(swoosh_paving_mask,(vec2(56.0,0.0)+velocity_north_uv*vec2(40.0,56.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),north_weight);
+	}
+	if(broad_paths_enabled) {
+		vec2 navigator_apron_uv=(world_xz-vec2(-58.0,-53.0))/vec2(14.0,26.0);
+		if(all(greaterThanEqual(navigator_apron_uv,vec2(0.0))) && all(lessThan(navigator_apron_uv,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(0.0,56.0)+navigator_apron_uv*vec2(28.0,52.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
+		vec2 velocity_east_plaza_uv=(world_xz-vec2(5.0,-17.0))/vec2(13.0,32.0);
+		if(all(greaterThanEqual(velocity_east_plaza_uv,vec2(0.0))) && all(lessThan(velocity_east_plaza_uv,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(28.0,56.0)+velocity_east_plaza_uv*vec2(26.0,64.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
+		vec2 inner_plaza_uv=(world_xz-vec2(-43.0,44.0))/vec2(34.0,11.0);
+		if(all(greaterThanEqual(inner_plaza_uv,vec2(0.0))) && all(lessThan(inner_plaza_uv,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(56.0,56.0)+inner_plaza_uv*vec2(68.0,22.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
+	}
+	vec2 p49_uv=(world_xz-vec2(-13.0,15.0))/vec2(31.0,28.5);
+	if(p49_promenade_enabled && all(greaterThanEqual(p49_uv,vec2(0.0))) && all(lessThan(p49_uv,vec2(1.0)))) {
+		float p49_weight=texture(swoosh_paving_mask,(vec2(0.0,120.0)+p49_uv*vec2(62.0,57.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),p49_weight);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
 	float asphalt_weight=0.0;
+	float parking_paint_weight=0.0;
 	if(arrival_asphalt_enabled && all(greaterThanEqual(arrival_uv,vec2(0.0))) && all(lessThanEqual(arrival_uv,vec2(1.0)))) {
-		asphalt_weight=texture(arrival_asphalt_mask,arrival_uv).r;
+		if(arrival_markings_atlas_enabled) {
+			// Exact old 202×354 R8 mask in atlas slot, replicated gutters keep original filter.
+			asphalt_weight=texture(arrival_asphalt_mask,(vec2(1.0)+arrival_uv*vec2(202.0,354.0))/vec2(1014.0,1418.0)).r;
+			parking_paint_weight=texture(arrival_asphalt_mask,(vec2(205.0,1.0)+arrival_uv*vec2(808.0,1416.0))/vec2(1014.0,1418.0)).r;
+		} else {
+			asphalt_weight=texture(arrival_asphalt_mask,arrival_uv).r;
+		}
 	}
 	// Native source color remains at all ranges; fade microscopic normals and use
 	// measured source roughness averages in far terrain to reduce fragment sampling.
@@ -148,9 +192,10 @@ void fragment(){
 			vec2 a=uv/3.4;
 			// Visual approximation of warm, darker weathered hardstanding.
 			vec3 paved_tint=mix(vec3(3.35,3.14,2.80),vec3(1.84,1.38,1.03),swoosh_weight);
-			mixed += wp*sat_color(textureGrad(paving_color,a,ux/3.4,uy/3.4).rgb,0.78,paved_tint);
-			float r=0.7284004;vec3 n=vec3(0.0,0.0,1.0);
-			if(detail_weight>0.001){r=mix(r,textureGrad(paving_rough,a,ux/3.4,uy/3.4).r,detail_weight);n=mix(n,tangent_normal(textureGrad(paving_normal,a,ux/3.4,uy/3.4).rgb,0.37),detail_weight);}
+			vec3 pc=mix(vec3(0.12477,0.11697,0.10702),textureGrad(paving_color,a,ux/3.4,uy/3.4).rgb,0.65);
+			mixed += wp*sat_color(pc,0.78,paved_tint);
+			float r=0.75346026;vec3 n=vec3(0.0,0.0,1.0);
+			if(detail_weight>0.001){r=mix(r,mix(textureGrad(paving_rough,a,ux/3.4,uy/3.4).r,0.80,0.35),detail_weight);n=mix(n,tangent_normal(textureGrad(paving_normal,a,ux/3.4,uy/3.4).rgb,0.25),detail_weight);}
 			rr += wp*r;nn += wp*n;
 		}
 		float n0=noise2(coord*0.075)*0.67+noise2(coord*0.15)*0.33;
@@ -186,6 +231,22 @@ void fragment(){
 		col=mix(col,asphalt_col,asphalt_weight);
 		roughness=mix(roughness,0.94,asphalt_weight);
 		normal_map=normalize(mix(normal_map,asphalt_n,asphalt_weight));
+	}
+	// Weathered narrow paint on existing asphalt; no actual claim about current bay count or access.
+	if(parking_paint_weight>0.001 && asphalt_weight>0.001) {
+		float paint=parking_paint_weight*asphalt_weight*(1.0-smoothstep(0.25,0.85,asphalt_pixel));
+		float wear=mix(0.75,1.0,noise2(asphalt_meter*7.0));
+		col=mix(col,vec3(0.48,0.46,0.40),clamp(paint*wear,0.0,1.0));
+		roughness=mix(roughness,0.89,paint);
+	}
+	if(ornamental_bed_enabled) {
+		vec2 bed_uv=(world_xz-vec2(-74.5,-26.5))/vec2(35.0,18.0);
+		if(all(greaterThanEqual(bed_uv,vec2(0.0))) && all(lessThan(bed_uv,vec2(1.0)))) {
+			float bed=texture(swoosh_paving_mask,(vec2(56.0,78.0)+bed_uv*vec2(35.0,18.0))/velocity_atlas_size).r;
+			float mottled=noise2(world_xz*vec2(19.0,11.0));
+			col=mix(col,mix(vec3(.065,.034,.020),vec3(.17,.095,.055),mottled),bed);
+			roughness=mix(roughness,.96,bed);
+		}
 	}
 	ALBEDO=col;ROUGHNESS=roughness;NORMAL_MAP=normal_map*0.5+0.5;NORMAL_MAP_DEPTH=1.0;METALLIC=0.0;
 }
