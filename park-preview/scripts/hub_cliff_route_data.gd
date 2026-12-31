@@ -1,7 +1,7 @@
 extends RefCounted
 ## P24 proven actual game route. Every source geometry pin is fail-closed.
 const PATH:="res://data/hub_cliff_walk.json"
-const SHA:="1ec5029a361df9b841c4e2c8bf8a707a5425604f8d7079e5e68bc0d02bf8f947"
+const SHA:="60eee11141277872246860cf3fdd835483765733388c8c31af493b7e249c763c"
 const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
 const LENGTH_M:=140.74498141516713
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]

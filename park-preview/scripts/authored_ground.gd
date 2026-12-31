@@ -317,7 +317,7 @@ static func _attach_broad_paths(out:ShaderMaterial)->void:
 
 
 # P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
-const P49_PROMENADE_META_SHA="64bf3bac4281f561529a4e2787ac59713fcfbdaac6ec16449ad4744c85a3dd42"
+const P49_PROMENADE_META_SHA="44d5adf7e7584a770a7343556a0d38641e61d9dfebb2baf8e3d52b69a435a922"
 static func _p49_sha(b:PackedByteArray)->String:
 	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
 	return c.finish().hex_encode()
@@ -363,7 +363,7 @@ static func _attach_p49_east_walk(out:ShaderMaterial)->void:
 
 
 # Separate exact source-backed Navigator south / Velocity north forecourt.
-const P50_FORECOURT_META_SHA="c290f817b43ce80f307353eb42f1e1e882159e09c96ded2216f795dbcc233dda"
+const P50_FORECOURT_META_SHA="df5ca60f4434afddbe8c6d679960888bb7513d324fb9d59097ca3af55074af35"
 static func _p50_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*177 or _p49_sha(old)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
 	if raw.size()!=103*34 or _p49_sha(raw)!="5593ac5b000bbd053d1a995bbf2712d3c6160a7942d8fc0c99df35687dd64c40":return PackedByteArray()
@@ -405,7 +405,7 @@ static func _attach_p50_forecourt(out:ShaderMaterial)->void:
 
 
 # Two small, independently traced source-supported hardstanding gaps (P51).
-const P51_PATHS_META_SHA="da5208d4ca0e3fa2da8dd1ac9c56ade0338768fec45c69df21e39a2f3204f3d1"
+const P51_PATHS_META_SHA="466f727a14e3ffcdace2b07a90b395d6a0d2f3074f71d34cd90f9b6827de7530"
 static func _p51_atlas_candidate(old:PackedByteArray,a:PackedByteArray,b:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*211 or _p49_sha(old)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
 	if a.size()!=17*26 or _p49_sha(a)!="8754f5b7e9bac2acb35d2ec48d53f4ce604bddb891ab9bbb0165dfefc676e9e8":return PackedByteArray()
@@ -449,7 +449,7 @@ static func _attach_p51_path_patches(out:ShaderMaterial)->void:
 
 # P57 west Azur Games public-side visual hardstanding, independent 2021 walk and 2023 georeferenced aerial.
 # Exact old atlas retained; no added mobile sampler, no collision or route changes.
-const P57_WEST_META_SHA="4af22a1866e8268858b4812340a00c69f22c2a76205ae42af8eb92b97d8372e9"
+const P57_WEST_META_SHA="7839fc73d3962d817adf037c8275f610e2ca85db0e1848daba5f062733fd50ab"
 static func _p57_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*237 or _p49_sha(old)!="bc331ab74eb310ec6357f711788ce5206fb0d4056747799a68ade121cc0d3e99":return PackedByteArray()
 	if raw.size()!=42*64 or _p49_sha(raw)!="dc9c8d768285616df4b4ab6cc5f4f23077722f3687bce1138f9ca075261a8d9d":return PackedByteArray()

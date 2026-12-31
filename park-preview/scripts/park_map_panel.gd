@@ -580,7 +580,7 @@ func _attach_saki_lake()->void:
 	var path:="res://data/saki_lake_mesh.json"
 	var meta_path:="res://data/saki_lake_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="f5906d7ae7bf569ec907ad6991946051283fb4ca54b654e21ecd2e634b4bb1c9":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="3a761941417993b5424628bc1c8f196665700dcc40847388653fa27a2d7d4ad3":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=41 or d.get("indices",[]).size()!=123:return
@@ -614,7 +614,7 @@ func _attach_east_pond()->void:
 	var path:="res://data/east_zoo_pond_mesh.json"
 	var meta_path:="res://data/east_zoo_pond_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="df88a90a9d19ae05c9c5d7bf81152e99fff9be3bc4f39219d67606f4b4d00bdc":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="a04e8daa8b4fc43a04dd1b2a96b0e8de3dc54fb03ea91b8d1a73761b9d2175ca":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="a7dc861a032de84886d82961b1acf22d8fc3869c4048e8896f518102d562e050":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=21 or d.get("indices",[]).size()!=57:return
