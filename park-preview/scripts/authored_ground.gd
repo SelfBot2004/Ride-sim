@@ -46,6 +46,8 @@ static func create_material()->Material:
 	_attach_velocity_surfaces(out,b,m,g)
 	_attach_broad_paths(out)
 	_attach_p49_east_walk(out)
+	_attach_p50_forecourt(out)
+	_attach_p51_path_patches(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -314,7 +316,7 @@ static func _attach_broad_paths(out:ShaderMaterial)->void:
 
 
 # P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
-const P49_PROMENADE_META_SHA="1bb37d0713c44002218c990e56cf8da5f9cf1be75ecc0d55233c6787e3bf017e"
+const P49_PROMENADE_META_SHA="200f26231c78671cfbe7757a7c4bd8f98d02a6bbf4bd5105f42552ef57388a5a"
 static func _p49_sha(b:PackedByteArray)->String:
 	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
 	return c.finish().hex_encode()
@@ -357,3 +359,89 @@ static func _attach_p49_east_walk(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,177))
 	out.set_shader_parameter("p49_promenade_enabled",true)
 	print("P49_SIK_PROMENADE_READY 311.9304 m2 source-supported hardstanding appearance; no geometry/collision/route change")
+
+
+# Separate exact source-backed Navigator south / Velocity north forecourt.
+const P50_FORECOURT_META_SHA="49e738d13ebf18747ba1a80f0201868793a87646bd3abe86a72290337498e2f8"
+static func _p50_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*177 or _p49_sha(old)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
+	if raw.size()!=103*34 or _p49_sha(raw)!="5593ac5b000bbd053d1a995bbf2712d3c6160a7942d8fc0c99df35687dd64c40":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*211)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(34):
+		for x:int in range(103):atlas[(177+y)*124+x]=raw[y*103+x]
+	if _p49_sha(atlas)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
+	return atlas
+static func _p50_preview_match(rows:Array,pin:Dictionary)->bool:
+	var found:=false
+	for row:Variant in rows:
+		if not row is Dictionary or row.get("id")!=pin.id:continue
+		if found or row.get("path")!=pin.path or row.get("sha256")!=pin.sha256 or row.get("status")!="approximate_visual_only" or row.get("collision")!=false or row.get("ride_admitted")!=false:return false
+		if FileAccess.file_exists(pin.path) and FileAccess.get_sha256(pin.path)!=pin.sha256:return false
+		found=true
+	return found
+static func _attach_p50_forecourt(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p49_promenade_enabled")!=true:return
+	var mp:=DIR+"p50_velocity_navigator_forecourt_meta.json"
+	if FileAccess.get_sha256(mp)!=P50_FORECOURT_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p50_preview_match(previews.models,meta.preview_pin):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=177:return
+	var old:=src.get_image().get_data();var raw:=FileAccess.get_file_as_bytes(DIR+"p50_velocity_navigator_forecourt_mask.bin")
+	var atlas:=_p50_atlas_candidate(old,raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,211,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,211))
+	out.set_shader_parameter("p50_forecourt_enabled",true)
+	print("P50_FORECOURT_READY 247.3716 m2 source-supported hardstanding appearance; no geometry/collision/route change")
+
+
+# Two small, independently traced source-supported hardstanding gaps (P51).
+const P51_PATHS_META_SHA="c1eab4a106dd7b40fa1bf8adbc8ac56585a2c4c24ed7d29c1644a4cef73fade0"
+static func _p51_atlas_candidate(old:PackedByteArray,a:PackedByteArray,b:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*211 or _p49_sha(old)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
+	if a.size()!=17*26 or _p49_sha(a)!="8754f5b7e9bac2acb35d2ec48d53f4ce604bddb891ab9bbb0165dfefc676e9e8":return PackedByteArray()
+	if b.size()!=15*24 or _p49_sha(b)!="543309f7b71ebe15e8a38e9444f250d929e76c1acfd0ced5afd7cf8293c0e204":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*237)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(26):
+		for x:int in range(17):atlas[(211+y)*124+x]=a[y*17+x]
+	for y:int in range(24):
+		for x:int in range(15):atlas[(211+y)*124+17+x]=b[y*15+x]
+	if _p49_sha(atlas)!="bc331ab74eb310ec6357f711788ce5206fb0d4056747799a68ade121cc0d3e99":return PackedByteArray()
+	return atlas
+static func _p51_previews_disjoint(rows:Array,boxes:Array)->bool:
+	for r:Variant in rows:
+		if not r is Dictionary or not r.get("bounds_xz") is Array or r.bounds_xz.size()!=4:return false
+		var z:Array=r.bounds_xz
+		for b:Array in boxes:
+			if z[0]<b[2] and z[2]>b[0] and z[1]<b[3] and z[3]>b[1]:return false
+	return true
+static func _attach_p51_path_patches(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p50_forecourt_enabled")!=true:return
+	var mp:=DIR+"p51_path_patches_meta.json"
+	if FileAccess.get_sha256(mp)!=P51_PATHS_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p50_preview_match(previews.models,meta.preview_pin) or not _p51_previews_disjoint(previews.models,meta.bounds_no_preview_overlap):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=211:return
+	var old:=src.get_image().get_data();var a:=FileAccess.get_file_as_bytes(DIR+"p51_navigator_north_mask.bin");var b:=FileAccess.get_file_as_bytes(DIR+"p51_metropolis_corner_mask.bin")
+	var atlas:=_p51_atlas_candidate(old,a,b)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,237,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,237))
+	out.set_shader_parameter("p51_path_patches_enabled",true)
+	print("P51_PATH_PATCHES_READY 81.72549 m2 source-supported hardstanding appearance; no geometry/collision/route change")

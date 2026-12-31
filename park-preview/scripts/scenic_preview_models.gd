@@ -7,6 +7,7 @@ var rows:Array[Dictionary]=[]
 var loaded:Dictionary={}
 var pending:Dictionary={}
 var resident_counts:Dictionary={}
+var resident_dependencies:Dictionary={}
 var elapsed:=0.0
 func _ready()->void:
  var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
@@ -17,6 +18,8 @@ func _ready()->void:
   var id:=str(row.get("id",""));var p:=str(row.get("path",""));var a:Variant=row.get("bounds_xz")
   if id.is_empty() or seen.has(id) or seen.has(p) or not p.begins_with("res://scenic_previews/") or not p.ends_with(".glb") or ".." in p:continue
   if row.get("status")!="approximate_visual_only" or row.get("collision")!=false or row.get("ride_admitted")!=false or not a is Array or a.size()!=4:continue
+  var dep:Variant=row.get("requires_actual","")
+  if not dep is String or (dep!="" and (row.get("group")!="scenery" or not dep in ["velocity_station","fences","paving"])):continue
   if not ResourceLoader.exists(p,"PackedScene"):continue
   if FileAccess.file_exists(p) and FileAccess.get_sha256(p)!=row.get("sha256"):continue
   var box:=Rect2(float(a[0]),float(a[1]),float(a[2])-float(a[0]),float(a[3])-float(a[1]))
@@ -50,19 +53,37 @@ func residency_report()->Dictionary:
  for id:Variant in loaded:
   if resident_counts.has(id):count+=resident_counts[id]
  return {"available":rows.size(),"loaded":loaded.size(),"pending":not pending.is_empty(),"mesh_instances":count.x,"triangles":count.y}
+# Small source-relative details must never float before/after their actual parent
+# scene. The dependency is a residency guard only; no access or collision changes.
+func dependency_ready(id:String)->bool:
+ if id.is_empty():return true
+ var actual:=get_parent().get_node_or_null("ActualModels")
+ if not is_instance_valid(actual):return false
+ var models:Variant=actual.get("model_nodes")
+ if not models is Dictionary or not models.has(id):return false
+ var parent:Variant=models[id]
+ return is_instance_valid(parent) and parent is Node3D and parent.is_inside_tree() and not parent.is_queued_for_deletion()
+func _forget(id:String)->void:
+ if loaded.has(id):
+  if is_instance_valid(loaded[id]):loaded[id].hide();loaded[id].queue_free()
+  loaded.erase(id)
+ resident_counts.erase(id);resident_dependencies.erase(id)
 func _process(delta:float)->void:
  var player:=get_parent().get_node_or_null("Player") as Node3D
  if player==null:return
  var at:=Vector2(player.global_position.x,player.global_position.z)
+ for id:Variant in resident_dependencies.keys():
+  if not dependency_ready(str(resident_dependencies[id])):_forget(str(id))
  if not pending.is_empty():
   var p:=str(pending.path);var state:=ResourceLoader.load_threaded_get_status(p)
   if state==ResourceLoader.THREAD_LOAD_LOADED:
    var scene:=ResourceLoader.load_threaded_get(p) as PackedScene
-   if scene!=null and distance(at,pending.box)<=UNLOAD_DISTANCE:
+   if scene!=null and distance(at,pending.box)<=UNLOAD_DISTANCE and dependency_ready(str(pending.get("requires_actual",""))):
     var node:=scene.instantiate()
     if node is Node3D and safe_static(node):
      node.name="Approximate_"+str(pending.id);add_child(node);loaded[pending.id]=node
      resident_counts[pending.id]=_count_geometry(node)
+     resident_dependencies[pending.id]=str(pending.get("requires_actual",""))
     else:
      node.free();rows.erase(pending)
    pending={}
@@ -76,8 +97,8 @@ func _process(delta:float)->void:
   var d:=distance(at,row.box);var id:=str(row.id)
   if loaded.has(id):
    if d>UNLOAD_DISTANCE:
-    loaded[id].queue_free();loaded.erase(id);resident_counts.erase(id)
-  elif d<near and d<=LOAD_DISTANCE:best=row;near=d
+    _forget(id)
+  elif d<near and d<=LOAD_DISTANCE and dependency_ready(str(row.get("requires_actual",""))):best=row;near=d
  if pending.is_empty() and not best.is_empty():
   var actual:=get_parent().get_node_or_null("ActualModels")
   if actual!=null and actual.get("_pending") is Dictionary and not actual.get("_pending").is_empty():return

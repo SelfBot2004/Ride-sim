@@ -1,6 +1,6 @@
 extends SceneTree
 ## Photo-relative decorative fairing line only; no actual groove, geometry or ride function.
-const SHA="7ac0c35f9e3eeda5870d3ff6eb0e10712565dff2284bdc8e1dc00ea19a5caf9a"
+const SHA="1479ea2c3c47da0cc4c59bc791b86c2b53ae7eb89c646bd26b3439f2e188f5ee"
 const OLD_IMAGE="res://actual_assets/velocity_train_P35_Velocity_Fairing_Fastener_2K.png"
 const NEW_IMAGE="res://actual_assets/velocity_train_P49_Velocity_Yellow_Fairing_Panel_Seam_2K.png"
 func _initialize()->void:call_deferred("run")
@@ -10,7 +10,7 @@ func run()->void:
  for r:Dictionary in manifest.models:
   if r.id=="velocity_train":row=r
  assert(not row.is_empty() and row.asset_sha256==SHA)
- assert(row.metrics.triangles==611420 and row.metrics.primitives==278 and row.metrics.mesh_instances==15 and row.metrics.materials==32 and row.metrics.images==7)
+ assert(row.metrics.triangles==611420 and row.metrics.primitives==278 and row.metrics.mesh_instances==15 and row.metrics.materials==33 and row.metrics.images==8)
  if FileAccess.file_exists("res://actual_assets/velocity_train.glb"):assert(FileAccess.get_sha256("res://actual_assets/velocity_train.glb")==SHA)
  if FileAccess.file_exists(OLD_IMAGE):assert(FileAccess.get_sha256(OLD_IMAGE)=="862e432563b390e0e2a3d196ec867d9e92329691626074c2001606e3146bbca5")
  if FileAccess.file_exists(NEW_IMAGE):assert(FileAccess.get_sha256(NEW_IMAGE)=="1f037cc8da27da8b78f1489102b0b8024d09c7ea32e4289cbe5ec2f1f92d0a8f")

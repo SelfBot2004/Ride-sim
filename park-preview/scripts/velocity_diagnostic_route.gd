@@ -33,6 +33,22 @@ func load_authoring_data(track_path: String, coach_path: String) -> bool:
 		return false
 	if d.get("status","")!=SOURCE_STATUS or c.get("scope","")!=SOURCE_STATUS or not d.get("closed",false):
 		return false
+	# Game-only source binding: the exact authored route remains tied to the admitted visual track.
+	var route_track_sha: String = str(d.get("source_track_sha256",""))
+	if route_track_sha.length()!=64:
+		return false
+	var mf: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array:
+		return false
+	var matching_track: int = 0
+	for record: Variant in mf.models:
+		if not record is Dictionary or record.get("id")!="velocity_track":
+			continue
+		if record.get("kind")!="authored_actual_recreation" or record.get("path")!="res://actual_assets/velocity_track.glb" or record.get("asset_sha256")!=route_track_sha or not record.get("metrics") is Dictionary or record.metrics.get("sha256")!=route_track_sha:
+			return false
+		matching_track+=1
+	if matching_track!=1:
+		return false
 	var rows: Variant = d.get("points",[])
 	if not rows is Array or rows.size()!=2606:
 		return false

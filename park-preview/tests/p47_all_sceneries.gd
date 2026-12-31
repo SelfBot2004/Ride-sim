@@ -16,6 +16,7 @@ func run()->void:
  var total:=0
  for row:Dictionary in m.models:
   assert(row.status=="approximate_visual_only" and row.collision==false and row.ride_admitted==false)
+  if row.has("requires_actual"):assert(row.group=="scenery" and row.requires_actual in ["velocity_station","fences","paving"])
   if FileAccess.file_exists(row.path):assert(FileAccess.get_sha256(row.path)==row.sha256)
   var scene:=load(row.path) as PackedScene;assert(scene!=null)
   var node:=scene.instantiate();assert(clean(node),row.id+" not mesh-only")

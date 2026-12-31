@@ -162,7 +162,10 @@ func _refresh(relayout:bool=true)->void:
 				body.text+="Rendered draws: %d  |  Primitives: %d\n" % [d.draw_calls,d.primitives]
 			else:body.text+="Rendering counters unavailable in headless mode.\n"
 			body.text+="Quality: "+str(d.quality)+" • report contains no personal details"
-			buttons.copy.disabled=false;buttons.velocity_test.disabled=pending;active_buttons=[buttons.copy,buttons.velocity_test]
+			var test_available:=_velocity_test_present()
+			buttons.copy.disabled=false;buttons.velocity_test.disabled=pending or not test_available
+			buttons.velocity_test.text="VELOCITY TEST RIDE" if test_available else "TEST ASSETS UNAVAILABLE"
+			active_buttons=[buttons.copy,buttons.velocity_test]
 	for b in active_buttons:b.show()
 	close_button.disabled=pending and startup
 	footer.text=_message if not _message.is_empty() else ("Choose Continue or Entrance to preserve the previous visit." if pending else "Offline • actual-model preview • incomplete park")
@@ -182,8 +185,18 @@ func _resume_walk()->void:
 func _entrance()->void:
 	if is_instance_valid(visit) and bool(visit.return_entrance()):close_menu()
 	else:_message=str(_journal().get("feedback","Entrance unavailable."));_refresh()
+# A public/source-only install has no private track/coach data. Do not save a
+# checkpoint or switch into a test scene that is already known to be absent.
+static func _velocity_test_present()->bool:
+	for p:String in ["res://actual_assets/manifest.json","res://data/velocity_source_route.json","res://data/velocity_source_mounts.json"]:
+		if not FileAccess.file_exists(p):return false
+	for id:String in ["velocity_track","velocity_station","velocity_train"]:
+		if not ResourceLoader.exists("res://actual_assets/"+id+".glb","PackedScene"):return false
+	return true
 func _velocity_test()->void:
 	if not is_instance_valid(visit) or _journal().get("awaiting_continue",false)==true:return
+	if not _velocity_test_present():
+		_message="Local Velocity test assets unavailable.";_refresh();return
 	if not visit.save_now():
 		_message="Could not save your visit before the separate game test.";_refresh();return
 	get_tree().change_scene_to_file("res://velocity_diagnostic.tscn")

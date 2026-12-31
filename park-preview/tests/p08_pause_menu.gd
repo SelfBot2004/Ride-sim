@@ -49,6 +49,7 @@ func _run()->void:
 	check(menu.selected_tab=="controls" and "Left finger" in menu.body.text and "Android Back" in menu.body.text,"clear actual controls tab")
 	tap(menu,menu.tabs.performance)
 	var d:Dictionary=menu.diagnostic_report()
+	check(menu.buttons.velocity_test.disabled==not menu._velocity_test_present(),"Velocity test entry is disabled if private source resources are absent")
 	check(d.schema=="flamingo-preview-local-diagnostics-v1" and d.headless and d.draw_calls==null and d.primitives==null,"headless diagnostics do not fabricate render stats")
 	check(d.fps>=0 and d.process_ms>=0 and d.physics_ms>=0 and d.models_available==l.records.size(),"actual local monitor data")
 	check(not d.has("user_id") and not d.has("path") and not d.has("location"),"no personal or filesystem information in diagnostic report")

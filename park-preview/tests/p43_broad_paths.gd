@@ -6,7 +6,7 @@ func run()->void:
  var m:=GROUND.create_material() as ShaderMaterial
  assert(m!=null and m.get_shader_parameter("broad_paths_enabled")==true)
  var tex:Texture2D=m.get_shader_parameter("swoosh_paving_mask")
- assert(tex.get_width()==124 and tex.get_height()==177)
+ assert(tex.get_width()==124 and tex.get_height()==237)
  var raw:=tex.get_image().get_data()
  var spec:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(DIR+"broad_paths_meta.json"))
  var offsets:Dictionary={"navigator_apron":0,"velocity_east_plaza":28,"inner_plaza":56}

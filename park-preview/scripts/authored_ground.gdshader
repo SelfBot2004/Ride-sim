@@ -38,6 +38,8 @@ uniform bool velocity_surface_atlas_enabled = false;
 uniform bool velocity_north_enabled = false;
 uniform bool broad_paths_enabled = false;
 uniform bool p49_promenade_enabled = false;
+uniform bool p50_forecourt_enabled = false;
+uniform bool p51_path_patches_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -138,6 +140,23 @@ void fragment(){
 	if(p49_promenade_enabled && all(greaterThanEqual(p49_uv,vec2(0.0))) && all(lessThan(p49_uv,vec2(1.0)))) {
 		float p49_weight=texture(swoosh_paving_mask,(vec2(0.0,120.0)+p49_uv*vec2(62.0,57.0))/velocity_atlas_size).r*(1.0-mask.b);
 		mask=mix(mask,vec3(1.0,0.0,1.0),p49_weight);
+	}
+	vec2 p50_uv=(world_xz-vec2(-36.5,-34.5))/vec2(51.5,17.0);
+	if(p50_forecourt_enabled && all(greaterThanEqual(p50_uv,vec2(0.0))) && all(lessThan(p50_uv,vec2(1.0)))) {
+		float p50_weight=texture(swoosh_paving_mask,(vec2(0.0,177.0)+p50_uv*vec2(103.0,34.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),p50_weight);
+	}
+	if(p51_path_patches_enabled) {
+		vec2 p51_a=(world_xz-vec2(-57.0,-66.0))/vec2(8.5,13.0);
+		if(all(greaterThanEqual(p51_a,vec2(0.0))) && all(lessThan(p51_a,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(0.0,211.0)+p51_a*vec2(17.0,26.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
+		vec2 p51_b=(world_xz-vec2(13.5,43.5))/vec2(7.5,12.0);
+		if(all(greaterThanEqual(p51_b,vec2(0.0))) && all(lessThan(p51_b,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(17.0,211.0)+p51_b*vec2(15.0,24.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;

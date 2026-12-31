@@ -1,6 +1,6 @@
 extends SceneTree
 ## Decorative visual finish only; no actual tread geometry, rolling or ride-state claims.
-const SHA="7ac0c35f9e3eeda5870d3ff6eb0e10712565dff2284bdc8e1dc00ea19a5caf9a"
+const SHA="1479ea2c3c47da0cc4c59bc791b86c2b53ae7eb89c646bd26b3439f2e188f5ee"
 func _initialize()->void:call_deferred("run")
 func run()->void:
  var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
@@ -8,7 +8,7 @@ func run()->void:
  for r:Dictionary in manifest.models:
   if r.id=="velocity_train":row=r
  assert(not row.is_empty() and row.asset_sha256==SHA)
- assert(row.metrics.triangles==611420 and row.metrics.primitives==278 and row.metrics.mesh_instances==15 and row.metrics.materials==32 and row.metrics.images==7)
+ assert(row.metrics.triangles==611420 and row.metrics.primitives==278 and row.metrics.mesh_instances==15 and row.metrics.materials==33 and row.metrics.images==8)
  if FileAccess.file_exists("res://actual_assets/velocity_train.glb"):assert(FileAccess.get_sha256("res://actual_assets/velocity_train.glb")==SHA)
  var source:PackedScene=load("res://actual_assets/velocity_train.glb");assert(source!=null)
  var n:Node=source.instantiate();root.add_child(n)
