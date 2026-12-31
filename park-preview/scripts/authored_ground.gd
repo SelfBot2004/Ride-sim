@@ -48,6 +48,7 @@ static func create_material()->Material:
 	_attach_p49_east_walk(out)
 	_attach_p50_forecourt(out)
 	_attach_p51_path_patches(out)
+	_attach_p57_west_hardstanding(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -445,3 +446,37 @@ static func _attach_p51_path_patches(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,237))
 	out.set_shader_parameter("p51_path_patches_enabled",true)
 	print("P51_PATH_PATCHES_READY 81.72549 m2 source-supported hardstanding appearance; no geometry/collision/route change")
+
+# P57 west Azur Games public-side visual hardstanding, independent 2021 walk and 2023 georeferenced aerial.
+# Exact old atlas retained; no added mobile sampler, no collision or route changes.
+const P57_WEST_META_SHA="4af22a1866e8268858b4812340a00c69f22c2a76205ae42af8eb92b97d8372e9"
+static func _p57_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*237 or _p49_sha(old)!="bc331ab74eb310ec6357f711788ce5206fb0d4056747799a68ade121cc0d3e99":return PackedByteArray()
+	if raw.size()!=42*64 or _p49_sha(raw)!="dc9c8d768285616df4b4ab6cc5f4f23077722f3687bce1138f9ca075261a8d9d":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*301)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in range(64):
+		for x:int in range(42):atlas[(237+y)*124+x]=raw[y*42+x]
+	if _p49_sha(atlas)!="6c149b6aa17f9b112cbe46a1f678dd5962173b04f16f1b73328b363e72eb5a71":return PackedByteArray()
+	return atlas
+static func _attach_p57_west_hardstanding(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p51_path_patches_enabled")!=true:return
+	var mp:=DIR+"p57_west_hardstanding_meta.json"
+	if FileAccess.get_sha256(mp)!=P57_WEST_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_path_changed")!=false:return
+	for path:String in meta.pins:
+		if FileAccess.get_sha256("res://"+path)!=meta.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p50_preview_match(previews.models,meta.preview_pin) or not _p51_previews_disjoint(previews.models,meta.bounds_no_preview_overlap):return
+	var src:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if src==null or src.get_width()!=124 or src.get_height()!=237:return
+	var raw:=FileAccess.get_file_as_bytes(DIR+"p57_west_hardstanding_mask.bin")
+	var atlas:=_p57_atlas_candidate(src.get_image().get_data(),raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,301,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,301))
+	out.set_shader_parameter("p57_west_hardstanding_enabled",true)
+	print("P57_WEST_HARDSTANDING_READY 94.8284 m2 visual only; no route or collision admission")

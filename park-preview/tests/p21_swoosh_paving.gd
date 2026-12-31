@@ -8,17 +8,17 @@ func run()->void:
 	for name:String in ["arrival_asphalt_enabled","mapped_grass_enabled","pterodactyl_paving_enabled","swoosh_paving_enabled"]:
 		assert(mat.get_shader_parameter(name)==true)
 	var tex:Texture2D=mat.get_shader_parameter("swoosh_paving_mask")
-	assert(tex!=null and tex.get_width()==124 and tex.get_height()==237)
+	assert(tex!=null and tex.get_width()==124 and tex.get_height()==301)
 	var b:=FileAccess.get_file_as_bytes("res://data/terrain_surface/swoosh_paving_mask.bin")
 	assert(b.size()==3136)
 	var sha:=HashingContext.new();sha.start(HashingContext.HASH_SHA256);sha.update(b)
 	assert(sha.finish().hex_encode()=="5466c6657e1f2ef8d089a13aceedf88af961c218728d98cd2319a8125b03094a")
 	assert(mat.get_shader_parameter("velocity_surface_atlas_enabled")==true and mat.get_shader_parameter("broad_paths_enabled")==true)
-	assert(mat.get_shader_parameter("velocity_atlas_size")==Vector2(124,237))
+	assert(mat.get_shader_parameter("velocity_atlas_size")==Vector2(124,301))
 	var image:Image=tex.get_image()
-	assert(image!=null and image.get_format()==Image.FORMAT_R8 and image.get_width()==124 and image.get_height()==237)
+	assert(image!=null and image.get_format()==Image.FORMAT_R8 and image.get_width()==124 and image.get_height()==301)
 	var atlas:PackedByteArray=image.get_data()
-	assert(atlas.size()==124*237)
+	assert(atlas.size()==124*301)
 	for iz:int in range(56):
 		for ix:int in range(56):
 			assert(atlas[iz*124+ix]==b[iz*56+ix])

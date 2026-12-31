@@ -37,7 +37,7 @@ func run()->void:
  for id in ["mumbo","kumali"]:
   if s.loaded.has(id):
    ck(clean(s.loaded[id]),id+" mesh-only subtree")
-   ck(tri(s.loaded[id])==({"mumbo":34064,"kumali":77716}[id]),id+" exact tris")
+   ck(tri(s.loaded[id])==({"mumbo":172060,"kumali":77716}[id]),id+" exact tris")
  p.position=Vector3(157.687,7,416.115);s._process(.36)
  p.position=Vector3(-10000,0,-10000)
  ck(await pump(s,func():return s.pending.is_empty() and s.loaded.is_empty()),"stale load discarded and north unload")

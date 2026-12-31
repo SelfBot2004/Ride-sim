@@ -40,6 +40,7 @@ uniform bool broad_paths_enabled = false;
 uniform bool p49_promenade_enabled = false;
 uniform bool p50_forecourt_enabled = false;
 uniform bool p51_path_patches_enabled = false;
+uniform bool p57_west_hardstanding_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -157,6 +158,11 @@ void fragment(){
 			float p=texture(swoosh_paving_mask,(vec2(17.0,211.0)+p51_b*vec2(15.0,24.0))/velocity_atlas_size).r*(1.0-mask.b);
 			mask=mix(mask,vec3(1.0,0.0,1.0),p);
 		}
+	}
+	vec2 p57_uv=(world_xz-vec2(-7.5,12.0))/vec2(21.0,32.0);
+	if(p57_west_hardstanding_enabled && all(greaterThanEqual(p57_uv,vec2(0.0))) && all(lessThan(p57_uv,vec2(1.0)))) {
+		float p57_weight=texture(swoosh_paving_mask,(vec2(0.0,237.0)+p57_uv*vec2(42.0,64.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),p57_weight);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;

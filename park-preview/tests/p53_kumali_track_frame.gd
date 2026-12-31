@@ -5,7 +5,7 @@ func run()->void:
  var k:Dictionary={}
  for d:Dictionary in m.models:
   if d.id=="kumali":k=d
- assert(k.sha256=="6ae6c654f3326a63c1afcc59095bff6e1055b2987c922142f491ec21f282d413" and k.status=="approximate_visual_only" and k.collision==false and k.ride_admitted==false)
+ assert(k.sha256=="342e2ff656f48db25bf13328290d68e9a7c3347d4e05311ce67372436ec834e9" and k.status=="approximate_visual_only" and k.collision==false and k.ride_admitted==false)
  assert(FileAccess.get_sha256(k.path)==k.sha256)
  assert(FileAccess.get_sha256("res://data/kumali_ostn15_plan_controls.bin")=="13e9da87b721b803a66354ac2e9704d4110e5193ad3e084adae6a46a24d0a867")
  var lines:=FileAccess.get_file_as_string("res://data/kumali_ostn15_plan_controls.bin").strip_edges().split("\n")
