@@ -4,7 +4,7 @@ extends Node3D
 ## Default production activation deliberately HOLD until exact merged imported scene hashes exist.
 const META="res://data/mumbo_f1_planter_blockers.json"
 const DATA="res://data/mumbo_f1_planter_blockers.bin"
-const META_SHA="35aab2fb350bdd66d1d45bcf33bef1e13e825f1c42f86e7eaeec9c479cd266c9"
+const META_SHA="402c834669768096904628a28bb61beb910a5973f93f3500dd250be030cb6c08"
 const DATA_SHA="2c98895345ec477cfda3f317847d78dab3c768e7126e1b8c2b4ab34f9f990f94"
 const ORIGIN=[477811.6840217991,480005.8051896143,23.0]
 const VISUAL_ID="mumbo_f1_raised_planters"
@@ -23,7 +23,7 @@ const SOURCE_PINS={
  "res://data/terrain_meta.json":"0c8eb83caafaa17cc84edb33d44fde670979410a3d79a2d77b22c3ac103cf8ec",
  "res://actual_assets/paving_collision.bin":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83",
  "res://actual_assets/paving_collision.json":"ce397bc26d607c4007b99969f6f358a55c42445f671b0a6666672ddd06194418",
- "res://data/cliff_facilities_walk.json":"a4ec0c64fd5c58b52dbd48baefd84a879c79851af2d0d4770c68e5988d7b9dc7",
+ "res://data/cliff_facilities_walk.json":"ac29dc20027ee5776f83839521f8a98caf8e874e00725b88be189a20207e988f",
  "res://scripts/player.gd":"7fd5de887b78bd1670cd39c25b2cc94b9f13ab6c7ee30b7c8ff9656c66d56d66"
 }
 const CLEARANCE:=0.37

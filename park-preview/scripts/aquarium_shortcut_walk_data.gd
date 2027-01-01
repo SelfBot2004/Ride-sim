@@ -1,7 +1,7 @@
 extends RefCounted
 ## Exact source-connected Zoo main to Aquarium East shortcut walk. Original source terrain/paving only.
 const PATH:="res://data/aquarium_shortcut_walk.json"
-const SHA:="99cffef4697f6ec15c64ef3d840f7bb6459edff3d41a882bc4ebfe84f1038afc"
+const SHA:="e1e9f322c58b49572248bd5cb5baeda1f94c60f2c58ca3055bed888446b1be78"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=525

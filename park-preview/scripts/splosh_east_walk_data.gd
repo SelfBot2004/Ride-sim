@@ -1,7 +1,7 @@
 extends RefCounted
 ## Exact connected Splosh-side game walk, using existing source ground and paving only.
 const PATH:="res://data/splosh_east_walk.json"
-const SHA:="79f0a2e17158fc36d6f940a471fa4023ed3afb35e0cb83f1e7b0f0b847e4fa9a"
+const SHA:="fc99bf1933dc87d26617508f0de122ceafcb0f2d30b38b0750ffa4f32b63380c"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
 const POINT_COUNT:=446

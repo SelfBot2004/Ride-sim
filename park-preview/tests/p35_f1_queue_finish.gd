@@ -4,9 +4,9 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pin=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pin=row.asset_sha256=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8" and row.metrics.triangles==284084 and row.metrics.primitives==149 and row.metrics.materials==136 and row.metrics.images==33
+  if row.id=="hub_f1":pin=row.asset_sha256=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf" and row.metrics.triangles==283884 and row.metrics.primitives==151 and row.metrics.materials==138 and row.metrics.images==34
  assert(pin)
- if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8")
+ if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf")
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  var n=(load("res://actual_assets/hub_f1.glb") as PackedScene).instantiate();assert(n!=null)
  var meshes=0;var triangles=0;var surfaces=0;var finish=0;var old=0;var crest=0;var apron=0;var wire=0
@@ -39,6 +39,6 @@ func run()->void:
       assert(w.x>1.5 and w.x<18.5 and w.y>=-.141 and w.y<=.941 and w.z>-98.7 and w.z<-89.7)
      tokens.sort();var key=";".join(tokens);assert(not unique.has(key));unique[key]=true
     assert(unique.size()==480)
- assert(meshes==12 and surfaces==149 and triangles==284084 and finish==480 and old==1032 and crest==384 and apron==4 and wire==7492)
+ assert(meshes==12 and surfaces==151 and triangles==283884 and finish==480 and old==1032 and crest==384 and apron==4 and wire==7492)
  print("P35_F1_QUEUE_RAIL_PASS ",meshes," meshes ",triangles," tris after exact duplicate-only removal; 480 unique original rail triangles; 144 exact coincident occurrences removed; unique nondegenerate UV; P21 mesh/P33 crest/P34 paint retained")
  n.free();quit()

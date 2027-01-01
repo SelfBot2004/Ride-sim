@@ -80,6 +80,8 @@ class MapCanvas extends Control:
 	var viewpoints: Array[Dictionary] = []
 	var extents: Array[Dictionary] = []
 	var authored_routes: Array[Dictionary] = []
+	# Non-selectable map-only railway, never added to authored_routes/paths.
+	var daktari_reference:Dictionary={}
 	var saki_water_triangles: Array[PackedVector2Array] = []
 	var saki_water_rings: Array[PackedVector2Array] = []
 	var east_pond_triangles: Array[PackedVector2Array] = []
@@ -210,6 +212,26 @@ class MapCanvas extends Control:
 		var q:=_screen_points(p)
 		if closed and q[0]!=q[-1]:q.append(q[0])
 		draw_polyline(q,tint,width,true)
+	# Continuous screen-space dash phase across the exact original source polyline.
+	# No resampling or saved geometry edits; off-canvas segments still advance phase.
+	func _draw_daktari_dashes(rail:PackedVector2Array,ink:Color)->void:
+		const DASH:=5.0
+		const PERIOD:=10.0
+		var phase:=0.0
+		var visible:=Rect2(Vector2.ZERO,size).grow(2.0)
+		for i:int in range(rail.size()-1):
+			var a:=rail[i];var b:=rail[i+1]
+			var length:=a.distance_to(b)
+			if length<=0.0001:continue
+			var seg_box:=Rect2(a,Vector2.ZERO).expand(b).grow(2.0)
+			if visible.intersects(seg_box):
+				var direction:=(b-a)/length
+				var start:=-phase
+				while start<length:
+					var lo:=maxf(0.0,start);var hi:=minf(length,start+DASH)
+					if hi>lo:draw_line(a+direction*lo,a+direction*hi,ink,1.8,true)
+					start+=PERIOD
+			phase=fposmod(phase+length,PERIOD)
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.055,0.08,0.09))
 		if directory_open:
@@ -255,6 +277,22 @@ class MapCanvas extends Control:
 		for tri in east_pond_triangles:
 			draw_colored_polygon(_screen_points(tri),Color(0.26,0.59,0.67,0.90))
 		if east_pond_ring.size()>2:_outline(east_pond_ring,Color(0.44,0.83,0.89),1.2,true)
+		# Draw the mapped, approximate railway behind all existing selectable roles.
+		if not daktari_reference.is_empty():
+			var ink:=Color(0.96,0.56,0.73,0.92)
+			var rail:=_screen_points(daktari_reference.points)
+			_draw_daktari_dashes(rail,ink)
+			for row:Dictionary in daktari_reference.stations:
+				var mark:=screen_from_world(row.point)
+				if not Rect2(Vector2.ZERO,size).has_point(mark):continue
+				draw_rect(Rect2(mark-Vector2(4,4),Vector2(8,8)),Color(0.06,0.09,0.10,0.94),true)
+				draw_rect(Rect2(mark-Vector2(4,4),Vector2(8,8)),ink,false,1.5)
+			if zoom>=3.0:
+				for p:Vector2 in daktari_reference.crossings:
+					var mark:=screen_from_world(p)
+					if not Rect2(Vector2.ZERO,size).has_point(mark):continue
+					draw_line(mark-Vector2(3,3),mark+Vector2(3,3),ink,1.4,true)
+					draw_line(mark+Vector2(-3,3),mark+Vector2(3,-3),ink,1.4,true)
 		for line in paths:
 			_outline(line.points,Color(0.78,0.77,0.60,0.82) if line.kind=="customer_path" else Color(0.62,0.65,0.63,0.70),1.25)
 		for b in buildings:
@@ -475,6 +513,7 @@ func _load_geometry(rows: Variant) -> Array[Dictionary]:
 
 func _read_map() -> void:
 	map_data={}
+	canvas.daktari_reference.clear()
 	heritage_landmark.clear();canvas.heritage_landmark.clear()
 	kumali_station.clear();canvas.kumali_station.clear()
 	candidates.clear();ride_rows.clear();route_rows.clear()
@@ -491,6 +530,7 @@ func _read_map() -> void:
 	canvas.bounds=r
 	canvas.base_bounds=r
 	canvas.valid=true
+	canvas.daktari_reference=preload("res://scripts/daktari_map_reference_data.gd").verified(data_path,r)
 	canvas.paths=_load_geometry(parsed.get("paths",[]))
 	canvas.buildings=_load_geometry(parsed.get("buildings",[]))
 	ride_rows=_load_geometry(parsed.get("rides",[]))
@@ -498,7 +538,7 @@ func _read_map() -> void:
 	var scope:Variant=preload("res://scripts/route_digest_scope.gd").open_for_map(data_path)
 	if scope!=null:
 		var pin=preload("res://scripts/exact_pack_source_pin.gd")
-		if not pin.verified_imported_paving("1ce9fd624129e0599aab2d1a8843d430848e3a9a166ce6f72a6fdf34e6a887d0",scope) or not pin.verified_imported_hub_context("1ce9fd624129e0599aab2d1a8843d430848e3a9a166ce6f72a6fdf34e6a887d0",scope):
+		if not pin.verified_imported_paving("6d442a7a918f0034e2268c7afb62b59fa2107dc56d096c09c29d8e093855d0dc",scope) or not pin.verified_imported_hub_context("6d442a7a918f0034e2268c7afb62b59fa2107dc56d096c09c29d8e093855d0dc",scope):
 			scope.close();scope=null
 	_attach_hub_west_route(scope)
 	_attach_hub_cliff_route(scope)
@@ -1619,10 +1659,20 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var status_h:=_layout_label_height(status,w,maxi(13,roundi(17*scale)))
 	status.position=Vector2(x,detail.position.y-gap-status_h)
 	legend.text="© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026" if directory_open else "Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference • Lilac fill: mapped station\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+	if not directory_open and not canvas.daktari_reference.is_empty():
+		legend.text=legend.text.replace("\n©"," • Pink dash: Daktari approx. (no guide), □ station, × crossing\n©")
 	var legend_h:=_layout_label_height(legend,w,maxi(11,roundi(12*scale)))
-	legend.position=Vector2(x,status.position.y-gap-legend_h)
 	var map_top:=y+maxf(bh,header_h+gap+progress_h)+gap
-	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))
+	var rail_visible:=not directory_open and not canvas.daktari_reference.is_empty()
+	if rail_visible and status.position.y-gap-legend_h-gap-map_top<72.0:
+		# Only compact the overlay-enabled legend; retain every prior meaning and all credits.
+		legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play • Green/purple: places • Diamond: historic ref. • Lilac fill: mapped station • Pink dash: Daktari approx. (no guide); □ station; × crossing\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+		legend_h=_layout_label_height(legend,w,11)
+	legend.position=Vector2(x,status.position.y-gap-legend_h)
+	var available_h:=legend.position.y-gap-map_top
+	# Never let the former 72px minimum overlap the additional legend.
+	# Actual populated layout QA still requires at least 72px for usable map targets.
+	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(1.0,available_h) if rail_visible else maxf(72.0,available_h))
 	canvas.recompute()
 	if directory_open:_sync_directory()
 	var geometry_changed:=changed_view or before_canvas!=Rect2(canvas.position,canvas.size)

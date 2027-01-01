@@ -4,9 +4,9 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pin=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pin=row.asset_sha256=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8" and row.metrics.triangles==284084 and row.metrics.primitives==149 and row.metrics.materials==136 and row.metrics.images==33
+  if row.id=="hub_f1":pin=row.asset_sha256=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf" and row.metrics.triangles==283884 and row.metrics.primitives==151 and row.metrics.materials==138 and row.metrics.images==34
  assert(pin)
- if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8")
+ if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf")
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  var n=(load("res://actual_assets/hub_f1.glb") as PackedScene).instantiate();assert(n!=null)
  var meshes=0;var triangles=0;var surfaces=0;var floor_count=0;var old=0;var crest=0
@@ -27,6 +27,6 @@ func run()->void:
     var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX];var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV]
     for k in ix:
      assert(absf(v[k].y+m.position.y+.15)<.0001 and uv[k].x>=-.0001 and uv[k].x<=1.0001 and uv[k].y>=-.0001 and uv[k].y<=1.0001)
- assert(meshes==12 and surfaces==149 and triangles==284084 and floor_count==4 and old==60 and crest==384)
+ assert(meshes==12 and surfaces==151 and triangles==283884 and floor_count==4 and old==60 and crest==384)
  print("P34_F1_PIT_PAINT_PASS ",meshes," meshes ",triangles," tris unchanged; 4 original floor triangles, 2K PBR maps, P33 crest and collider retained")
  n.free();quit()

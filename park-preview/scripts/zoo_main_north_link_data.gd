@@ -1,7 +1,7 @@
 extends RefCounted
 ## Rebuilt source map link. Fail closed until a fresh actual native capsule proof.
 const PATH:="res://data/zoo_main_north_link.json"
-const SHA:="51527a90a6c2cb244e083372ddb0939af503399caac4e8e1fd43f78093ab819b"
+const SHA:="8aa1cb78d7f9eed52d27c58c7bcd15e2be69317c796cd1058da96d862213bad4"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=150

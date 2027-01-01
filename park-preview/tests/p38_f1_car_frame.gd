@@ -4,9 +4,9 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pin=false
  for row:Dictionary in manifest.models:
-  if row.id=="hub_f1":pin=row.asset_sha256=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8" and row.metrics.triangles==284084 and row.metrics.primitives==149 and row.metrics.materials==136 and row.metrics.images==33
+  if row.id=="hub_f1":pin=row.asset_sha256=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf" and row.metrics.triangles==283884 and row.metrics.primitives==151 and row.metrics.materials==138 and row.metrics.images==34
  assert(pin)
- if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="6ce6e80e92355ac4d0355134888de4916957070c789d6b2aa87e0da09c4a50f8")
+ if FileAccess.file_exists("res://actual_assets/hub_f1.glb"):assert(FileAccess.get_sha256("res://actual_assets/hub_f1.glb")=="d391632e103e8f5aa0f345d03095c2aa534b2ba2fd4e7f49527d3b17592fbdbf")
  assert(FileAccess.get_sha256("res://actual_assets/hub_collision_default.bin")=="7fe5d098727ed77c40dc2b5d02a7c49d01c8c07e72b5e63b27754a85f2ca8f5f")
  var n=(load("res://actual_assets/hub_f1.glb") as PackedScene).instantiate();assert(n!=null)
  var meshes=0;var surfaces=0;var triangles=0;var frame=0;var old_rail=0;var wall=0;var roof=0
@@ -24,6 +24,6 @@ func run()->void:
      for z in range(k,k+3):
       var w=v[ix[z]]+m.position;assert(w.x>=23.439 and w.x<=23.582 and w.y>=.536 and w.y<=.767 and w.z>=-93.852 and w.z<=-93.118)
       assert(nn[ix[z]].is_finite() and nn[ix[z]].length()>.99)
- assert(meshes==12 and surfaces==149 and triangles==284084 and frame==564 and old_rail==480 and wall==104 and roof==2155)
+ assert(meshes==12 and surfaces==151 and triangles==283884 and frame==564 and old_rail==480 and wall==104 and roof==2155)
  print("P38_F1_CAR_FRAME_PASS ",meshes," meshes ",triangles," tris; 564 exact frame visual tris; exact packed asset pin; original underpass/rails retained")
  n.free();quit()
