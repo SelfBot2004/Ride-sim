@@ -4,9 +4,9 @@ extends RefCounted
 ## missing source file with a generic ResourceLoader existence check.
 const PAVING="res://actual_assets/paving.glb"
 const HUB_CONTEXT="res://actual_assets/hub_context.glb"
-const HUB_RAW_SHA="95e2c0924611fed46896beb7b24b8f20ea73da26d736eb371172c8cb81a0a068"
+const HUB_RAW_SHA="6242d35ac665be83c353f04cd1164e8b152d60375ae3d568cc723eca7eedf21e"
 const HUB_IMPORTED_SCENE="res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn"
-const HUB_IMPORTED_SHA="45b846ae4ebc4da32954e08bf31123f49688dade5c1a957f1a8a7f60a994ee60"
+const HUB_IMPORTED_SHA="7c78caf5dd7f72febc97a385c863ba0e339efc3855f7c34f717c21fb84d29434"
 const HUB_IMPORT_APPROVED=true # exact root-approved fresh source/native oriented-equivalence rebind
 const HUB_UID="uid://5xoq5xvqprg0"
 const ORIGINAL_HUB_CONTEXT="6731152bac4c0840ee8b66e7cc76501b34ae24caa3b06d7e44d1eedc7f34a4a8"

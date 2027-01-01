@@ -308,7 +308,7 @@ void fragment(){
 			float h0=tarmac_fine(asphalt_meter*78.0);
 			float hy=tarmac_fine((asphalt_meter+vec2(0.0,0.004))*78.0);
 			float hx=tarmac_fine((asphalt_meter+vec2(0.004,0.0))*78.0);
-			vec2 slope=(vec2(hx,hy)-h0)*(0.44*0.025/0.004)*fine_visibility;
+			vec2 slope=(vec2(hx,hy)-h0)*(0.44*0.025/0.004)*fine_visibility*0.30;
 			asphalt_n=normalize(vec3(-slope,1.0));
 		}
 		col=mix(col,asphalt_col,asphalt_weight);

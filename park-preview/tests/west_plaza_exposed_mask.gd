@@ -9,7 +9,7 @@ func run()->void:
  var raw:=FileAccess.get_file_as_bytes("res://data/terrain_surface/west_plaza_exposed_mask.bin");assert(G._p49_sha(raw)=="0fa2ba16197e55b721fd812ba10c0651fe6b504543ad43a25fae1eef5ed432a6" and G._west_plaza_atlas_candidate(old,raw)==atlas)
  var bad:=old.duplicate();bad[0]^=1;assert(G._west_plaza_atlas_candidate(bad,raw).is_empty())
  bad=raw.duplicate();bad[0]^=1;assert(G._west_plaza_atlas_candidate(old,bad).is_empty() and G._west_plaza_atlas_candidate(old,raw.slice(0,909)).is_empty())
- var meta_path:="res://data/terrain_surface/west_plaza_exposed_meta.json";assert(FileAccess.get_sha256(meta_path)=="66b21e647c8be229104e1d920b8045b4e7845b320bdc11114a55bd2059c7edec")
+ var meta_path:="res://data/terrain_surface/west_plaza_exposed_meta.json";assert(FileAccess.get_sha256(meta_path)=="913d24edadaabc759e21c830680ffd6c4a4defbcb8f48ce7fce5fbafb1049358")
  var meta:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(meta_path));assert(meta.cells==505 and meta.area_m2==31.5625 and meta.collision_changed==false and meta.height_geometry_changed==false and meta.physical_walk_admitted==false and meta.physical_path_changed==false and meta.base_mask_changed==false)
  for p:String in meta.pins:assert(FileAccess.get_sha256("res://"+p)==meta.pins[p])
  var pm:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"));assert(G._west_plaza_preview_guard(pm.models,meta) and G._west_plaza_sik_current())

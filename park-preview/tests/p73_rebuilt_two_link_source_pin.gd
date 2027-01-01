@@ -2,7 +2,7 @@ extends SceneTree
 const H=preload("res://scripts/exact_pack_source_pin.gd")
 const Z=preload("res://scripts/zoo_main_north_link_data.gd")
 const C=preload("res://scripts/cliff_facilities_loop_data.gd")
-const MANIFEST_SHA="f3ae7a97bf14e70654aff05b35561e3bd0db9927af46b417549632a620038e04"
+const MANIFEST_SHA="2b0f720f697a02405880b7387fab191f0727606e0c28e111e9ad774ffd786dde"
 var checks:=0
 var failures:=0
 func ck(ok:bool,msg:String)->void:

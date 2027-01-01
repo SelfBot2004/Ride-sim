@@ -4,7 +4,7 @@ extends Node3D
 ## Default production activation deliberately HOLD until exact merged imported scene hashes exist.
 const META="res://data/mumbo_f1_planter_blockers.json"
 const DATA="res://data/mumbo_f1_planter_blockers.bin"
-const META_SHA="7e6a588502b36018f59a20c3410d18d733370aa105c8ce624c0789c6d8089187"
+const META_SHA="8b8e906d88406504e6ff8350200c9532685e7c61ce31cf60912c24f4674fc01d"
 const DATA_SHA="2c98895345ec477cfda3f317847d78dab3c768e7126e1b8c2b4ab34f9f990f94"
 const ORIGIN=[477811.6840217991,480005.8051896143,23.0]
 const VISUAL_ID="mumbo_f1_raised_planters"
@@ -13,17 +13,17 @@ const HUB="res://actual_assets/hub_context.glb"
 const SCENIC_MANIFEST="res://data/scenic_preview_manifest.json"
 const ACTUAL_MANIFEST="res://actual_assets/manifest.json"
 const HUB_ORIGINAL="6731152bac4c0840ee8b66e7cc76501b34ae24caa3b06d7e44d1eedc7f34a4a8"
-const RAW_MODEL_PINS={PLANTERS:"f0856ac2066aee82aefb0aac4831c2b768ef5549dffcbfcefe0f77e2db69e0cf",HUB:"95e2c0924611fed46896beb7b24b8f20ea73da26d736eb371172c8cb81a0a068"}
+const RAW_MODEL_PINS={PLANTERS:"f0856ac2066aee82aefb0aac4831c2b768ef5549dffcbfcefe0f77e2db69e0cf",HUB:"6242d35ac665be83c353f04cd1164e8b152d60375ae3d568cc723eca7eedf21e"}
 # Populate only from independently verified exact combined native import. No fallback
 # to unpinned packaged PackedScene. Source-direct test harness below deliberately
 # requires raw hashes, and validates actual planter via GLTFDocument.
-const IMPORTED_MODEL_PINS={"res://scenic_previews/mumbo_f1_raised_planters.glb":{"path":"res://.godot/imported/mumbo_f1_raised_planters.glb-4543f2bd86ec2aca38f9daec0748d95b.scn","sha256":"d302b4b7148c24e39417744b7c8ba222fd579c6abe9462bf293f9d09db8a6235"},"res://actual_assets/hub_context.glb":{"path":"res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn","sha256":"45b846ae4ebc4da32954e08bf31123f49688dade5c1a957f1a8a7f60a994ee60"}}
+const IMPORTED_MODEL_PINS={"res://scenic_previews/mumbo_f1_raised_planters.glb":{"path":"res://.godot/imported/mumbo_f1_raised_planters.glb-4543f2bd86ec2aca38f9daec0748d95b.scn","sha256":"d302b4b7148c24e39417744b7c8ba222fd579c6abe9462bf293f9d09db8a6235"},"res://actual_assets/hub_context.glb":{"path":"res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn","sha256":"7c78caf5dd7f72febc97a385c863ba0e339efc3855f7c34f717c21fb84d29434"}}
 const SOURCE_PINS={
  "res://data/terrain_heights.bin":"b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
  "res://data/terrain_meta.json":"0c8eb83caafaa17cc84edb33d44fde670979410a3d79a2d77b22c3ac103cf8ec",
  "res://actual_assets/paving_collision.bin":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83",
- "res://actual_assets/paving_collision.json":"971b7d63e72777d9992cec4aee66d482fdbcae0bd823690fd50283762313d733",
- "res://data/cliff_facilities_walk.json":"c79fa6bc05f81837fa8149cb050bb46d1e12539e8d50725802e83e6c4e027aa5",
+ "res://actual_assets/paving_collision.json":"87ae427b323a05859a68e08f2577f279828b23fa31e57a2f6b23f98ac04da23a",
+ "res://data/cliff_facilities_walk.json":"6e21980ad8e0e2fa8ee27c9537780094f1c9a02dba28d358b871b9c61e88186d",
  "res://scripts/player.gd":"7fd5de887b78bd1670cd39c25b2cc94b9f13ab6c7ee30b7c8ff9656c66d56d66"
 }
 const CLEARANCE:=0.37
