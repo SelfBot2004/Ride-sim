@@ -40,6 +40,9 @@ var touch_moved := false
 var mouse_down := false
 var mouse_moved := false
 var mouse_origin := Vector2.ZERO
+var _layout_view:=Vector2.ZERO
+var _layout_safe:=Vector4.ZERO
+var _layout_text_key:Array=[]
 var directory_open := false
 var directory_page := 0
 var directory_rows: Array[Dictionary] = []
@@ -95,29 +98,80 @@ class MapCanvas extends Control:
 	var kumali_station:Dictionary={}
 	const DIR_HEADER := 24.0
 	const DIR_ROW := 48.0
+	var directory_row_height:=DIR_ROW
+	var directory_line_cache:Array[Dictionary]=[]
+	var _dir_layout_width:=-1.0
+
+	# Keep readable original font sizes. Wrap at word boundaries, with a
+	# character fallback only for an individual token wider than the row.
+	func _directory_wrap(text:String,width:float,fs:int)->PackedStringArray:
+		var font:=ThemeDB.fallback_font
+		var result:=PackedStringArray()
+		for paragraph:String in text.split("\n"):
+			var line:=""
+			for token:String in paragraph.split(" ",false):
+				var next:=token if line.is_empty() else line+" "+token
+				if font.get_string_size(next,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x<=width:
+					line=next;continue
+				if not line.is_empty():result.append(line);line=""
+				if font.get_string_size(token,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x<=width:
+					line=token;continue
+				for c:String in token:
+					if not line.is_empty() and font.get_string_size(line+c,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>width:
+						result.append(line);line=""
+					line+=c
+			result.append(line)
+		return result
+
+	func rebuild_directory_layout()->void:
+		_dir_layout_width=size.x
+		directory_line_cache.clear();directory_row_height=DIR_ROW
+		var font:=ThemeDB.fallback_font
+		var width:=maxf(1.0,size.x-34.0)
+		var name_h:=ceilf(font.get_height(16))+1.0
+		var status_h:=ceilf(font.get_height(12))+1.0
+		for row:Dictionary in directory_rows:
+			var names:=_directory_wrap(str(row.name),width,16)
+			var statuses:=_directory_wrap(str(row.status),width,12)
+			directory_line_cache.append({"names":names,"statuses":statuses})
+			directory_row_height=maxf(directory_row_height,7.0+names.size()*name_h+3.0+statuses.size()*status_h+6.0)
+
+	func _ensure_directory_layout()->void:
+		if _dir_layout_width!=size.x or directory_line_cache.size()!=directory_rows.size():rebuild_directory_layout()
+
 	func rows_per_page()->int:
-		return maxi(1, mini(10, floori((size.y-DIR_HEADER)/DIR_ROW)))
+		_ensure_directory_layout()
+		return maxi(1, mini(10, floori((size.y-DIR_HEADER)/directory_row_height)))
 	func directory_page_count()->int:
 		return maxi(1, ceili(float(directory_rows.size())/float(rows_per_page())))
 	func directory_index_at(p:Vector2)->int:
 		if not Rect2(Vector2.ZERO,size).has_point(p) or p.y<DIR_HEADER:return -1
-		var slot:=floori((p.y-DIR_HEADER)/DIR_ROW)
-		if slot>=rows_per_page():return -1
-		var i:=directory_page*rows_per_page()+slot
+		var count:=rows_per_page()
+		var slot:=floori((p.y-DIR_HEADER)/directory_row_height)
+		if slot>=count:return -1
+		var i:=directory_page*count+slot
 		return i if i<directory_rows.size() else -1
 	func _draw_directory()->void:
 		var font:=ThemeDB.fallback_font
+		var count:=rows_per_page()
 		draw_string(font,Vector2(12,18),"%s  •  %d / %d" % [directory_title.to_upper(),directory_page+1,directory_page_count()],HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
-		var first:=directory_page*rows_per_page()
-		for i in range(first,mini(directory_rows.size(),first+rows_per_page())):
+		var first:=directory_page*count
+		var name_h:=ceilf(font.get_height(16))+1.0
+		var status_h:=ceilf(font.get_height(12))+1.0
+		for i in range(first,mini(directory_rows.size(),first+count)):
 			var row:=directory_rows[i]
-			var y:=DIR_HEADER+(i-first)*DIR_ROW
-			var rect:=Rect2(4,y,size.x-8,DIR_ROW-3)
+			var y:=DIR_HEADER+(i-first)*directory_row_height
+			var rect:=Rect2(4,y,size.x-8,directory_row_height-3)
 			draw_rect(rect,Color(0.09,0.16,0.17))
 			var tint:=Color(0.7,0.75,0.74) if not row.available else Color(0.45,0.95,0.85)
-			draw_string(font,Vector2(13,y+19),str(row.name),HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),16,Color.WHITE)
-			draw_string(font,Vector2(13,y+37),str(row.status),HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),12,tint)
-			draw_string(font,Vector2(size.x-22,y+27),"›",HORIZONTAL_ALIGNMENT_LEFT,-1,20,tint)
+			var cy:=y+7.0+font.get_ascent(16)
+			for line:String in directory_line_cache[i].names:
+				draw_string(font,Vector2(13,cy),line,HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),16,Color.WHITE);cy+=name_h
+			cy+=3.0+font.get_ascent(12)-font.get_ascent(16)
+			for line:String in directory_line_cache[i].statuses:
+				draw_string(font,Vector2(13,cy),line,HORIZONTAL_ALIGNMENT_LEFT,maxf(1,size.x-34),12,tint);cy+=status_h
+			draw_string(font,Vector2(size.x-22,y+directory_row_height*0.5+6),"›",HORIZONTAL_ALIGNMENT_LEFT,-1,20,tint)
+
 	func fit() -> void:
 		centre = bounds.get_center()
 		zoom = 1.0
@@ -1218,6 +1272,11 @@ func _selected_hub_walk() -> Dictionary:
 	return {}
 
 func _update_selection() -> void:
+	_update_selection_content()
+	if _layout_view.x>0.0 and _layout_text_state()!=_layout_text_key:
+		layout_for(_layout_view,_layout_safe)
+
+func _update_selection_content() -> void:
 	_sync_directory()
 	if directory_open:
 		travel_button.disabled=true
@@ -1265,7 +1324,7 @@ func _update_selection() -> void:
 			if r.id==selected_ride:row=r;break
 		status.text=str(row.get("name","Mapped attraction"))+" • mapped outline only; no game destination"
 	else:status.text="Tap an actual viewpoint or mapped ride outline"
-	detail.text=str(v.get("source_id",""))+" • game viewpoint; public access unverified" if not v.is_empty() else "Pan with one finger • pinch or use + / − • no verified pedestrian routes"
+	detail.text=str(v.get("source_id",""))+" • game viewpoint; public access unverified" if not v.is_empty() else "Drag / pinch • sticks pan / point • A select • B back • game walks only; real access unverified"
 	if selected=="zoo_walk_start":detail.text="Separate game checkpoint teleport • real access unverified"
 	canvas.selected=selected;canvas.selected_ride=selected_ride
 	canvas.queue_redraw()
@@ -1416,6 +1475,7 @@ func _rebuild_directory()->void:
 			if canvas.player_xz.is_finite():dist=" • %dm away (map)" % roundi(row.point.distance_to(canvas.player_xz))
 			directory_rows.append({"id":row.id,"ride":"","candidate":"","point":row.point,"name":row.name,"available":false,"status":str(row.type)+dist+" • map only","is_place":true})
 		canvas.directory_rows=directory_rows
+		canvas.rebuild_directory_layout()
 		return
 	for r:Dictionary in ride_rows:
 		var a:=false
@@ -1435,6 +1495,7 @@ func _rebuild_directory()->void:
 			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":title,"available":true,"status":"Game-tested walking guide"})
 	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
 	canvas.directory_rows=directory_rows
+	canvas.rebuild_directory_layout()
 func _sync_directory()->void:
 	canvas.directory_open=directory_open
 	canvas.directory_title=str(PLACE_NAMES.get(place_category,"Rides"))
@@ -1492,7 +1553,36 @@ func _layout_for_view()->void:
 	if v.x<160 or v.y<160:v=Vector2(1280,720)
 	layout_for(v,safe_insets(v,Vector2(DisplayServer.screen_get_size()),Rect2(DisplayServer.get_display_safe_area())))
 
+# Read the actual wrapped line count using the configured Label, retaining all
+# text/credit characters. Add a measured line-spacing allowance instead of a
+# fixed caption height. No map data refresh, digest, or route probe is involved.
+func _layout_label_height(l:Label,width:float,fs:int)->float:
+	l.add_theme_font_size_override("font_size",fs)
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.size=Vector2(width,1.0)
+	var lines:=maxi(1,l.get_line_count())
+	var h:=ceilf(l.get_theme_font("font").get_height(fs)*lines+float(l.get_theme_constant("line_spacing"))*maxi(0,lines-1))+2.0
+	l.size=Vector2(width,h)
+	return h
+
+func _layout_text_state()->Array:
+	var result:Array=[directory_open,progress.text,status.text,detail.text]
+	for b:Button in toolbar:result.append(b.text)
+	return result
+
+func _cancel_relayout_gesture()->void:
+	var active:=not map_touches.is_empty() or not touch_buttons.is_empty() or mouse_down
+	map_touches.clear();touch_origins.clear();touch_buttons.clear();mouse_down=false;mouse_moved=false;touch_moved=false
+	if active and is_instance_valid(player):
+		var pad:Variant=player.get("gamepad")
+		if pad!=null and pad.has_method("reset_sticks"):pad.reset_sticks()
+
 func layout_for(view:Vector2,safe:Vector4)->void:
+	var before_canvas:=Rect2(canvas.position,canvas.size)
+	var before_buttons:Array[Rect2]=[]
+	for b:Button in toolbar+[close_button]:before_buttons.append(Rect2(b.position,b.size))
+	var changed_view:=_layout_view!=view or _layout_safe!=safe
+	_layout_view=view;_layout_safe=safe
 	var scale:=clampf(minf(view.x,view.y)/720.0,0.68,1.3)
 	var pad:=maxf(8.0,12.0*scale);var gap:=maxf(4.0,6.0*scale)
 	var x:=safe.x+pad;var y:=safe.y+pad;var w:=maxf(1.0,view.x-safe.x-safe.z-2*pad)
@@ -1501,23 +1591,46 @@ func layout_for(view:Vector2,safe:Vector4)->void:
 	var close_w:=maxf(68.0,90.0*scale)
 	close_button.position=Vector2(x+w-close_w,y);close_button.size=Vector2(close_w,bh)
 	close_button.add_theme_font_size_override("font_size",maxi(12,roundi(16*scale)))
-	header.text="PARK MAP  •  NORTH UP";header.position=Vector2(x,y);header.size=Vector2(w-close_w-gap,roundi(25*scale));header.add_theme_font_size_override("font_size",roundi(20*scale))
-	progress.position=Vector2(x,y+roundi(26*scale));progress.size=Vector2(w-close_w-gap,roundi(38*scale));progress.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));progress.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var bar_y:=bottom-bh
+	header.text="PARK MAP  •  NORTH UP";header.position=Vector2(x,y)
+	var header_w:=maxf(1.0,w-close_w-gap)
+	var header_h:=_layout_label_height(header,header_w,maxi(13,roundi(20*scale)))
+	progress.position=Vector2(x,y+header_h+gap)
+	var progress_h:=_layout_label_height(progress,header_w,maxi(11,roundi(13*scale)))
 	var each:float=(w-4*gap)/5.0
+	var split_action:=false
+	for b:Button in toolbar:
+		var fs:=maxi(11,roundi(16*scale if each>100 else 13*scale))
+		b.add_theme_font_size_override("font_size",fs)
+		var skin:=b.get_theme_stylebox("normal")
+		var need:=b.get_theme_font("font").get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x+skin.get_margin(SIDE_LEFT)+skin.get_margin(SIDE_RIGHT)+4.0
+		if need>each:split_action=true
+	var bar_y:=bottom-bh
+	if split_action:
+		bar_y-=bh+gap
+		each=(w-3*gap)/4.0
 	for i in range(toolbar.size()):
-		var b:=toolbar[i];b.position=Vector2(x+i*(each+gap),bar_y);b.size=Vector2(each,bh);b.add_theme_font_size_override("font_size",maxi(11,roundi(16*scale if each>100 else 13*scale)))
-	var detail_h:=maxf(27.0,34.0*scale)
-	var status_h:=maxf(22.0,26.0*scale)
-	var legend_h:=maxf(30.0,36.0*scale)
-	detail.position=Vector2(x,bar_y-gap-detail_h);detail.size=Vector2(w,detail_h);detail.add_theme_font_size_override("font_size",maxi(11,roundi(13*scale)));detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	status.position=Vector2(x,detail.position.y-gap-status_h);status.size=Vector2(w,status_h);status.add_theme_font_size_override("font_size",maxi(13,roundi(17*scale)))
-	legend.text="Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference • Lilac fill: mapped station\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
-	legend.position=Vector2(x,status.position.y-gap-legend_h);legend.size=Vector2(w,legend_h);legend.add_theme_font_size_override("font_size",maxi(11,roundi(12*scale)));legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var map_top:=y+maxf(bh,roundi(63*scale))+gap
+		var b:=toolbar[i]
+		if split_action and i==toolbar.size()-1:
+			b.position=Vector2(x,bottom-bh);b.size=Vector2(w,bh)
+		else:
+			b.position=Vector2(x+i*(each+gap),bar_y);b.size=Vector2(each,bh)
+	var detail_h:=_layout_label_height(detail,w,maxi(11,roundi(13*scale)))
+	detail.position=Vector2(x,bar_y-gap-detail_h)
+	var status_h:=_layout_label_height(status,w,maxi(13,roundi(17*scale)))
+	status.position=Vector2(x,detail.position.y-gap-status_h)
+	legend.text="© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026" if directory_open else "Cyan: loaded/authored route • Amber: model available • Grey: mapped only • Blue: mapped water • Outline: water/wet-play zone • Green/purple: places • Diamond: historic reference • Lilac fill: mapped station\n© OpenStreetMap contributors (ODbL) • EA LiDAR 2021 (OGL) • OS OpenData © Crown copyright 2026"
+	var legend_h:=_layout_label_height(legend,w,maxi(11,roundi(12*scale)))
+	legend.position=Vector2(x,status.position.y-gap-legend_h)
+	var map_top:=y+maxf(bh,header_h+gap+progress_h)+gap
 	canvas.position=Vector2(x,map_top);canvas.size=Vector2(w,maxf(72.0,legend.position.y-gap-map_top))
 	canvas.recompute()
 	if directory_open:_sync_directory()
+	var geometry_changed:=changed_view or before_canvas!=Rect2(canvas.position,canvas.size)
+	var after_buttons:Array=toolbar+[close_button]
+	for i in range(after_buttons.size()):
+		if before_buttons[i]!=Rect2(after_buttons[i].position,after_buttons[i].size):geometry_changed=true
+	if geometry_changed:_cancel_relayout_gesture()
+	_layout_text_key=_layout_text_state()
 
 func _button_at(p:Vector2)->Button:
 	for b:Button in toolbar+[close_button]:

@@ -4,7 +4,7 @@ extends SceneTree
 const KIOSK_ID:="metropolis_seating_kiosk"
 const KIOSK_PATH:="res://scenic_previews/metropolis_seating_kiosk.glb"
 const KIOSK_SHA:="c5efc973b8e8c192f3cf39cd50b6e26051bf1cb7b7bd7db266a22e02910bac98"
-const SCENIC_SHA:="252499aabfe7d7aa74f900a3c4e8be8775f27425e9b2d1c8e286c53e15d31feb"
+const SCENIC_SHA:="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6"
 class ActualStub extends Node3D:
  var model_nodes:Dictionary={}
  var _pending:Dictionary={}

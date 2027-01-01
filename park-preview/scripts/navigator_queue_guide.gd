@@ -28,6 +28,10 @@ var last_pos := Vector3.INF
 var _sample_clock := 0.0
 var _asset_present := false
 var _touches: Dictionary = {}
+var _layout_view:=Vector2.ZERO
+var _layout_safe:=Vector4.ZERO
+var _layout_text_key:Array=[]
+var _layout_line_key:Array=[]
 var surface: Control
 var card: Panel
 var title_label: Label
@@ -72,6 +76,7 @@ func _show_guide()->void:
 	set_process(true);set_process_input(true)
 	_layout_for_view()
 	_update_live(0.0)
+	_refresh_text_layout()
 
 func close_guide()->void:
 	if not opened:return
@@ -130,6 +135,7 @@ func _process(delta:float)->void:
 	var dt:=_sample_clock
 	_sample_clock=0.0
 	_update_live(dt)
+	if opened:_refresh_text_layout()
 
 func _update_live(delta:float)->void:
 	var present:=_navigator_resident()
@@ -290,27 +296,59 @@ func _layout_for_view()->void:
 	if v.x<160 or v.y<160:v=Vector2(1280,720)
 	layout_for(v,safe_insets(v,Vector2(DisplayServer.screen_get_size()),Rect2(DisplayServer.get_display_safe_area())))
 
+func _layout_text_state()->Array:
+	return [title_label.text,status_label.text,detail_label.text]
+
+func _layout_line_state()->Array:
+	return [title_label.get_line_count(),status_label.get_line_count(),detail_label.get_line_count()]
+
+# Numeric distance changes need no relayout unless the wrapped line count
+# changes. Called on existing 10Hz guide updates, not every render frame.
+func _refresh_text_layout()->void:
+	var text:=_layout_text_state()
+	if text==_layout_text_key:return
+	if _layout_view.x>0.0 and _layout_line_state()!=_layout_line_key:
+		layout_for(_layout_view,_layout_safe)
+	else:_layout_text_key=text
+
+func _measured_label_height(l:Label,width:float,fs:int)->float:
+	l.add_theme_font_size_override("font_size",fs)
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.size=Vector2(width,1.0)
+	var lines:=maxi(1,l.get_line_count())
+	var h:=ceilf(l.get_theme_font("font").get_height(fs)*lines+float(l.get_theme_constant("line_spacing"))*maxi(0,lines-1))+2.0
+	l.size=Vector2(width,h)
+	return h
+
 func layout_for(view:Vector2,safe:Vector4)->void:
+	var prior_close:=Rect2(card.position+close_button.position,close_button.size)
+	var changed_view:=_layout_view!=view or _layout_safe!=safe
+	_layout_view=view;_layout_safe=safe
 	var scale:=clampf(minf(view.x,view.y)/720.0,0.68,1.2)
 	var pad:=maxf(6.0,9.0*scale)
 	var usable:=view.x-safe.x-safe.z-2*pad
 	var w:=minf(usable,410.0*scale)
-	var h:=maxf(85.0,96.0*scale)
 	# Landscape keeps upper left park info and upper right operator button free.
 	# Narrow/portrait places the guide below the park-info band.
 	var left:=safe.x+pad+(usable-w)*0.5
 	var overlap_info:=left<safe.x+2*pad+360.0*scale
 	var y:=safe.y+pad+(105.0*scale if overlap_info or view.x/view.y<=1.4 else 0.0)
-	card.position=Vector2(left,y);card.size=Vector2(w,h)
 	var arrow_w:=maxf(42.0,54.0*scale);var close_w:=48.0
-	arrow.position=Vector2(pad,(h-arrow_w)*0.5);arrow.size=Vector2(arrow_w,arrow_w)
 	close_button.position=Vector2(w-pad-close_w,pad);close_button.size=Vector2(close_w,48.0);close_button.add_theme_font_size_override("font_size",26)
 	var x0:=2*pad+arrow_w
 	var tw:=maxf(1.0,w-x0-close_w-2*pad)
-	title_label.position=Vector2(x0,pad);title_label.size=Vector2(tw,roundi(21*scale));title_label.add_theme_font_size_override("font_size",maxi(11,roundi(14*scale)))
-	status_label.position=Vector2(x0,title_label.position.y+title_label.size.y);status_label.size=Vector2(tw,roundi(22*scale));status_label.add_theme_font_size_override("font_size",maxi(11,roundi(14*scale)))
-	detail_label.position=Vector2(x0,maxf(status_label.position.y+status_label.size.y,close_button.position.y+close_button.size.y+2.0));detail_label.size=Vector2(w-x0-pad,roundi(21*scale));detail_label.add_theme_font_size_override("font_size",maxi(10,roundi(12*scale)))
+	title_label.position=Vector2(x0,pad)
+	var title_h:=_measured_label_height(title_label,tw,maxi(11,roundi(14*scale)))
+	status_label.position=Vector2(x0,pad+title_h)
+	var status_h:=_measured_label_height(status_label,tw,maxi(11,roundi(14*scale)))
+	detail_label.position=Vector2(x0,maxf(status_label.position.y+status_h,close_button.position.y+close_button.size.y+2.0))
+	var detail_h:=_measured_label_height(detail_label,maxf(1.0,w-x0-pad),maxi(10,roundi(12*scale)))
+	var h:=maxf(maxf(85.0,96.0*scale),detail_label.position.y+detail_h+2.0*pad+6.0)
+	card.position=Vector2(left,y);card.size=Vector2(w,h)
+	arrow.position=Vector2(pad,(h-arrow_w)*0.5);arrow.size=Vector2(arrow_w,arrow_w)
 	progress_bar.position=Vector2(x0,h-pad-6);progress_bar.size=Vector2(w-x0-pad,6)
+	if changed_view or prior_close!=Rect2(card.position+close_button.position,close_button.size):_touches.clear()
+	_layout_text_key=_layout_text_state();_layout_line_key=_layout_line_state()
 
 func _other_modal()->bool:
 	return is_instance_valid(player) and (player.get("operator_modal")==true or player.get("park_map_modal")==true or player.get("map_open")==true)

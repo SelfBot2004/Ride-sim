@@ -18,7 +18,7 @@ func pump(s:Node,pred:Callable)->bool:
   await process_frame
  return false
 func run()->void:
- assert(FileAccess.get_sha256("res://data/scenic_preview_manifest.json")=="252499aabfe7d7aa74f900a3c4e8be8775f27425e9b2d1c8e286c53e15d31feb")
+ assert(FileAccess.get_sha256("res://data/scenic_preview_manifest.json")=="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6")
  var mf:=FileAccess.get_sha256("res://actual_assets/manifest.json")
  var coll:=FileAccess.get_sha256("res://actual_assets/paving_collision.bin")
  assert(coll=="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83")
