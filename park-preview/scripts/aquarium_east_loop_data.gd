@@ -1,7 +1,7 @@
 extends RefCounted
 ## Exact source-connected Zoo main to Aquarium-side loop walk. Original source terrain/paving only.
 const PATH:="res://data/aquarium_east_loop.json"
-const SHA:="b083b1713a6b98bb90a1d038d11f780f7bf7081900f00f75b00716e3f56d89c7"
+const SHA:="44b2e1554ea6d54dc3180151b7f4c7195f76b2e3f66f26022cd3fe26141046d6"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=892

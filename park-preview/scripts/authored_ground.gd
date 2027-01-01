@@ -321,7 +321,7 @@ static func _attach_broad_paths(out:ShaderMaterial)->void:
 
 
 # P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
-const P49_PROMENADE_META_SHA="44d5adf7e7584a770a7343556a0d38641e61d9dfebb2baf8e3d52b69a435a922"
+const P49_PROMENADE_META_SHA="28b9b60029f0ddb1b77d311347416cef68a000a179294137d780825b7c35634e"
 static func _p49_sha(b:PackedByteArray)->String:
 	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
 	return c.finish().hex_encode()
@@ -367,7 +367,7 @@ static func _attach_p49_east_walk(out:ShaderMaterial)->void:
 
 
 # Separate exact source-backed Navigator south / Velocity north forecourt.
-const P50_FORECOURT_META_SHA="df5ca60f4434afddbe8c6d679960888bb7513d324fb9d59097ca3af55074af35"
+const P50_FORECOURT_META_SHA="04b8ac5ee00d2e86ed8f50943f46446de2600f40a208e60b96919da39677e401"
 static func _p50_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*177 or _p49_sha(old)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
 	if raw.size()!=103*34 or _p49_sha(raw)!="5593ac5b000bbd053d1a995bbf2712d3c6160a7942d8fc0c99df35687dd64c40":return PackedByteArray()
@@ -409,7 +409,7 @@ static func _attach_p50_forecourt(out:ShaderMaterial)->void:
 
 
 # Two small, independently traced source-supported hardstanding gaps (P51).
-const P51_PATHS_META_SHA="466f727a14e3ffcdace2b07a90b395d6a0d2f3074f71d34cd90f9b6827de7530"
+const P51_PATHS_META_SHA="629176a98404b99fec395f0e06fe6e10e500887d61e0e19bcddd4b071861fa36"
 static func _p51_atlas_candidate(old:PackedByteArray,a:PackedByteArray,b:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*211 or _p49_sha(old)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
 	if a.size()!=17*26 or _p49_sha(a)!="8754f5b7e9bac2acb35d2ec48d53f4ce604bddb891ab9bbb0165dfefc676e9e8":return PackedByteArray()
@@ -453,7 +453,7 @@ static func _attach_p51_path_patches(out:ShaderMaterial)->void:
 
 # P57 west Azur Games public-side visual hardstanding, independent 2021 walk and 2023 georeferenced aerial.
 # Exact old atlas retained; no added mobile sampler, no collision or route changes.
-const P57_WEST_META_SHA="7839fc73d3962d817adf037c8275f610e2ca85db0e1848daba5f062733fd50ab"
+const P57_WEST_META_SHA="bf1a4d1c04d392ccc9ed14d95d5dcd3a4378bcc382ac57ad45bfc40f96db7d18"
 static func _p57_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*237 or _p49_sha(old)!="bc331ab74eb310ec6357f711788ce5206fb0d4056747799a68ade121cc0d3e99":return PackedByteArray()
 	if raw.size()!=42*64 or _p49_sha(raw)!="dc9c8d768285616df4b4ab6cc5f4f23077722f3687bce1138f9ca075261a8d9d":return PackedByteArray()
@@ -488,7 +488,7 @@ static func _attach_p57_west_hardstanding(out:ShaderMaterial)->void:
 
 # P60 conservative unobstructed south Azur approach hardstanding; exact finish/cutline HOLD.
 # Reuses nearest atlas sampler, exact P57 prefix, independent 2021 walk/current aerial/native DTM.
-const P60_AZUR_SOUTH_META_SHA="d2ee7fa8aad0cee86d4bfbc0292b5b7c2d618b4fb886e1709ca800368db3248f"
+const P60_AZUR_SOUTH_META_SHA="db593cbef5f84a2b85cae2d0030065499c805a0a427bf09f8f3dcfa35e299da0"
 static func _p60_azur_south_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*301 or _p49_sha(old)!="6c149b6aa17f9b112cbe46a1f678dd5962173b04f16f1b73328b363e72eb5a71":return PackedByteArray()
 	if raw.size()!=20*10 or _p49_sha(raw)!="d57b6439a9c2ef23f99c67be675646ddf94df094eb8ba0cfcc2239aa31637454":return PackedByteArray()
@@ -526,7 +526,7 @@ static func _attach_p60_azur_south_gap(out:ShaderMaterial)->void:
 # stop before unresolved Azur hut/shadow edge. Only exact current SIK preview
 # may have an overlapping AABB because its transformed mesh has zero triangles
 # in this padded ROI. Revalidate if any protected source changes.
-const P61_WEST_LINK_META_SHA="8c7f605584bc671d944ce35c39ba457051bf671519b738f5745457f4255a22ef"
+const P61_WEST_LINK_META_SHA="8a22ad1db4cc8ed9c05bda42e893e57dbb5f4c8f5e5373d326f20594959d8d9f"
 static func _p61_west_link_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*311 or _p49_sha(old)!="5ed41f2fb2b3c7198c95a1739241db147debe3d10305d8d009864065cde5b343":return PackedByteArray()
 	if raw.size()!=60*53 or _p49_sha(raw)!="6c3fbd48f4dac11acddc614fd54a08cf01becd15a2ec24d92dc60a64fdfb1679":return PackedByteArray()
@@ -579,7 +579,7 @@ static func _attach_p61_west_link_hardstanding(out:ShaderMaterial)->void:
 
 # P62 exact covered-base material correction (gravel -> locally confirmed concrete).
 # Preserve source coverage B and untouched base bytes; no new texture sampler/collider/route.
-const P62_DINO_META_SHA="12792e1681320254087bd44dafbd2dd8efd0523931ec499170759fc5b4c31686"
+const P62_DINO_META_SHA="644e7287c7d8ff514ffa608c7f97a15a80616767ba4247ed5d3caa08b2737a99"
 static func _p62_dino_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*364 or _p49_sha(old)!="b24dcb29727b94d3abb6bc57d195438a94464355599ce067748e8cea35e09525":return PackedByteArray()
 	if raw.size()!=27*25 or _p49_sha(raw)!="529fddb797505c26e9c67e4f0db696b15dbd06052228b1f89b606df7a4d2dc35":return PackedByteArray()
@@ -645,7 +645,7 @@ static func _attach_p62_dino_apron(out:ShaderMaterial)->void:
 	print("P62_DINO_APRON_READY 42.1431 m2 covered gravel to source concrete; no geometry/collision/route change")
 
 # P63 independent exposed source hardstanding, west walkway remains HOLD.
-const P63_WEST_EXPOSED_META_SHA="024f0f4d3ba46467bb2a4abfa6df8c9a8d083188d79ba8adfce54ad7389e6d09"
+const P63_WEST_EXPOSED_META_SHA="2edc67c9e335dc999455815c5367601bb2e438a9d9ce3fa27c22134ace0b6904"
 static func _p63_atlas_candidate(old:PackedByteArray,south:PackedByteArray,middle:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*389 or _p49_sha(old)!="ad4b6e71bcb3da89ec245f72f104a90330f9d71fd120819f8405c7b29aa06e71":return PackedByteArray()
 	if south.size()!=33*70 or _p49_sha(south)!="b56ab17d7339ba2f04a91818dcea66c1e2ffe3d937a334016f8e5f6d0191756d" or middle.size()!=78*110 or _p49_sha(middle)!="b636ccc64ddbe506248b4963b44374b20dbd1c607d08d9e06f9512854ec0f079":return PackedByteArray()

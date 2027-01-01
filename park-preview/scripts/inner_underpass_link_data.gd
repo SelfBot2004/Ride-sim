@@ -1,7 +1,7 @@
 extends RefCounted
 ## Exact link between existing inner park junction and existing underpass SOUTH endpoint.
 const PATH:="res://data/inner_underpass_link.json"
-const SHA:="ebc091eb02403639f0b35c3e114abff8c1a5adfeb9de3fabddbf81384a7c8b97"
+const SHA:="fd557df23db2bce49df88b6f5ec67032efbbf1a11bfa3e4867c5081486106daf"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","scenic","water","vegetation","velocity_station","velocity_track","velocity_train","hub_context"]
 const POINT_COUNT:=20

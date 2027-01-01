@@ -1,5 +1,5 @@
 extends SceneTree
-const EXPECTED_SHA:="58e8689263f29dcc6e1ecb594de4944daa7dbb8d19183f627a9616206f849082"
+const EXPECTED_SHA:="bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c"
 const COLLIDER_SHA:="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83"
 const ASSET:="res://actual_assets/paving.glb"
 func _initialize()->void:
@@ -9,7 +9,7 @@ func run()->void:
  var admitted:=false
  for row:Dictionary in manifest.models:
   if row.id=="paving":
-   admitted=row.asset_sha256==EXPECTED_SHA and row.bytes==58930804 and row.metrics.sha256==EXPECTED_SHA and row.metrics.bytes==58930804 and row.metrics.images==17 and row.metrics.materials==16 and row.metrics.triangles==80929 and row.metrics.primitives==133
+   admitted=row.asset_sha256==EXPECTED_SHA and row.bytes==71795384 and row.metrics.sha256==EXPECTED_SHA and row.metrics.bytes==71795384 and row.metrics.images==22 and row.metrics.materials==20 and row.metrics.triangles==80929 and row.metrics.primitives==135
  assert(admitted)
  if FileAccess.file_exists(ASSET):assert(FileAccess.get_sha256(ASSET)==EXPECTED_SHA)
  assert(FileAccess.get_sha256("res://actual_assets/paving_collision.bin")==COLLIDER_SHA)
@@ -53,7 +53,7 @@ func run()->void:
   for child:Node in node.get_children():stack.append(child)
  # Native compression bounded; raw GLB byte-exact UV proof is independent.
  assert(max_uv_error<.004)
- assert(total==80929 and meshes==37 and surfaces==133 and fan_triangles==1296 and fan_surfaces==1)
- print("P58_FAN_STAMP_PASS 80929 tris / 133 surfaces, 1296 existing entrance fan tris, 2K PBR, 6m UV max native error=",max_uv_error,"; paving collider unchanged")
+ assert(total==80929 and meshes==37 and surfaces==135 and fan_triangles==1296 and fan_surfaces==1)
+ print("P58_FAN_STAMP_PASS 80929 tris / 135 surfaces, 1296 existing entrance fan tris, 2K PBR, 6m UV max native error=",max_uv_error,"; paving collider unchanged")
  scene.free()
  quit()

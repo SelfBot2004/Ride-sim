@@ -163,3 +163,10 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 
 - Aquarium-east loop: exact 177.229173 m mapped connection from existing Zoo main route to Aquarium-west's eastern end. Original visible paving covers all 1,778 source centre samples, unchanged native ground supports source-defined collider-filter omissions; standalone native 1,784/1,784 sections and 8,523/8,523 grounded frames. Guide map/HUD module staged, consolidated native review required. No teleport or new journal schema.
 - Four independent Mumbo/F1 timber cores may block local gameplay only when exact source models and corresponding existing ground/collision context are resident. Boundaries remain inside the rendered finite timber walls and support ordinary walk-out from older saves. No collision added for bench, soil canopy or guessed area; source route clearance and between-bed paths checked. Original park collider and terrain unchanged. Combined native source/import guard and physical tests pending.
+
+
+### P65 park plaza material corrections
+
+- Three independently scoped material improvements: grey fan-pattern paving (594 faces, 385.015 m²), Muddy Duck Farm rectangular grey pavers (148 faces, 47.583 m²), and the worn buff Splish Splosh perimeter edge (292 faces, 17.727 m²). Current imagery and historical ground views support material appearance; no exact surveyed texture dimensions are claimed.
+- Original 80,929 oriented triangles, underlying position/normal/index geometry, terrain and collision preserved. Native paving contains 135 surfaces; Splosh native tangent seams duplicate eight source vertices without changing the 292 faces. The exact editor-import geometry, normal, index and UV arrays are tested. Maintains all historic source metadata pins separately from exact current imported scene pins.
+- No new collision, public access claim, Android export or physical-device certification.

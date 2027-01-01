@@ -3,7 +3,7 @@ extends RefCounted
 ## Revalidate the source row (not unrelated additions to the larger park map),
 ## existing collision bytes, historical ground and tested visual model identities.
 const PATH:="res://data/entrance_approach_route.json"
-const SHA:="45ad7b888199dea37c05a6a5a2b46050aaa4671e3101d0942e68b42182d8ea56"
+const SHA:="a6b1d3aa865f9f6dafa0c0457dc5c1e287faa30333727743ba6686704368c0ad"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","scenic","water","vegetation"]
 const POINT_COUNT:=234

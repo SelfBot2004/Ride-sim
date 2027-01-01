@@ -4,7 +4,7 @@ extends Node3D
 const META:String="res://data/east_zoo_pond_meta.json"
 const DATA:String="res://data/east_zoo_pond_mesh.json"
 const SHA:String="df88a90a9d19ae05c9c5d7bf81152e99fff9be3bc4f39219d67606f4b4d00bdc"
-const META_SHA:String="a7dc861a032de84886d82961b1acf22d8fc3869c4048e8896f518102d562e050"
+const META_SHA:String="1a0273e915cc3ec720d5c5d984a337563f8f946a6f9e49af25970bb0af4b375e"
 var source_area_m2:float=0.0
 var source_proxy_odn_m:float=0.0
 var display_bias_m:float=0.0

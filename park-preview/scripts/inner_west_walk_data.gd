@@ -2,7 +2,7 @@ extends RefCounted
 ## Exact 20.738m source customer footway between existing inner junction and western junction.
 ## Game walking only. Beyond the mapped endpoint, the observed western corridor is still HOLD.
 const PATH:="res://data/inner_to_west_junction.json"
-const SHA:="e4bae365e4f53f2ee8b9c1e1b54819a91c731b43b2754a1f60b86eeec15a6994"
+const SHA:="fb72578969a351b8167253fbf9c264c94768fda45ef91284d0e9cfa673dff668"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","scenic","water","vegetation","velocity_station","velocity_track","velocity_train","hub_context","hub_f1","navigator"]
 const POINT_COUNT:=86
