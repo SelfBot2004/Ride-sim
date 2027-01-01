@@ -3,8 +3,9 @@ const S=preload("res://scripts/route_digest_scope.gd")
 const H=preload("res://scripts/exact_pack_source_pin.gd")
 const Z=preload("res://scripts/zoo_main_north_link_data.gd")
 const C=preload("res://scripts/cliff_facilities_loop_data.gd")
+const F=preload("res://scripts/farm_nature_side_loop_data.gd")
 const MH="1ce9fd624129e0599aab2d1a8843d430848e3a9a166ce6f72a6fdf34e6a887d0"
-const ATTACH=["_attach_hub_west_route","_attach_hub_cliff_route","_attach_cliff_east_route","_attach_cliff_facilities_route","_attach_cliff_facilities_loop","_attach_splosh_east_route","_attach_entrance_approach_route","_attach_entrance_inner_route","_attach_metropolis_arrival_walk","_attach_inner_underpass_link","_attach_inner_west_walk","_attach_metropolis_west_walk","_attach_zoo_paths_route","_attach_zoo_north_branch","_attach_zoo_main_north_link","_attach_zoo_nature_walk","_attach_aquarium_west_walk","_attach_aquarium_east_loop","_attach_aquarium_shortcut_walk"]
+const ATTACH=["_attach_hub_west_route","_attach_hub_cliff_route","_attach_cliff_east_route","_attach_cliff_facilities_route","_attach_cliff_facilities_loop","_attach_splosh_east_route","_attach_entrance_approach_route","_attach_entrance_inner_route","_attach_metropolis_arrival_walk","_attach_inner_underpass_link","_attach_inner_west_walk","_attach_metropolis_west_walk","_attach_zoo_paths_route","_attach_zoo_north_branch","_attach_zoo_main_north_link","_attach_zoo_nature_walk","_attach_farm_nature_side_loop","_attach_aquarium_west_walk","_attach_aquarium_east_loop","_attach_aquarium_shortcut_walk"]
 var checks:=0
 var failures:=0
 func ck(ok:bool,msg:String)->void:
@@ -48,8 +49,9 @@ func run()->void:
   alias.id="unexpected_alias";wrong.models.append(alias)
   ck(not H.hub_packed_binding_matches(cfg,wrong,H.HUB_IMPORTED_SHA,true,false),"duplicate alias denied")
   ck(S.hash_file("res://missing.bin",scope)=="" and S.hash_file("res://../invalid",scope)=="","missing/traversal fail closed")
-  ck(Z.verified("res://data/missing-map.json",scope).is_empty() and C.verified("res://data/missing-map.json",scope).is_empty(),"invalid map rejected under scope")
+  ck(Z.verified("res://data/missing-map.json",scope).is_empty() and C.verified("res://data/missing-map.json",scope).is_empty() and F.verified("res://data/missing-map.json",scope).is_empty(),"invalid map rejected under scope")
   scope.close()
+  ck(F.verified("res://data/park_map_data.json",scope).is_empty(),"closed scope rejects new farm route")
   ck(S.hash_file(H.MANIFEST,scope)=="","closed scope cannot be reused")
   var again:Variant=S.new()
   ck(S.hash_file(H.MANIFEST,again)==MH and again.physical_reads==1,"new scope rereads actual bytes")
@@ -65,7 +67,8 @@ func run()->void:
  var full_ms:=float(Time.get_ticks_usec()-t)/1000.0
  var expected:Dictionary={}
  for row:Dictionary in m.route_rows:expected[row.id]=row.points
- ck(expected.has("zoo_main_north_link") and expected.has("cliff_facilities_loop"),"two actual new routes present")
+ ck(expected.has("zoo_main_north_link") and expected.has("cliff_facilities_loop") and expected.has("farm_nature_side_loop"),"all three new routes present")
+ ck(expected.size()==21 and expected.has("navigator_queue") and expected.has("zoo_nature_walk"),"actual 21 authored rows including original navigator and farm parent")
  var sample_rows:=[]
  if expect_packed:
   for round:int in 4:
@@ -88,6 +91,6 @@ func run()->void:
      ck(scope.physical_reads<scope.logical_reads,"repeated actual SHA calls deduplicated")
      scope.close()
     sample_rows.append(rec)
-  ck(not Z.verified().is_empty() and not C.verified().is_empty(),"standalone fresh guides after scope close")
+  ck(not Z.verified().is_empty() and not C.verified().is_empty() and not F.verified().is_empty(),"standalone fresh guides after scope close")
  print("P74R_MAP_SCOPE_REVIEW_","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures," full_map_open_ms=",full_ms," actual_route_rows=",expected.size()," scoped_route_attach_samples=",JSON.stringify(sample_rows)," expect_packed=",expect_packed)
  quit(1 if failures else 0)
