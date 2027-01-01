@@ -2,7 +2,7 @@ extends RefCounted
 ## Verified game-only Nature Discovery side loop, source-pinned exact standalone capsule result.
 ## Future packed guide still requires successor package regression. No geometry or access claim.
 const PATH:="res://data/farm_nature_side_loop.json"
-const SHA:="a0ed4e9a26c014e50bc68dbf7fbd110c96f6a1af636ea70487557d8532add61e"
+const SHA:="959df9211623439782efeb49320edc56776b711a400293d313d0e432c22c1dd5"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=[ "paving","fences","water","vegetation" ]
 const POINT_COUNT:=82

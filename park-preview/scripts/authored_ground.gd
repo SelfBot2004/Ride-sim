@@ -709,7 +709,7 @@ static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
 
 
 # Source-only tiny buried actual path face material seam; no route admission.
-const P67_PICNIC_META_SHA="bee92f74afa27d06694383947b6b44cf7dc0328a5ef75e99db2bbf964e5cb900"
+const P67_PICNIC_META_SHA="2433f78fe181dbeab3e20895601de52f722e8749b35bb9c40c91aee36d4f31c9"
 static func _p67_picnic_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*499 or _p49_sha(old)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
 	if raw.size()!=41*41 or _p49_sha(raw)!="700bc068e037030fd570f6e903ab334a3c6a5069b46f3b10d267444347354e15":return PackedByteArray()
@@ -743,7 +743,7 @@ static func _attach_p67_picnic_seam(out:ShaderMaterial)->void:
 
 
 # P71 source-exposed Metropolis-Hub visual hardstanding only; no route admission.
-const P71_METROPOLIS_HUB_META_SHA="e52a0d3e6a55b2f4cafe58303cf54aaadfc4140fa1da95d657825504d55a94db"
+const P71_METROPOLIS_HUB_META_SHA="ef35cfd03b741ff2e7650ebbde862d979d14e8a3dfaf9e4baebfc640abffeca7"
 static func _p71_metropolis_hub_atlas_candidate(old:PackedByteArray,corner:PackedByteArray,shop:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*540 or _p49_sha(old)!="1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb":return PackedByteArray()
 	if corner.size()!=86*50 or _p49_sha(corner)!="c96448a38188f45e8e14c89155b94e8c55396f4cee1f3aa67f09af4aa83a48a4":return PackedByteArray()
@@ -779,7 +779,7 @@ static func _attach_p71_metropolis_hub(out:ShaderMaterial)->void:
 	print("P71_METROPOLIS_HUB_READY 60.4375m2 source-exposed hardstanding visual only; route HOLD")
 
 # Source-relative exposed west plaza finish; no walk admission or surveyed boundary.
-const WEST_PLAZA_META_SHA="f54ef575ad9494fa8de20393b6bef1dbb1cefa2f8352a8296c143b26e66ff0d6"
+const WEST_PLAZA_META_SHA="525d54d869366901af4e8c1fb75e70cf08d39772b988762a30af4a077b70234b"
 const WEST_SIK_PATH="res://scenic_previews/sik.glb"
 const WEST_SIK_RAW_SHA="f8d1f201deee5af8f4f72f6246f870195db93a1970bf253941d6c4124a2e7c30"
 const WEST_SIK_IMPORTED="res://.godot/imported/sik.glb-10536fcd3401a2d7a4162549496b5f18.scn"
@@ -816,7 +816,7 @@ static func _west_plaza_sik_current()->bool:
 	return _west_plaza_sik_binding(false,"",cfg,FileAccess.get_sha256(WEST_SIK_IMPORTED),ResourceLoader.exists(WEST_SIK_PATH,"PackedScene"),FileAccess.file_exists(WEST_SIK_PATH+".remap"))
 
 static func _west_plaza_preview_guard(rows:Array,meta:Dictionary)->bool:
-	if rows.size()!=43 or meta.get("padded_roi_xz")!=[-21.875,37.375,-12.875,44.125]:return false
+	if rows.size()!=45 or meta.get("scenic_count")!=45 or meta.get("padded_roi_xz")!=[-21.875,37.375,-12.875,44.125]:return false
 	var pin:Variant=meta.get("allowed_preview")
 	if not pin is Dictionary or pin.get("id")!="sik" or pin.get("path")!=WEST_SIK_PATH or pin.get("sha256")!=WEST_SIK_RAW_SHA or pin.get("triangles_in_padded_roi")!=0 or pin.get("triangles")!=100296 or pin.get("source_proof_sha256")!="6be2ba80c0497989ce00f0f341115ea0cdd2a44de5d977821b5932aad0ca3455":return false
 	var ids:Dictionary={};var paths:Dictionary={};var seen:=false
