@@ -441,25 +441,31 @@ func _read_map() -> void:
 	canvas.buildings=_load_geometry(parsed.get("buildings",[]))
 	ride_rows=_load_geometry(parsed.get("rides",[]))
 	route_rows=_load_geometry(parsed.get("authored_routes",[]))
-	_attach_hub_west_route()
-	_attach_hub_cliff_route()
-	_attach_cliff_east_route()
-	_attach_cliff_facilities_route()
-	_attach_cliff_facilities_loop()
-	_attach_splosh_east_route()
-	_attach_entrance_approach_route()
-	_attach_entrance_inner_route()
-	_attach_metropolis_arrival_walk()
-	_attach_inner_underpass_link()
-	_attach_inner_west_walk()
-	_attach_metropolis_west_walk()
-	_attach_zoo_paths_route()
-	_attach_zoo_north_branch()
-	_attach_zoo_main_north_link()
-	_attach_zoo_nature_walk()
-	_attach_aquarium_west_walk()
-	_attach_aquarium_east_loop()
-	_attach_aquarium_shortcut_walk()
+	var scope:Variant=preload("res://scripts/route_digest_scope.gd").open_for_map(data_path)
+	if scope!=null:
+		var pin=preload("res://scripts/exact_pack_source_pin.gd")
+		if not pin.verified_imported_paving("1ce9fd624129e0599aab2d1a8843d430848e3a9a166ce6f72a6fdf34e6a887d0",scope) or not pin.verified_imported_hub_context("1ce9fd624129e0599aab2d1a8843d430848e3a9a166ce6f72a6fdf34e6a887d0",scope):
+			scope.close();scope=null
+	_attach_hub_west_route(scope)
+	_attach_hub_cliff_route(scope)
+	_attach_cliff_east_route(scope)
+	_attach_cliff_facilities_route(scope)
+	_attach_cliff_facilities_loop(scope)
+	_attach_splosh_east_route(scope)
+	_attach_entrance_approach_route(scope)
+	_attach_entrance_inner_route(scope)
+	_attach_metropolis_arrival_walk(scope)
+	_attach_inner_underpass_link(scope)
+	_attach_inner_west_walk(scope)
+	_attach_metropolis_west_walk(scope)
+	_attach_zoo_paths_route(scope)
+	_attach_zoo_north_branch(scope)
+	_attach_zoo_main_north_link(scope)
+	_attach_zoo_nature_walk(scope)
+	_attach_aquarium_west_walk(scope)
+	_attach_aquarium_east_loop(scope)
+	_attach_aquarium_shortcut_walk(scope)
+	if scope!=null:scope.close()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
 	elif FileAccess.file_exists(relief_path):
 		var image:=Image.load_from_file(relief_path)
@@ -919,9 +925,9 @@ func _context_contains(p:Vector2)->bool:
 		if row.bounds.has_point(p):return true
 	return false
 
-func _attach_hub_west_route()->void:
+func _attach_hub_west_route(scope:Variant=null)->void:
 	var path:="res://data/hub_west_route.json"
-	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="4c6e35da89d7393b709f072847659a1c9f53ee087b2d0ea001cc7c0d5558e2c1":return
+	if not FileAccess.file_exists(path) or preload("res://scripts/route_digest_scope.gd").hash_file(path,scope)!="4c6e35da89d7393b709f072847659a1c9f53ee087b2d0ea001cc7c0d5558e2c1":return
 	var row:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not row is Dictionary or row.get("schema")!=1 or row.get("origin")!=ORIGIN or row.get("bidirectional_sections")!=232:return
 	if row.get("route_proof_sha256")!="139893215bfdf543388e3fe4ca3f6f1cb1cfdaec5ef963e0b12fbd98b88a711f":return
@@ -929,14 +935,14 @@ func _attach_hub_west_route()->void:
 	if row.get("source_collision_sha256")!=required:return
 	for id:String in required:
 		var collision_path:="res://actual_assets/"+id+".bin"
-		if not FileAccess.file_exists(collision_path) or FileAccess.get_sha256(collision_path)!=required[id]:return
+		if not FileAccess.file_exists(collision_path) or preload("res://scripts/route_digest_scope.gd").hash_file(collision_path,scope)!=required[id]:return
 	var parsed:=_load_geometry([row])
 	if parsed.size()!=1 or parsed[0].points.size()!=116:return
 	route_rows.append(parsed[0])
 	print("HUB_WEST_ROUTE_READY 25.24m bidirectional game-tested route, no real access claim")
 
-func _attach_hub_cliff_route()->void:
-	var d:=preload("res://scripts/hub_cliff_route_data.gd").verified(data_path)
+func _attach_hub_cliff_route(scope:Variant=null)->void:
+	var d:=preload("res://scripts/hub_cliff_route_data.gd").verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=697:return
@@ -945,9 +951,9 @@ func _attach_hub_cliff_route()->void:
 	route_rows.append(parsed[0])
 	print("HUB_CLIFF_ROUTE_READY 140.74m bidirectional game-only viewpoint walk")
 
-func _attach_cliff_east_route()->void:
+func _attach_cliff_east_route(scope:Variant=null)->void:
 	var source=preload("res://scripts/cliff_east_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -956,9 +962,9 @@ func _attach_cliff_east_route()->void:
 	route_rows.append(parsed[0])
 	print("CLIFF_EAST_ROUTE_READY 218.27m game-only eastern path branch")
 
-func _attach_cliff_facilities_route()->void:
+func _attach_cliff_facilities_route(scope:Variant=null)->void:
 	var source=preload("res://scripts/cliff_facilities_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -967,9 +973,9 @@ func _attach_cliff_facilities_route()->void:
 	route_rows.append(parsed[0])
 	print("CLIFF_FACILITIES_ROUTE_READY 70.47m game-only connected facilities-side footway")
 
-func _attach_splosh_east_route()->void:
+func _attach_splosh_east_route(scope:Variant=null)->void:
 	var source=preload("res://scripts/splosh_east_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -978,9 +984,9 @@ func _attach_splosh_east_route()->void:
 	route_rows.append(parsed[0])
 	print("SPLOSH_EAST_ROUTE_READY 86.79m connected source game walk; no attraction entry")
 
-func _attach_aquarium_shortcut_walk()->void:
+func _attach_aquarium_shortcut_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/aquarium_shortcut_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -991,9 +997,9 @@ func _attach_aquarium_shortcut_walk()->void:
 
 
 
-func _attach_aquarium_east_loop()->void:
+func _attach_aquarium_east_loop(scope:Variant=null)->void:
 	var source=preload("res://scripts/aquarium_east_loop_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -1003,9 +1009,9 @@ func _attach_aquarium_east_loop()->void:
 	print("AQUARIUM_EAST_LOOP_READY 177.23m connected game-only source path; no Aquarium entry")
 
 
-func _attach_aquarium_west_walk()->void:
+func _attach_aquarium_west_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/aquarium_west_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -1014,9 +1020,9 @@ func _attach_aquarium_west_walk()->void:
 	route_rows.append(parsed[0])
 	print("AQUARIUM_WEST_ROUTE_READY 281.83m connected game-only source path; no Aquarium entry")
 
-func _attach_zoo_nature_walk()->void:
+func _attach_zoo_nature_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/zoo_nature_walk_data.gd")
-	var d:=source.verified(data_path)
+	var d:=source.verified(data_path,scope)
 	if d.is_empty():return
 	var parsed:=_load_geometry([d])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -1025,8 +1031,8 @@ func _attach_zoo_nature_walk()->void:
 	route_rows.append(parsed[0])
 	print("ZOO_NATURE_ROUTE_READY 86.53m game-only connected Nature Discovery-side footway")
 
-func _attach_entrance_approach_route()->void:
-	var data:=preload("res://scripts/entrance_route_data.gd").verified(data_path)
+func _attach_entrance_approach_route(scope:Variant=null)->void:
+	var data:=preload("res://scripts/entrance_route_data.gd").verified(data_path,scope)
 	if data.is_empty():return
 	var parsed:=_load_geometry([data])
 	if parsed.size()!=1 or parsed[0].points.size()!=234:return
@@ -1034,8 +1040,8 @@ func _attach_entrance_approach_route()->void:
 	route_rows.append(parsed[0])
 	print("ENTRANCE_APPROACH_ROUTE_READY 46.08m bidirectional game-tested route, no real access claim")
 
-func _attach_entrance_inner_route()->void:
-	var data:=preload("res://scripts/entrance_inner_route_data.gd").verified(data_path)
+func _attach_entrance_inner_route(scope:Variant=null)->void:
+	var data:=preload("res://scripts/entrance_inner_route_data.gd").verified(data_path,scope)
 	if data.is_empty():return
 	var parsed:=_load_geometry([data])
 	if parsed.size()!=1 or parsed[0].points.size()!=321:return
@@ -1045,9 +1051,9 @@ func _attach_entrance_inner_route()->void:
 	print("ENTRANCE_INNER_WALK_READY 63.67m bidirectional game-only junction walk; not connected to Hub")
 
 
-func _attach_zoo_paths_route()->void:
+func _attach_zoo_paths_route(scope:Variant=null)->void:
 	var source=preload("res://scripts/zoo_paths_route_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parsed:=_load_geometry([data])
 	if parsed.size()!=1 or parsed[0].points.size()!=source.POINT_COUNT:return
@@ -1059,9 +1065,9 @@ func _attach_zoo_paths_route()->void:
 	print("ZOO_PATHS_WALK_READY 528.92m bidirectional game-only path; no public access claim")
 
 
-func _attach_zoo_north_branch()->void:
+func _attach_zoo_north_branch(scope:Variant=null)->void:
 	var source=preload("res://scripts/zoo_north_branch_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	# Parent exact map route must also have admitted successfully.
 	var parent_ok:=false
@@ -1076,9 +1082,9 @@ func _attach_zoo_north_branch()->void:
 	print("ZOO_NORTH_BRANCH_READY 83.51m connected game-only branch; no onward arrival route")
 
 
-func _attach_inner_underpass_link()->void:
+func _attach_inner_underpass_link(scope:Variant=null)->void:
 	var source=preload("res://scripts/inner_underpass_link_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parent_ok:=false
 	for row:Dictionary in route_rows:
@@ -1091,9 +1097,9 @@ func _attach_inner_underpass_link()->void:
 	route_rows.append(parsed[0])
 	print("INNER_UNDERPASS_LINK_READY 3.57m source-tested route junction; no new checkpoint")
 
-func _attach_inner_west_walk()->void:
+func _attach_inner_west_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/inner_west_walk_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parent_ok:=false
 	for row:Dictionary in route_rows:
@@ -1106,9 +1112,9 @@ func _attach_inner_west_walk()->void:
 	route_rows.append(parsed[0])
 	print("INNER_WEST_ROUTE_READY 20.74m connected game-only customer path; no onward west route, no new checkpoint")
 
-func _attach_metropolis_west_walk()->void:
+func _attach_metropolis_west_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/metropolis_west_walk_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parent_ok:=false
 	for row:Dictionary in route_rows:
@@ -1121,9 +1127,9 @@ func _attach_metropolis_west_walk()->void:
 	route_rows.append(parsed[0])
 	print("METROPOLIS_WEST_ROUTE_READY 20.61m connected game-only footway; no onward route or checkpoint")
 
-func _attach_metropolis_arrival_walk()->void:
+func _attach_metropolis_arrival_walk(scope:Variant=null)->void:
 	var source=preload("res://scripts/metropolis_arrival_walk_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parent_ok:=false
 	for row:Dictionary in route_rows:
@@ -1586,9 +1592,9 @@ func _notification(what:int)->void:
 		touch_buttons.clear();map_touches.clear();touch_origins.clear();mouse_down=false
 
 
-func _attach_zoo_main_north_link()->void:
+func _attach_zoo_main_north_link(scope:Variant=null)->void:
 	var source=preload("res://scripts/zoo_main_north_link_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parents:Dictionary={"zoo_paths_walk":false,"zoo_north_branch":false}
 	for row:Dictionary in route_rows:
@@ -1602,9 +1608,9 @@ func _attach_zoo_main_north_link()->void:
 	print("ZOO_MAIN_NORTH_LINK_READY ",source.LENGTH_M,"m connected game-only footway; no new checkpoint")
 
 
-func _attach_cliff_facilities_loop()->void:
+func _attach_cliff_facilities_loop(scope:Variant=null)->void:
 	var source=preload("res://scripts/cliff_facilities_loop_data.gd")
-	var data:=source.verified(data_path)
+	var data:=source.verified(data_path,scope)
 	if data.is_empty():return
 	var parents:Dictionary={"hub_cliff_walk":false,"cliff_facilities_walk":false}
 	for row:Dictionary in route_rows:

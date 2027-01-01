@@ -32,8 +32,8 @@ static func _sha_valid(digest:String)->bool:
   if not "0123456789abcdef".contains(digest[k]):return false
  return true
 
-static func exact_file(path:String,digest:String)->bool:
- return FileAccess.file_exists(path) and FileAccess.get_sha256(path)==digest
+static func exact_file(path:String,digest:String,scope:Variant=null)->bool:
+ return FileAccess.file_exists(path) and preload("res://scripts/route_digest_scope.gd").hash_file(path,scope)==digest
 
 # The exporter removes import parameters/dependency metadata from .import, so
 # compare canonical remap semantics, not host and APK .import byte equality.
@@ -69,13 +69,13 @@ static func manifest_provenance_matches(manifest:Variant)->bool:
 static func packed_binding_matches(cfg:ConfigFile,manifest:Variant,scene_sha:String,resource_exists:bool,competing_remap:bool)->bool:
  return not competing_remap and resource_exists and scene_sha==IMPORTED_SHA and remap_matches(cfg) and manifest_provenance_matches(manifest)
 
-static func verified_imported_paving(expected_manifest_sha:String)->bool:
- if not _sha_valid(expected_manifest_sha) or not exact_file(MANIFEST,expected_manifest_sha):return false
+static func verified_imported_paving(expected_manifest_sha:String,scope:Variant=null)->bool:
+ if not _sha_valid(expected_manifest_sha) or not exact_file(MANIFEST,expected_manifest_sha,scope):return false
  var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
  var cfg:=ConfigFile.new()
  if not FileAccess.file_exists(PAVING+".import") or cfg.load(PAVING+".import")!=OK:return false
  if not FileAccess.file_exists(IMPORTED_SCENE):return false
- return packed_binding_matches(cfg,manifest,FileAccess.get_sha256(IMPORTED_SCENE),ResourceLoader.exists(PAVING,"PackedScene"),FileAccess.file_exists(PAVING+".remap"))
+ return packed_binding_matches(cfg,manifest,preload("res://scripts/route_digest_scope.gd").hash_file(IMPORTED_SCENE,scope),ResourceLoader.exists(PAVING,"PackedScene"),FileAccess.file_exists(PAVING+".remap"))
 
 static func hub_remap_matches(cfg:ConfigFile)->bool:
  if not cfg.has_section("remap"):return false
@@ -106,13 +106,13 @@ static func hub_manifest_provenance_matches(manifest:Variant)->bool:
 static func hub_packed_binding_matches(cfg:ConfigFile,manifest:Variant,scene_sha:String,resource_exists:bool,competing_remap:bool)->bool:
  return HUB_IMPORT_APPROVED and not competing_remap and resource_exists and scene_sha==HUB_IMPORTED_SHA and hub_remap_matches(cfg) and hub_manifest_provenance_matches(manifest)
 
-static func verified_imported_hub_context(expected_manifest_sha:String)->bool:
- if not HUB_IMPORT_APPROVED or not _sha_valid(expected_manifest_sha) or not exact_file(MANIFEST,expected_manifest_sha):return false
+static func verified_imported_hub_context(expected_manifest_sha:String,scope:Variant=null)->bool:
+ if not HUB_IMPORT_APPROVED or not _sha_valid(expected_manifest_sha) or not exact_file(MANIFEST,expected_manifest_sha,scope):return false
  var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
  var cfg:=ConfigFile.new()
  if not FileAccess.file_exists(HUB_CONTEXT+".import") or cfg.load(HUB_CONTEXT+".import")!=OK:return false
  if not FileAccess.file_exists(HUB_IMPORTED_SCENE):return false
- return hub_packed_binding_matches(cfg,manifest,FileAccess.get_sha256(HUB_IMPORTED_SCENE),ResourceLoader.exists(HUB_CONTEXT,"PackedScene"),FileAccess.file_exists(HUB_CONTEXT+".remap"))
+ return hub_packed_binding_matches(cfg,manifest,preload("res://scripts/route_digest_scope.gd").hash_file(HUB_IMPORTED_SCENE,scope),ResourceLoader.exists(HUB_CONTEXT,"PackedScene"),FileAccess.file_exists(HUB_CONTEXT+".remap"))
 
 # Testable decision boundary: when actual raw exists, packed status is irrelevant.
 # Production callers supply only actual FileAccess results and verified import.
@@ -120,12 +120,12 @@ static func raw_or_imported_matches(file:String,digest:String,raw_exists:bool,ra
  if raw_exists:return raw_sha==digest
  return ((file==PAVING and digest==RAW_SHA) or (HUB_IMPORT_APPROVED and file==HUB_CONTEXT and digest==HUB_RAW_SHA)) and packed_verified
 
-static func exact_or_pack(path:String,digest:String,expected_manifest_sha:String="")->bool:
+static func exact_or_pack(path:String,digest:String,expected_manifest_sha:String="",scope:Variant=null)->bool:
  var file:=canonical(path)
  if file.is_empty() or not _sha_valid(digest):return false
  # Raw exists but wrong digest is a hard failure; never try imported fallback.
- if FileAccess.file_exists(file):return raw_or_imported_matches(file,digest,true,FileAccess.get_sha256(file),false)
+ if FileAccess.file_exists(file):return raw_or_imported_matches(file,digest,true,preload("res://scripts/route_digest_scope.gd").hash_file(file,scope),false)
  # Only the explicit raw SHA plus exact model’s own PackedScene can use fallback.
- if file==PAVING and digest==RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_paving(expected_manifest_sha))
- if file==HUB_CONTEXT and digest==HUB_RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_hub_context(expected_manifest_sha))
+ if file==PAVING and digest==RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_paving(expected_manifest_sha,scope))
+ if file==HUB_CONTEXT and digest==HUB_RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_hub_context(expected_manifest_sha,scope))
  return false

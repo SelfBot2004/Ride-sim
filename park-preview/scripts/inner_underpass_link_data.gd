@@ -7,14 +7,14 @@ const REQUIRED:=["paving","fences","scenic","water","vegetation","velocity_stati
 const POINT_COUNT:=20
 const LENGTH_M:=3.5675381055516606
 
-static func verified(map_path:String="res://data/park_map_data.json")->Dictionary:
-	if not FileAccess.file_exists(PATH) or FileAccess.get_sha256(PATH)!=SHA:return {}
+static func verified(map_path:String="res://data/park_map_data.json",scope:Variant=null)->Dictionary:
+	if not FileAccess.file_exists(PATH) or preload("res://scripts/route_digest_scope.gd").hash_file(PATH,scope)!=SHA:return {}
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	if not d is Dictionary or d.get("id")!="inner_underpass_link" or d.get("schema")!=1 or d.get("origin")!=ORIGIN or d.get("points",[]).size()!=POINT_COUNT or d.get("bidirectional_sections")!=POINT_COUNT*2 or d.get("grounded_frames")!=d.get("physics_frames") or d.get("required_models")!=REQUIRED:return {}
-	var main:=preload("res://scripts/entrance_inner_route_data.gd").verified(map_path)
-	if main.is_empty() or d.get("parent_inner_route_sha256")!=FileAccess.get_sha256("res://data/entrance_inner_walk.json") or main.points[-1]!=d.points[0]:return {}
+	var main:=preload("res://scripts/entrance_inner_route_data.gd").verified(map_path,scope)
+	if main.is_empty() or d.get("parent_inner_route_sha256")!=preload("res://scripts/route_digest_scope.gd").hash_file("res://data/entrance_inner_walk.json",scope) or main.points[-1]!=d.points[0]:return {}
 	var pass_path:="res://data/velocity_underpass_walk.json"
-	if not FileAccess.file_exists(pass_path) or d.get("parent_underpass_sha256")!=FileAccess.get_sha256(pass_path):return {}
+	if not FileAccess.file_exists(pass_path) or d.get("parent_underpass_sha256")!=preload("res://scripts/route_digest_scope.gd").hash_file(pass_path,scope):return {}
 	var prior:Variant=JSON.parse_string(FileAccess.get_file_as_string(pass_path))
 	if not prior is Array or prior.size()!=151 or [prior[0][0],prior[0][2]]!=d.points[-1]:return {}
 	if not FileAccess.file_exists(map_path):return {}
@@ -26,7 +26,7 @@ static func verified(map_path:String="res://data/park_map_data.json")->Dictionar
 			if row is Dictionary and row.get("id")==expected.id and row.get("kind")==expected.kind and row.get("points")==expected.points:match_row=true
 		if not match_row:return {}
 	for path:String in d.source_file_hashes:
-		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=d.source_file_hashes[path]:return {}
+		if not FileAccess.file_exists(path) or preload("res://scripts/route_digest_scope.gd").hash_file(path,scope)!=d.source_file_hashes[path]:return {}
 	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
 	if not manifest is Dictionary or manifest.get("origin")!=ORIGIN:return {}
 	for id:String in REQUIRED:

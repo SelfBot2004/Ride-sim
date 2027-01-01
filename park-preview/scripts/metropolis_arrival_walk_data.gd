@@ -10,17 +10,17 @@ const LENGTH_M:=23.513079175280197
 const SOURCE_MAP_SHA:="104f7a1b2f2265bae1a0a1426be215e898d60519a3368c3deea84129bb95c20c"
 const SOURCE_PROOF_SHA:="4c07c36e89f7a66ec4f76864adbc09b2063dd11b17eddd89ffd570193b10d39e"
 
-static func verified(map_path:String="res://data/park_map_data.json")->Dictionary:
-	if not FileAccess.file_exists(PATH) or FileAccess.get_sha256(PATH)!=SHA:return {}
+static func verified(map_path:String="res://data/park_map_data.json",scope:Variant=null)->Dictionary:
+	if not FileAccess.file_exists(PATH) or preload("res://scripts/route_digest_scope.gd").hash_file(PATH,scope)!=SHA:return {}
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	if not d is Dictionary or d.get("id")!="metropolis_arrival_walk" or d.get("schema")!=1 or d.get("origin")!=ORIGIN or d.get("points",[]).size()!=POINT_COUNT or d.get("native_bidirectional_sections")!=POINT_COUNT*2 or d.get("native_grounded_frames")!=d.get("native_physics_frames") or d.get("exact_paving_samples")!=98 or d.get("route_proof_sha256")!=SOURCE_PROOF_SHA or d.get("required_models")!=REQUIRED:return {}
 	if d.get("source_osm_way")!="875447367" or d.get("source_osm_way_version")!="4" or d.get("source_access_tag")!="customers" or d.get("source_osm_tags")!={"access":"customers","highway":"footway","motor_vehicle":"no"} or d.get("source_node_ids_reverse")!=["1996445707","8148611569","8148611570","8148611571","8148611572","8148611573"]:return {}
 	if d.get("real_access_claim")!=false or d.get("new_collider")!=false or d.get("checkpoint_or_journal_changed")!=false:return {}
 	if absf(float(d.get("route_length_m",0))-LENGTH_M)>.000001:return {}
-	var parent:=PARENT.verified(map_path)
-	if parent.is_empty() or d.get("parent_route_sha256")!=FileAccess.get_sha256(PARENT.PATH) or d.get("parent_point_index")!=100 or parent.points[100]!=d.points[0] or d.points[-1]!=[-16.231,117.678]:return {}
+	var parent:=PARENT.verified(map_path,scope)
+	if parent.is_empty() or d.get("parent_route_sha256")!=preload("res://scripts/route_digest_scope.gd").hash_file(PARENT.PATH,scope) or d.get("parent_point_index")!=100 or parent.points[100]!=d.points[0] or d.points[-1]!=[-16.231,117.678]:return {}
 	if Vector2(d.points[0][0],d.points[0][1]).distance_to(Vector2(-31.87,100.958))>=.001:return {}
-	if not FileAccess.file_exists(map_path) or FileAccess.get_sha256(map_path)!=SOURCE_MAP_SHA:return {}
+	if not FileAccess.file_exists(map_path) or preload("res://scripts/route_digest_scope.gd").hash_file(map_path,scope)!=SOURCE_MAP_SHA:return {}
 	var map:Variant=JSON.parse_string(FileAccess.get_file_as_string(map_path))
 	if not map is Dictionary or map.get("origin")!=ORIGIN:return {}
 	var expected_rows:Variant=d.get("source_map_rows")
@@ -31,14 +31,14 @@ static func verified(map_path:String="res://data/park_map_data.json")->Dictionar
 			if row.points.size()==12 and row.points[7]==[-31.87,100.958] and row.points[2]==[-16.231,117.678]:matched=true
 	if not matched:return {}
 	for path:String in d.source_file_hashes:
-		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=d.source_file_hashes[path]:return {}
+		if not FileAccess.file_exists(path) or preload("res://scripts/route_digest_scope.gd").hash_file(path,scope)!=d.source_file_hashes[path]:return {}
 	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
 	if not manifest is Dictionary or manifest.get("origin")!=ORIGIN:return {}
 	for id:String in REQUIRED:
 		var found:=false
 		for row:Variant in manifest.get("models",[]):
 			if row is Dictionary and row.get("id")==id and row.get("kind")=="authored_actual_recreation" and row.get("asset_sha256")==d.source_visual_hashes[id]:
-				if FileAccess.file_exists(str(row.path)) and FileAccess.get_sha256(str(row.path))!=row.get("asset_sha256"):return {}
+				if FileAccess.file_exists(str(row.path)) and preload("res://scripts/route_digest_scope.gd").hash_file(str(row.path),scope)!=row.get("asset_sha256"):return {}
 				found=true
 		if not found:return {}
 	return d

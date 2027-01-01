@@ -9,8 +9,8 @@ const REQUIRED:=["paving","fences","scenic","water","vegetation"]
 const POINT_COUNT:=234
 const LENGTH_M:=46.082602004173346
 
-static func verified(map_path:String="res://data/park_map_data.json")->Dictionary:
-	if not FileAccess.file_exists(PATH) or FileAccess.get_sha256(PATH)!=SHA:return {}
+static func verified(map_path:String="res://data/park_map_data.json",scope:Variant=null)->Dictionary:
+	if not FileAccess.file_exists(PATH) or preload("res://scripts/route_digest_scope.gd").hash_file(PATH,scope)!=SHA:return {}
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	if not d is Dictionary or d.get("schema")!=1 or d.get("origin")!=ORIGIN or d.get("id")!="entrance_approach" or d.get("bidirectional_sections")!=468 or d.get("source_paving_covered_count")!=POINT_COUNT or d.get("required_models")!=REQUIRED or not d.get("points") is Array or d.points.size()!=POINT_COUNT:return {}
 	if not FileAccess.file_exists(map_path):return {}
@@ -22,9 +22,9 @@ static func verified(map_path:String="res://data/park_map_data.json")->Dictionar
 	if not source_ok:return {}
 	for id:String in d.source_collision_sha256:
 		var collision_path:="res://actual_assets/"+id+".bin"
-		if not FileAccess.file_exists(collision_path) or FileAccess.get_sha256(collision_path)!=d.source_collision_sha256[id]:return {}
+		if not FileAccess.file_exists(collision_path) or preload("res://scripts/route_digest_scope.gd").hash_file(collision_path,scope)!=d.source_collision_sha256[id]:return {}
 	const TERRAIN="res://data/terrain_heights.bin"
-	if not FileAccess.file_exists(TERRAIN) or FileAccess.get_sha256(TERRAIN)!=d.terrain_sha256:return {}
+	if not FileAccess.file_exists(TERRAIN) or preload("res://scripts/route_digest_scope.gd").hash_file(TERRAIN,scope)!=d.terrain_sha256:return {}
 	if not FileAccess.file_exists("res://actual_assets/manifest.json"):return {}
 	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
 	if not manifest is Dictionary or manifest.get("origin")!=ORIGIN:return {}
