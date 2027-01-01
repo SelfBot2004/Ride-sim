@@ -330,5 +330,8 @@ func _input(event:InputEvent)->void:
 		close_guide();get_viewport().set_input_as_handled()
 
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened and not _other_modal():close_guide()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened and not _other_modal():
+		# A map or the player's earlier Back handler may have already consumed this broadcast.
+		if is_instance_valid(world) and world.has_method("claim_android_back") and not bool(world.call("claim_android_back")):return
+		close_guide()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT:_touches.clear()

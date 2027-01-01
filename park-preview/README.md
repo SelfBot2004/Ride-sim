@@ -170,3 +170,11 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 - Three independently scoped material improvements: grey fan-pattern paving (594 faces, 385.015 m²), Muddy Duck Farm rectangular grey pavers (148 faces, 47.583 m²), and the worn buff Splish Splosh perimeter edge (292 faces, 17.727 m²). Current imagery and historical ground views support material appearance; no exact surveyed texture dimensions are claimed.
 - Original 80,929 oriented triangles, underlying position/normal/index geometry, terrain and collision preserved. Native paving contains 135 surfaces; Splosh native tangent seams duplicate eight source vertices without changing the 292 faces. The exact editor-import geometry, normal, index and UV arrays are tested. Maintains all historic source metadata pins separately from exact current imported scene pins.
 - No new collision, public access claim, Android export or physical-device certification.
+
+
+### P66 park walking-guide extensions
+
+- Three source-mapped guide links: Metropolis west (20.614540 m), Arrival to picnic boundary (23.513079 m), and Aquarium shortcut (103.694158 m), together 147.821777 m. Each uses existing source-authoritative paving and original terrain. No new ground mesh, collider, destination teleport, checkpoint, or journal schema.
+- Admission ends at individually verified portions of the mapped source paths; beyond these boundaries uncertain shadow, planting or structural evidence remains HOLD. The native source-specific capsule tests prior to merged integration passed 1,414 bidirectional sections and 7,096 grounded frames. Combined review and physical runtime checks are separate from real public access or Android hardware certification.
+
+- Real Android tree-notification test identified map/guide and pause/guide cascading Back actions. The scoped one-event ownership fix preserves ordinary controller/touch/keyboard behavior and defers creation of a first pause menu until after the Android broadcast. Actual merged guide testing passed 167/167 physical and UI checks, 1,414/1,414 bidirectional sections, 7,096/7,096 grounded frames. Actual combined input regression passed 92/92 checks including one-event Back layers, held controller inputs, and cold restore; no Android APK certification.

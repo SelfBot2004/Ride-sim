@@ -23,6 +23,11 @@ var visit_session: Node
 var visit_panel: CanvasLayer
 var pause_menu: CanvasLayer
 var _menu_back_guard_until := 0
+# A real Android Back notification is broadcast to multiple nodes. Claim it once.
+# The process-frame marker prevents a deeper layer reacting to the same broadcast;
+# the time bound also permits independent delayed direct input/tests in that frame.
+var _android_back_frame:=-1
+var _android_back_msec:=-1
 var hub_inspection: Node3D
 var hub_inspection_panel: CanvasLayer
 var _inspection_area := ""
@@ -330,13 +335,22 @@ func request_zoo_nature_walk_guide()->bool:
 func request_inner_west_walk_guide()->bool:
 	return request_entrance_walk_guide(false,false,false,false,false,true)
 
+func request_aquarium_shortcut_guide()->bool:
+	return request_entrance_walk_guide(false,true,false,false,false,false,false,false,false,true)
+
 func request_aquarium_east_loop_guide()->bool:
 	return request_entrance_walk_guide(false,true,false,false,false,false,false,true)
 
 func request_aquarium_west_walk_guide()->bool:
 	return request_entrance_walk_guide(false,true,false,false,false,false,true)
 
-func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false) -> bool:
+func request_metropolis_west_walk_guide()->bool:
+	return request_entrance_walk_guide(false,false,false,false,false,false,false,false,true)
+
+func request_metropolis_arrival_walk_guide()->bool:
+	return request_entrance_walk_guide(false,false,false,false,false,false,false,false,false,false,true)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false,metropolis_west_mode:bool=false,aquarium_shortcut_mode:bool=false,metropolis_arrival_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -355,7 +369,10 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 	entrance_walk_guide.underpass_link_mode=underpass_link_mode
 	entrance_walk_guide.inner_west_mode=inner_west_mode
 	entrance_walk_guide.aquarium_walk_mode=aquarium_walk_mode
+	entrance_walk_guide.metropolis_west_mode=metropolis_west_mode
 	entrance_walk_guide.aquarium_east_mode=aquarium_east_mode
+	entrance_walk_guide.metropolis_arrival_mode=metropolis_arrival_mode
+	entrance_walk_guide.aquarium_shortcut_mode=aquarium_shortcut_mode
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()
@@ -489,21 +506,46 @@ func close_hub_inspection()->void:
 	if is_instance_valid(hub_inspection_panel):hub_inspection_panel.close_panel()
 
 ## Offline game main/pause menu; never overlaps another active modal.
+func android_back_consumed_this_frame()->bool:
+	return _android_back_frame==Engine.get_process_frames() and Time.get_ticks_msec()-_android_back_msec<220
+
+func claim_android_back()->bool:
+	if android_back_consumed_this_frame():return false
+	_android_back_frame=Engine.get_process_frames()
+	_android_back_msec=Time.get_ticks_msec()
+	_clear_android_back_claim.call_deferred(_android_back_frame,_android_back_msec)
+	return true
+
+func _clear_android_back_claim(frame:int,msec:int)->void:
+	if _android_back_frame==frame and _android_back_msec==msec:
+		_android_back_frame=-1
+		_android_back_msec=-1
+
 func request_pause_menu(from_back:bool=false,startup:bool=false)->bool:
 	if not is_instance_valid(player) or not is_instance_valid(visit_session):return false
 	# Android broadcasts Back to several nodes. A modal closing during the same
 	# notification must not immediately reopen the main menu.
-	if from_back and Time.get_ticks_msec()<_menu_back_guard_until:return false
-	if from_back and is_instance_valid(underpass_walk_guide) and underpass_walk_guide.opened and not player.operator_modal and not player.map_open:
-		close_underpass_walk_guide()
-		return true
+	if from_back and (android_back_consumed_this_frame() or Time.get_ticks_msec()<_menu_back_guard_until):return false
+	if from_back and not player.operator_modal and not player.map_open:
+		# Same non-modal priority as controller B, regardless of notification node order.
+		for guide:Variant in [underpass_walk_guide,hub_walk_guide,entrance_walk_guide,navigator_guide]:
+			if is_instance_valid(guide) and guide.opened:
+				if not claim_android_back():return false
+				guide.close_guide()
+				return true
 	if is_instance_valid(pause_menu) and pause_menu.opened:return true
 	if player.map_open or player.operator_modal:return false
 	if not is_instance_valid(pause_menu):
+		if from_back:
+			# Tree notification propagation cannot add a child synchronously.
+			if not claim_android_back():return false
+			request_pause_menu.call_deferred(false,startup)
+			return true
 		pause_menu=CanvasLayer.new()
 		pause_menu.set_script(preload("res://scripts/park_pause_menu.gd"))
 		add_child(pause_menu)
 		pause_menu.closed.connect(_refresh_guide_modal)
+	elif from_back and not claim_android_back():return false
 	pause_menu.open_menu(self,player,visit_session,startup)
 	_refresh_guide_modal()
 	return true

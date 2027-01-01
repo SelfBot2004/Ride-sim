@@ -90,6 +90,8 @@ func _run()->void:
 	OS.delay_msec(260)
 	p._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	check(menu.opened,"subsequent exploration Back opens menu")
+	# This is the next independent Back gesture, not another callback in the same Android broadcast.
+	await process_frame
 	menu._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST);p._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	check(not menu.opened and not p.operator_modal,"one Android Back closes menu without reopening")
 	w.request_pause_menu()

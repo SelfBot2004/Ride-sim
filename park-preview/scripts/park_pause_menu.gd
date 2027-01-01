@@ -317,5 +317,8 @@ func _input(event:InputEvent)->void:
 		if not close_button.disabled:close_menu()
 		get_viewport().set_input_as_handled()
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened and not close_button.disabled:close_menu()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened and not close_button.disabled:
+		# Existing-menu activation and overlay closure share the same one-event claim.
+		if is_instance_valid(park) and park.has_method("claim_android_back") and not bool(park.call("claim_android_back")):return
+		close_menu()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT:touch_ids.clear()
