@@ -292,7 +292,10 @@ func request_cliff_facilities_walk_guide()->bool:
 func request_splosh_east_walk_guide()->bool:
 	return request_hub_walk_guide(true,false,false,true)
 
-func request_hub_walk_guide(cliff_mode:bool=false,east_mode:bool=false,facilities_mode:bool=false,splosh_mode:bool=false) -> bool:
+func request_cliff_facilities_loop_guide()->bool:
+	return request_hub_walk_guide(true,false,false,false,true)
+
+func request_hub_walk_guide(cliff_mode:bool=false,east_mode:bool=false,facilities_mode:bool=false,splosh_mode:bool=false,facilities_loop_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(hub_walk_guide):
@@ -308,6 +311,7 @@ func request_hub_walk_guide(cliff_mode:bool=false,east_mode:bool=false,facilitie
 	hub_walk_guide.east_mode=east_mode
 	hub_walk_guide.facilities_mode=facilities_mode
 	hub_walk_guide.splosh_mode=splosh_mode
+	hub_walk_guide.facilities_loop_mode=facilities_loop_mode
 	hub_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not hub_walk_guide.route_valid:
 		hub_walk_guide.close_guide()
@@ -350,7 +354,10 @@ func request_metropolis_west_walk_guide()->bool:
 func request_metropolis_arrival_walk_guide()->bool:
 	return request_entrance_walk_guide(false,false,false,false,false,false,false,false,false,false,true)
 
-func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false,metropolis_west_mode:bool=false,aquarium_shortcut_mode:bool=false,metropolis_arrival_mode:bool=false) -> bool:
+func request_zoo_main_north_link_guide()->bool:
+	return request_entrance_walk_guide(false,true,false,false,false,false,false,false,false,false,false,true)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false,metropolis_west_mode:bool=false,aquarium_shortcut_mode:bool=false,metropolis_arrival_mode:bool=false,zoo_main_north_mode:bool=false) -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -373,6 +380,7 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 	entrance_walk_guide.aquarium_east_mode=aquarium_east_mode
 	entrance_walk_guide.metropolis_arrival_mode=metropolis_arrival_mode
 	entrance_walk_guide.aquarium_shortcut_mode=aquarium_shortcut_mode
+	entrance_walk_guide.zoo_main_north_mode=zoo_main_north_mode
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()

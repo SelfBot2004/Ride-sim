@@ -1,8 +1,15 @@
 extends RefCounted
-## Exact source pin bridge for the one approved imported actual paving scene.
+## Exact source pin bridge for approved explicit imported actual scenes.
 ## Raw GLB is not bundled by Godot Android exporter. Never replace an unknown
 ## missing source file with a generic ResourceLoader existence check.
 const PAVING="res://actual_assets/paving.glb"
+const HUB_CONTEXT="res://actual_assets/hub_context.glb"
+const HUB_RAW_SHA="a8e609f5833704302bcae18b9ef4dbd5922ca9a65aea64a4c9bc04810261a8c3"
+const HUB_IMPORTED_SCENE="res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn"
+const HUB_IMPORTED_SHA="1b615f4e6b666e7be6af20e4c2e8dd3ed3089ea7bd6c6945c041938be9ba4699"
+const HUB_IMPORT_APPROVED=true # exact root-approved fresh source/native oriented-equivalence rebind
+const HUB_UID="uid://5xoq5xvqprg0"
+const ORIGINAL_HUB_CONTEXT="6731152bac4c0840ee8b66e7cc76501b34ae24caa3b06d7e44d1eedc7f34a4a8"
 const MANIFEST="res://actual_assets/manifest.json"
 const RAW_SHA="bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c"
 const IMPORTED_SCENE="res://.godot/imported/paving.glb-9ab219fb2bd868cf88ce44f0c1e83e56.scn"
@@ -70,17 +77,55 @@ static func verified_imported_paving(expected_manifest_sha:String)->bool:
  if not FileAccess.file_exists(IMPORTED_SCENE):return false
  return packed_binding_matches(cfg,manifest,FileAccess.get_sha256(IMPORTED_SCENE),ResourceLoader.exists(PAVING,"PackedScene"),FileAccess.file_exists(PAVING+".remap"))
 
+static func hub_remap_matches(cfg:ConfigFile)->bool:
+ if not cfg.has_section("remap"):return false
+ if cfg.get_value("remap","importer","")!="scene" or cfg.get_value("remap","importer_version",0)!=1 or cfg.get_value("remap","type","")!="PackedScene" or cfg.get_value("remap","path","")!=HUB_IMPORTED_SCENE:return false
+ if cfg.get_value("remap","uid","")!=HUB_UID:return false
+ for k:String in cfg.get_section_keys("remap"):
+  if k.begins_with("path."):return false
+ if cfg.has_section_key("deps","source_file") and cfg.get_value("deps","source_file")!=HUB_CONTEXT:return false
+ if cfg.has_section_key("deps","dest_files"):
+  var dest:Variant=cfg.get_value("deps","dest_files")
+  if not (dest is Array or dest is PackedStringArray) or dest.size()!=1 or str(dest[0])!=HUB_IMPORTED_SCENE:return false
+ return true
+
+static func hub_manifest_provenance_matches(manifest:Variant)->bool:
+ if not manifest is Dictionary or manifest.get("schema")!=1 or manifest.get("origin")!=ORIGIN or not manifest.get("models") is Array:return false
+ var seen:=0
+ for row:Variant in manifest.models:
+  if not row is Dictionary:continue
+  if row.get("id")!="hub_context" and row.get("path")!=HUB_CONTEXT:continue
+  seen+=1
+  if row.get("id")!="hub_context" or row.get("path")!=HUB_CONTEXT or row.get("kind")!="authored_actual_recreation" or row.get("asset_sha256")!=HUB_RAW_SHA:return false
+  var metrics:Variant=row.get("metrics")
+  if not metrics is Dictionary or metrics.get("sha256")!=HUB_RAW_SHA or metrics.get("triangles")!=67385 or metrics.get("mesh_instances")!=6:return false
+  var remap:Variant=row.get("spatial_remap")
+  if not remap is Dictionary or remap.get("source_sha256")!=ORIGINAL_HUB_CONTEXT or remap.get("verified_exact_topology_and_nonposition_attributes")!=true or float(remap.get("world_roundtrip_max_m",1.0))>0.000002:return false
+ return seen==1
+
+static func hub_packed_binding_matches(cfg:ConfigFile,manifest:Variant,scene_sha:String,resource_exists:bool,competing_remap:bool)->bool:
+ return HUB_IMPORT_APPROVED and not competing_remap and resource_exists and scene_sha==HUB_IMPORTED_SHA and hub_remap_matches(cfg) and hub_manifest_provenance_matches(manifest)
+
+static func verified_imported_hub_context(expected_manifest_sha:String)->bool:
+ if not HUB_IMPORT_APPROVED or not _sha_valid(expected_manifest_sha) or not exact_file(MANIFEST,expected_manifest_sha):return false
+ var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+ var cfg:=ConfigFile.new()
+ if not FileAccess.file_exists(HUB_CONTEXT+".import") or cfg.load(HUB_CONTEXT+".import")!=OK:return false
+ if not FileAccess.file_exists(HUB_IMPORTED_SCENE):return false
+ return hub_packed_binding_matches(cfg,manifest,FileAccess.get_sha256(HUB_IMPORTED_SCENE),ResourceLoader.exists(HUB_CONTEXT,"PackedScene"),FileAccess.file_exists(HUB_CONTEXT+".remap"))
+
 # Testable decision boundary: when actual raw exists, packed status is irrelevant.
 # Production callers supply only actual FileAccess results and verified import.
 static func raw_or_imported_matches(file:String,digest:String,raw_exists:bool,raw_sha:String,packed_verified:bool)->bool:
  if raw_exists:return raw_sha==digest
- return file==PAVING and digest==RAW_SHA and packed_verified
+ return ((file==PAVING and digest==RAW_SHA) or (HUB_IMPORT_APPROVED and file==HUB_CONTEXT and digest==HUB_RAW_SHA)) and packed_verified
 
 static func exact_or_pack(path:String,digest:String,expected_manifest_sha:String="")->bool:
  var file:=canonical(path)
  if file.is_empty() or not _sha_valid(digest):return false
  # Raw exists but wrong digest is a hard failure; never try imported fallback.
  if FileAccess.file_exists(file):return raw_or_imported_matches(file,digest,true,FileAccess.get_sha256(file),false)
- # Only the explicitly identified exact paving source can use packed remap.
- if file!=PAVING or digest!=RAW_SHA:return false
- return raw_or_imported_matches(file,digest,false,"",verified_imported_paving(expected_manifest_sha))
+ # Only the explicit raw SHA plus exact model’s own PackedScene can use fallback.
+ if file==PAVING and digest==RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_paving(expected_manifest_sha))
+ if file==HUB_CONTEXT and digest==HUB_RAW_SHA:return raw_or_imported_matches(file,digest,false,"",verified_imported_hub_context(expected_manifest_sha))
+ return false
