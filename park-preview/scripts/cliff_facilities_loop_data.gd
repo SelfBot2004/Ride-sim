@@ -1,7 +1,7 @@
 extends RefCounted
 ## Rebuilt source map link. Fail closed until a fresh actual native capsule proof.
 const PATH:="res://data/cliff_facilities_loop.json"
-const SHA:="d043fc8fdf9d083e7e58e44b08aee6bc2b370f97f8471b494b2b4e4e71205700"
+const SHA:="a5032f44d3ef8a9c5e0be27a1d677ddf363636c8538d8f5302e2fe463d5bd8c6"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
 const POINT_COUNT:=258

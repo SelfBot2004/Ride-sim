@@ -538,7 +538,7 @@ func _read_map() -> void:
 	var scope:Variant=preload("res://scripts/route_digest_scope.gd").open_for_map(data_path)
 	if scope!=null:
 		var pin=preload("res://scripts/exact_pack_source_pin.gd")
-		if not pin.verified_imported_paving("6d442a7a918f0034e2268c7afb62b59fa2107dc56d096c09c29d8e093855d0dc",scope) or not pin.verified_imported_hub_context("6d442a7a918f0034e2268c7afb62b59fa2107dc56d096c09c29d8e093855d0dc",scope):
+		if not pin.verified_imported_paving("f3ae7a97bf14e70654aff05b35561e3bd0db9927af46b417549632a620038e04",scope) or not pin.verified_imported_hub_context("f3ae7a97bf14e70654aff05b35561e3bd0db9927af46b417549632a620038e04",scope):
 			scope.close();scope=null
 	_attach_hub_west_route(scope)
 	_attach_hub_cliff_route(scope)
