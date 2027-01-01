@@ -155,5 +155,12 @@ func _input(event:InputEvent)->void:
 	elif event is InputEventScreenDrag or (event is InputEventMouseButton and event.device==InputEvent.DEVICE_ID_EMULATION):get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:close_panel();get_viewport().set_input_as_handled()
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:close_panel()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:
+		# Pending save cannot close; retain original lock without consuming Back.
+		if is_instance_valid(session) and session.get("awaiting_continue")==true:
+			close_panel()
+			return
+		var park:Node=player.get_parent() if is_instance_valid(player) else null
+		if is_instance_valid(park) and park.has_method("claim_android_back") and not bool(park.call("claim_android_back")):return
+		close_panel()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT:touches.clear()

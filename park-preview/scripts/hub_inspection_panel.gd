@@ -218,4 +218,6 @@ func _input(event:InputEvent)->void:
 			close_panel()
 			get_viewport().set_input_as_handled()
 func _notification(what:int)->void:
-	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:close_panel()
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and opened:
+		if is_instance_valid(world) and world.has_method("claim_android_back") and not bool(world.call("claim_android_back")):return
+		close_panel()

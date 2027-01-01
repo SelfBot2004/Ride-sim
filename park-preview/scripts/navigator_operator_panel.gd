@@ -549,5 +549,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_pressed_touches.clear();_rider_action_touches.clear()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and opened:
+		var park:Node=player.get_parent() if is_instance_valid(player) else null
+		if is_instance_valid(park) and park.has_method("claim_android_back") and not bool(park.call("claim_android_back")):return
 		if rider_open:_leave_rider()
 		else:close_panel()
