@@ -179,3 +179,11 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 
 - Real Android tree-notification test identified map/guide and pause/guide cascading Back actions. The scoped one-event ownership fix preserves ordinary controller/touch/keyboard behavior and defers creation of a first pause menu until after the Android broadcast. Actual merged guide testing passed 167/167 physical and UI checks, 1,414/1,414 bidirectional sections, 7,096/7,096 grounded frames. Actual combined input regression passed 92/92 checks including one-event Back layers, held controller inputs, and cold restore; no Android APK certification.
 - Follow-up actual Android Back broadcast tests reproduced and corrected the same hidden-guide cascade for the Journal, hub inspection and Navigator operator/rider panels. The exact three handler-scoped changes retained the pending-save lock, nested rider exit and independent next guide Back. The focused actual runtime passed 21/21 checks with unchanged player pose, journal and checkpoints.
+
+
+### P67 Picnic Planet fine visual paving seam
+
+- Conservative 1.0725 m² of existing original Path surface was previously rendered with a grass-dominant material where its authored visual triangles are below native ground. An exact 429-cell, 0.05 m nearest-cell mask restores the existing paving material appearance within the narrow source face only. Original blue coverage, underlying geometry, collisions and previous 124×499 atlas prefix remain unchanged; atlas extends to 124×540 without a new texture sampler.
+- The nearby elevated section and full 150.47 m walking loop are held: available native terrain returns and authored visual/collision separation indicate possible raised infrastructure. The visual seam is not a walkability claim or a new route.
+
+- Source-to-export guide integrity: the Android exporter omits imported raw GLBs. Four exact path-guide validators and the P67 mask now use a narrow, source-pinned paving remap fallback only if raw source is absent. It requires the approved exact paving raw provenance, caller-pinned current manifest, exact importer type/version/UID/path and exact imported PackedScene bytes; wrong present raw bytes, missing source metadata or unknown paths fail closed. Actual exported-pack validation is required before mobile delivery.

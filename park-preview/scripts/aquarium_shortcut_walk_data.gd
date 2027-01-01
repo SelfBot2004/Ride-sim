@@ -24,7 +24,7 @@ static func verified(map_path:String="res://data/park_map_data.json")->Dictionar
 			if row is Dictionary and row.get("id")==expected.id and row.get("kind")==expected.kind and row.get("points")==expected.points:match_row=true
 		if not match_row:return {}
 	for path:String in d.source_file_hashes:
-		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=d.source_file_hashes[path]:return {}
+		if not preload("res://scripts/exact_pack_source_pin.gd").exact_or_pack(path,str(d.source_file_hashes[path]),str(d.source_file_hashes.get("actual_assets/manifest.json",""))):return {}
 	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
 	if not manifest is Dictionary or manifest.get("origin")!=ORIGIN:return {}
 	for id:String in REQUIRED:

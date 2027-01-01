@@ -53,6 +53,7 @@ static func create_material()->Material:
 	_attach_p61_west_link_hardstanding(out)
 	_attach_p62_dino_apron(out)
 	_attach_p63_west_exposed(out)
+	_attach_p67_picnic_seam(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -703,3 +704,37 @@ static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,499))
 	out.set_shader_parameter("p63_west_exposed_enabled",true)
 	print("P63_WEST_EXPOSED_READY 14.42957m2 visual only; west route HOLD")
+
+
+# Source-only tiny buried actual path face material seam; no route admission.
+const P67_PICNIC_META_SHA="4ba427ac081eb8e8ade6f1143bd4b2d7a25a63f1e5514ed6a2cbdd7441207c2a"
+static func _p67_picnic_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*499 or _p49_sha(old)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
+	if raw.size()!=41*41 or _p49_sha(raw)!="700bc068e037030fd570f6e903ab334a3c6a5069b46f3b10d267444347354e15":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*540)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in 41:
+		for x:int in 41:atlas[(499+y)*124+x]=raw[y*41+x]
+	if _p49_sha(atlas)!="1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb":return PackedByteArray()
+	return atlas
+
+static func _attach_p67_picnic_seam(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p63_west_exposed_enabled")!=true:return
+	var mp:=DIR+"p67_picnic_seam_meta.json"
+	if FileAccess.get_sha256(mp)!=P67_PICNIC_META_SHA:return
+	var meta:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not meta is Dictionary or meta.get("schema")!=1 or meta.get("collision_changed")!=false or meta.get("height_geometry_changed")!=false or meta.get("physical_walk_admitted")!=false:return
+	for path:String in meta.pins:
+		if not preload("res://scripts/exact_pack_source_pin.gd").exact_or_pack(path,str(meta.pins[path]),str(meta.pins.get("actual_assets/manifest.json",""))):return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,meta.model_pins):return
+	var previews:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not previews is Dictionary or not previews.get("models") is Array or not _p51_previews_disjoint(previews.models,[meta.padded_bounds_xz]):return
+	var old:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if old==null or old.get_width()!=124 or old.get_height()!=499:return
+	var atlas:=_p67_picnic_atlas_candidate(old.get_image().get_data(),FileAccess.get_file_as_bytes(DIR+"p67_picnic_seam_mask.bin"))
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,540,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,540))
+	out.set_shader_parameter("p67_picnic_seam_enabled",true)
+	print("P67_PICNIC_SEAM_READY 1.0725m2 visual-only source buried path; no walk admission")

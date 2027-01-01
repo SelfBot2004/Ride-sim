@@ -45,6 +45,7 @@ uniform bool p60_azur_south_gap_enabled = false;
 uniform bool p61_west_link_hardstanding_enabled = false;
 uniform bool p62_dino_apron_enabled = false;
 uniform bool p63_west_exposed_enabled = false;
+uniform bool p67_picnic_seam_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -193,6 +194,12 @@ void fragment(){
 	if(p63_west_exposed_enabled && all(greaterThanEqual(p63_middle_uv,vec2(0.0))) && all(lessThan(p63_middle_uv,vec2(1.0)))) {
 		float w63m=texture(swoosh_paving_mask,(vec2(33.0,389.0)+p63_middle_uv*vec2(78.0,110.0))/velocity_atlas_size).r*(1.0-mask.b);
 		mask=mix(mask,vec3(1.0,0.0,1.0),w63m);
+	}
+	// Only exact covered source-facing buried cells; preserve base coverage B, reuse existing paving PBR.
+	vec2 p67_picnic_uv=(world_xz-vec2(18.975,352.975))/vec2(2.05);
+	if(p67_picnic_seam_enabled && all(greaterThanEqual(p67_picnic_uv,vec2(0.0))) && all(lessThan(p67_picnic_uv,vec2(1.0)))) {
+		float w67=texture(swoosh_paving_mask,(vec2(0.0,499.0)+p67_picnic_uv*vec2(41.0))/velocity_atlas_size).r;
+		mask.rg=mix(mask.rg,vec2(mask.b,0.0),w67);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
