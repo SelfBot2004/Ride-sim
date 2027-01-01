@@ -193,3 +193,8 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 
 - The source-mapped 22.72 m south fence section was visible as weathered timber in the 2021 walkthrough and independently corroborated in May 2025 footage. The material-only change is limited to 1,236 source triangles (103 complete existing components); all original 70,644 oriented fence triangles, raw position and normal geometry and original physical collision remain unchanged. Original 2K timber base/normal textures are scoped to those faces; default native import quantisation is under 0.95 mm. Actual palisade dimensions, spacing and complete current appearance remain unverified.
 - Current source guard rebinds preserve historic evidence and strictly reject unknown or stale derivative provenance. Full merged native/package checks pending.
+
+
+### P69 Metropolis seating kiosk candidate
+
+- Source-relative visual recreation of the identifiable timber kiosk and tiled roof, calibrated from stable aerial/terrain roof and existing paving-ring evidence, plus 2021 and 2026 visual references. Original 883-triangle static visual asset, no service interior, copied signage or operation claim. Existing paving ring and all guide/collision data remain unchanged; nearest verified guide over 1.8 m from the visual hull. Merged streaming and package checks pending.
