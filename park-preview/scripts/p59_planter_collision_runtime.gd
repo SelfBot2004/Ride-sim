@@ -3,7 +3,7 @@ extends Node3D
 ## Independent of approximate scenic mesh subtree and the four existing world loaders.
 const META="res://data/p59_planter_ring.json"
 const DATA="res://data/p59_planter_ring.bin"
-const META_SHA="ba4010c8fe2f7b7047f6f4cbf05de683f11f7b8ff93416a7a31d46082041cdbf"
+const META_SHA="5e74f47e9f5ea86f7fe7bfd6f23c6082216c91ebc863a5c2585f63435f60d84f"
 const DATA_SHA="cdb553e1299264022187af6e01c89445e50eddffc3f0bec68d75f217701f0d1d"
 const SOURCE_PINS={
  "res://actual_assets/paving_collision.bin":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83",
@@ -15,8 +15,8 @@ const SOURCE_PINS={
 const PLANTER="res://scenic_previews/lost_kingdom_planting_island.glb"
 const PAVING="res://actual_assets/paving.glb"
 const MODEL_PINS={
- PLANTER:{"source_sha256":"560ebc3aca8322c65d6d352eebd8767c3b4967113e21bb36f927a619868450a8","imported_path":"res://.godot/imported/lost_kingdom_planting_island.glb-1827b5ffe649cdb342111c8169e841a5.scn","imported_sha256":"97b5ee64993b324763f588eaceac047657ccd82f7306356c5df753b0bfafd04a"},
- PAVING:{"source_sha256":"bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c","imported_path":"res://.godot/imported/paving.glb-9ab219fb2bd868cf88ce44f0c1e83e56.scn","imported_sha256":"0917a033149da70eab06d868c6be6b48973afcf48aeb91c36b70571fbf00d38d"}
+ PLANTER:{"source_sha256":"560ebc3aca8322c65d6d352eebd8767c3b4967113e21bb36f927a619868450a8","imported_path":"res://.godot/imported/lost_kingdom_planting_island.glb-1827b5ffe649cdb342111c8169e841a5.scn","imported_sha256":"e7f017f49c46869829b4d7d646f851c081995e66facbcffc72c4d228e16ba593"},
+ PAVING:{"source_sha256":"bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c","imported_path":"res://.godot/imported/paving.glb-9ab219fb2bd868cf88ce44f0c1e83e56.scn","imported_sha256":"54f6bfae1dbb109a84fc959bc244fc6159be24600a4d8e12d798397f4c89c808"}
 }
 const VISUAL_ID="lost_kingdom_planting_island"
 const SCENIC_MANIFEST="res://data/scenic_preview_manifest.json"

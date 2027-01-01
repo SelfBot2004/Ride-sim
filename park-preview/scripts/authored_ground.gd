@@ -708,7 +708,7 @@ static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
 
 
 # Source-only tiny buried actual path face material seam; no route admission.
-const P67_PICNIC_META_SHA="f1281f6a2ec24e4bf2c59e76e3cb3c4570affb788600166000e96cf0bf51451d"
+const P67_PICNIC_META_SHA="bee92f74afa27d06694383947b6b44cf7dc0328a5ef75e99db2bbf964e5cb900"
 static func _p67_picnic_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*499 or _p49_sha(old)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
 	if raw.size()!=41*41 or _p49_sha(raw)!="700bc068e037030fd570f6e903ab334a3c6a5069b46f3b10d267444347354e15":return PackedByteArray()
@@ -742,7 +742,7 @@ static func _attach_p67_picnic_seam(out:ShaderMaterial)->void:
 
 
 # P71 source-exposed Metropolis-Hub visual hardstanding only; no route admission.
-const P71_METROPOLIS_HUB_META_SHA="4e92eebe69f163a2dd8ef9f3362acd64af31226d14d7f4ae82f7b9ff17837f0d"
+const P71_METROPOLIS_HUB_META_SHA="e52a0d3e6a55b2f4cafe58303cf54aaadfc4140fa1da95d657825504d55a94db"
 static func _p71_metropolis_hub_atlas_candidate(old:PackedByteArray,corner:PackedByteArray,shop:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*540 or _p49_sha(old)!="1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb":return PackedByteArray()
 	if corner.size()!=86*50 or _p49_sha(corner)!="c96448a38188f45e8e14c89155b94e8c55396f4cee1f3aa67f09af4aa83a48a4":return PackedByteArray()

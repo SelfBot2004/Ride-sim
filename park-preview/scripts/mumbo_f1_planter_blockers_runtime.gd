@@ -4,7 +4,7 @@ extends Node3D
 ## Default production activation deliberately HOLD until exact merged imported scene hashes exist.
 const META="res://data/mumbo_f1_planter_blockers.json"
 const DATA="res://data/mumbo_f1_planter_blockers.bin"
-const META_SHA="d3f62bbb489aefff26fd10656253e3ed29822b18cb4ca181b25dae0b9348e78d"
+const META_SHA="35aab2fb350bdd66d1d45bcf33bef1e13e825f1c42f86e7eaeec9c479cd266c9"
 const DATA_SHA="2c98895345ec477cfda3f317847d78dab3c768e7126e1b8c2b4ab34f9f990f94"
 const ORIGIN=[477811.6840217991,480005.8051896143,23.0]
 const VISUAL_ID="mumbo_f1_raised_planters"
@@ -17,7 +17,7 @@ const RAW_MODEL_PINS={PLANTERS:"f0856ac2066aee82aefb0aac4831c2b768ef5549dffcbfce
 # Populate only from independently verified exact combined native import. No fallback
 # to unpinned packaged PackedScene. Source-direct test harness below deliberately
 # requires raw hashes, and validates actual planter via GLTFDocument.
-const IMPORTED_MODEL_PINS={"res://scenic_previews/mumbo_f1_raised_planters.glb":{"path":"res://.godot/imported/mumbo_f1_raised_planters.glb-4543f2bd86ec2aca38f9daec0748d95b.scn","sha256":"cc9d0ad1ad822a75323b415f72faddc194b0243fe27f392b7db873bf10179c6d"},"res://actual_assets/hub_context.glb":{"path":"res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn","sha256":"cc441634492f8f853ced162d0d054a44967306c99989c8998199994362a0fb4f"}}
+const IMPORTED_MODEL_PINS={"res://scenic_previews/mumbo_f1_raised_planters.glb":{"path":"res://.godot/imported/mumbo_f1_raised_planters.glb-4543f2bd86ec2aca38f9daec0748d95b.scn","sha256":"d302b4b7148c24e39417744b7c8ba222fd579c6abe9462bf293f9d09db8a6235"},"res://actual_assets/hub_context.glb":{"path":"res://.godot/imported/hub_context.glb-c964b766ea44e5946f96bf75fdfb00a1.scn","sha256":"1b615f4e6b666e7be6af20e4c2e8dd3ed3089ea7bd6c6945c041938be9ba4699"}}
 const SOURCE_PINS={
  "res://data/terrain_heights.bin":"b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
  "res://data/terrain_meta.json":"0c8eb83caafaa17cc84edb33d44fde670979410a3d79a2d77b22c3ac103cf8ec",
