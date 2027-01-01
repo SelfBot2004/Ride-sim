@@ -203,3 +203,14 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 ### P70 Metropolis picnic seating candidate
 
 - Eleven representative timber A-frame picnic tables at independently source-supported historical low-return group cores, corroborated by aerial signatures and recent ground-level group appearance. Source-relative approximate fixtures, not a surveyed inventory or exact current individual positions. Original 2,112-triangle single static visual mesh, close contact with actual paving, no new collision or route admission. Merged streaming and package checks pending.
+
+
+## P71 — Metropolis to Hub source-exposed visual hardstanding (source-only review)
+
+The 155.133 m mapped Metropolis–Hub source chain still has unresolved sections and is **not admitted as a game guide or current real-world pedestrian route**. This pass adds two localized, visually source-supported material masks to the existing terrain only. No terrain heights, actual ride/scenery geometry, walkability/collision payload, route/checkpoint or journal changes.
+
+- The Velocity-side corner (465 cells / 29.0625 m²) and exposed blue-roof shop frontage (502 cells / 31.375 m²) total 60.4375 m² on the existing 0.25 m material lattice. User-supplied 2021 walkthrough continuity and the georeferenced 5 September 2023 aerial show pale paving; official 1 m EA DTM/first/last-return source and exact existing model/collider guards corroborate the selected full cells. Thirty-three dark current aerial centers were explicitly excluded rather than inferring ground beneath shadows/objects. Actual surveyed widths, full material boundaries, modern access, and the under-canopy/raised native-return sections remain HOLD.
+- Source-center material support rises from 944/1560 to 1219/1560 (78.14%): 275 additional source points receive only visible surface classification. This is not physical capsule or route testing.
+- The existing P67 runtime atlas prefix (124×540, SHA-256 1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb) remains byte-exact. Append two nearest-sampled slots to 124×684, SHA-256 85f7ae7cabde701169f90da1ecff35533e0d18228ea0f4bb2028f08c76a24c0c; reuse existing concrete PBR and sampler. Exact whole-square polygon, prior/source material, native raster cells, geometry/collision, and padded current preview exclusions independently passed. Runtime candidate fixture prepared; current isolated source-only clone has not been imported, built, or native-regression-tested.
+- The P70 source baseline, prior material and navigation helpers, and all actual asset/terrain/collider bytes remain unchanged. Any later P67 packaged-anchor or inherited P66 final UI-sync amendment must be composed and independently rechecked before native/export certification.
+

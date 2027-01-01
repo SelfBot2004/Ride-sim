@@ -46,6 +46,7 @@ uniform bool p61_west_link_hardstanding_enabled = false;
 uniform bool p62_dino_apron_enabled = false;
 uniform bool p63_west_exposed_enabled = false;
 uniform bool p67_picnic_seam_enabled = false;
+uniform bool p71_metropolis_hub_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -200,6 +201,19 @@ void fragment(){
 	if(p67_picnic_seam_enabled && all(greaterThanEqual(p67_picnic_uv,vec2(0.0))) && all(lessThan(p67_picnic_uv,vec2(1.0)))) {
 		float w67=texture(swoosh_paving_mask,(vec2(0.0,499.0)+p67_picnic_uv*vec2(41.0))/velocity_atlas_size).r;
 		mask.rg=mix(mask.rg,vec2(mask.b,0.0),w67);
+	}
+	// P71 source-exposed Metropolis-Hub local visual hardstanding, no new sampler or collision.
+	if(p71_metropolis_hub_enabled) {
+		vec2 p71a=(world_xz-vec2(-8.5,-22.5))/vec2(21.5,12.5);
+		if(all(greaterThanEqual(p71a,vec2(0.0))) && all(lessThan(p71a,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(0.0,540.0)+p71a*vec2(86.0,50.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
+		vec2 p71b=(world_xz-vec2(-19.0,-65.0))/vec2(8.5,36.0);
+		if(all(greaterThanEqual(p71b,vec2(0.0))) && all(lessThan(p71b,vec2(1.0)))) {
+			float p=texture(swoosh_paving_mask,(vec2(86.0,540.0)+p71b*vec2(34.0,144.0))/velocity_atlas_size).r*(1.0-mask.b);
+			mask=mix(mask,vec3(1.0,0.0,1.0),p);
+		}
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;

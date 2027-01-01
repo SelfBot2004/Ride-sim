@@ -54,6 +54,7 @@ static func create_material()->Material:
 	_attach_p62_dino_apron(out)
 	_attach_p63_west_exposed(out)
 	_attach_p67_picnic_seam(out)
+	_attach_p71_metropolis_hub(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -738,3 +739,40 @@ static func _attach_p67_picnic_seam(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,540))
 	out.set_shader_parameter("p67_picnic_seam_enabled",true)
 	print("P67_PICNIC_SEAM_READY 1.0725m2 visual-only source buried path; no walk admission")
+
+
+# P71 source-exposed Metropolis-Hub visual hardstanding only; no route admission.
+const P71_METROPOLIS_HUB_META_SHA="4e92eebe69f163a2dd8ef9f3362acd64af31226d14d7f4ae82f7b9ff17837f0d"
+static func _p71_metropolis_hub_atlas_candidate(old:PackedByteArray,corner:PackedByteArray,shop:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*540 or _p49_sha(old)!="1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb":return PackedByteArray()
+	if corner.size()!=86*50 or _p49_sha(corner)!="c96448a38188f45e8e14c89155b94e8c55396f4cee1f3aa67f09af4aa83a48a4":return PackedByteArray()
+	if shop.size()!=34*144 or _p49_sha(shop)!="3e7064c405ac3363e3e76dbb634332b573b964a111338eaac0622dfcc441b223":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*684)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in 50:
+		for x:int in 86:atlas[(540+y)*124+x]=corner[y*86+x]
+	for y:int in 144:
+		for x:int in 34:atlas[(540+y)*124+86+x]=shop[y*34+x]
+	if _p49_sha(atlas)!="85f7ae7cabde701169f90da1ecff35533e0d18228ea0f4bb2028f08c76a24c0c":return PackedByteArray()
+	return atlas
+
+static func _attach_p71_metropolis_hub(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p67_picnic_seam_enabled")!=true:return
+	var mp:=DIR+"p71_metropolis_hub_meta.json"
+	if FileAccess.get_sha256(mp)!=P71_METROPOLIS_HUB_META_SHA:return
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(mp))
+	if not m is Dictionary or m.get("schema")!=1 or m.get("collision_changed")!=false or m.get("height_geometry_changed")!=false or m.get("physical_walk_admitted")!=false:return
+	for path:String in m.pins:
+		if FileAccess.get_sha256("res://"+path)!=m.pins[path]:return
+	var mf:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
+	if not mf is Dictionary or not mf.get("models") is Array or not _p49_models_match(mf.models,m.model_pins):return
+	var pm:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not pm is Dictionary or not pm.get("models") is Array or not _p51_previews_disjoint(pm.models,m.padded_active_component_bounds_xz):return
+	var old:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	if old==null or old.get_width()!=124 or old.get_height()!=540:return
+	var atlas:=_p71_metropolis_hub_atlas_candidate(old.get_image().get_data(),FileAccess.get_file_as_bytes(DIR+"p71_metropolis_hub_corner_mask.bin"),FileAccess.get_file_as_bytes(DIR+"p71_metropolis_hub_shop_mask.bin"))
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,684,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,684))
+	out.set_shader_parameter("p71_metropolis_hub_enabled",true)
+	print("P71_METROPOLIS_HUB_READY 60.4375m2 source-exposed hardstanding visual only; route HOLD")
