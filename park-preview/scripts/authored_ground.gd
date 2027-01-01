@@ -55,6 +55,7 @@ static func create_material()->Material:
 	_attach_p63_west_exposed(out)
 	_attach_p67_picnic_seam(out)
 	_attach_p71_metropolis_hub(out)
+	_attach_west_plaza_exposed(out)
 	print("AUTHORED_GROUND_READY coverage=",m.get("covered_samples")," held=",m.get("unknown_samples"))
 	return out
 
@@ -776,3 +777,104 @@ static func _attach_p71_metropolis_hub(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,684))
 	out.set_shader_parameter("p71_metropolis_hub_enabled",true)
 	print("P71_METROPOLIS_HUB_READY 60.4375m2 source-exposed hardstanding visual only; route HOLD")
+
+# Source-relative exposed west plaza finish; no walk admission or surveyed boundary.
+const WEST_PLAZA_META_SHA="f54ef575ad9494fa8de20393b6bef1dbb1cefa2f8352a8296c143b26e66ff0d6"
+const WEST_SIK_PATH="res://scenic_previews/sik.glb"
+const WEST_SIK_RAW_SHA="f8d1f201deee5af8f4f72f6246f870195db93a1970bf253941d6c4124a2e7c30"
+const WEST_SIK_IMPORTED="res://.godot/imported/sik.glb-10536fcd3401a2d7a4162549496b5f18.scn"
+const WEST_SIK_IMPORTED_SHA="e1de64dd5ba247178df409b577a67196056dcce8f11f0b945129b964fd056ec8"
+static func _west_plaza_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=124*684 or _p49_sha(old)!="85f7ae7cabde701169f90da1ecff35533e0d18228ea0f4bb2028f08c76a24c0c":return PackedByteArray()
+	if raw.size()!=35*26 or _p49_sha(raw)!="0fa2ba16197e55b721fd812ba10c0651fe6b504543ad43a25fae1eef5ed432a6":return PackedByteArray()
+	var atlas:=old.duplicate();atlas.resize(124*710)
+	for i:int in range(old.size(),atlas.size()):atlas[i]=0
+	for y:int in 26:
+		for x:int in 35:atlas[(684+y)*124+x]=raw[y*35+x]
+	if _p49_sha(atlas)!="f0f37c6272f7b4703ebb0a70fe0586b40c2ee93a7c97ce146a38cd3a306ed78d":return PackedByteArray()
+	return atlas
+
+static func _west_plaza_sik_remap(cfg:ConfigFile)->bool:
+	if not cfg.has_section("remap"):return false
+	if cfg.get_value("remap","importer","")!="scene" or cfg.get_value("remap","importer_version",0)!=1 or cfg.get_value("remap","type","")!="PackedScene" or cfg.get_value("remap","uid","")!="uid://btsgpnq32uwv0" or cfg.get_value("remap","path","")!=WEST_SIK_IMPORTED:return false
+	for key:String in cfg.get_section_keys("remap"):
+		if key.begins_with("path."):return false
+	if cfg.has_section_key("deps","source_file") and cfg.get_value("deps","source_file")!=WEST_SIK_PATH:return false
+	if cfg.has_section_key("deps","dest_files"):
+		var dest:Variant=cfg.get_value("deps","dest_files")
+		if not (dest is Array or dest is PackedStringArray) or dest.size()!=1 or str(dest[0])!=WEST_SIK_IMPORTED:return false
+	return true
+
+static func _west_plaza_sik_binding(raw_exists:bool,raw_sha:String,cfg:ConfigFile,scene_sha:String,resource_exists:bool,competing_remap:bool)->bool:
+	if raw_exists:return raw_sha==WEST_SIK_RAW_SHA
+	return resource_exists and not competing_remap and scene_sha==WEST_SIK_IMPORTED_SHA and _west_plaza_sik_remap(cfg)
+
+static func _west_plaza_sik_current()->bool:
+	var cfg:=ConfigFile.new()
+	if FileAccess.file_exists(WEST_SIK_PATH):return _west_plaza_sik_binding(true,FileAccess.get_sha256(WEST_SIK_PATH),cfg,"",false,false)
+	if not FileAccess.file_exists(WEST_SIK_PATH+".import") or cfg.load(WEST_SIK_PATH+".import")!=OK:return false
+	return _west_plaza_sik_binding(false,"",cfg,FileAccess.get_sha256(WEST_SIK_IMPORTED),ResourceLoader.exists(WEST_SIK_PATH,"PackedScene"),FileAccess.file_exists(WEST_SIK_PATH+".remap"))
+
+static func _west_plaza_preview_guard(rows:Array,meta:Dictionary)->bool:
+	if rows.size()!=43 or meta.get("padded_roi_xz")!=[-21.875,37.375,-12.875,44.125]:return false
+	var pin:Variant=meta.get("allowed_preview")
+	if not pin is Dictionary or pin.get("id")!="sik" or pin.get("path")!=WEST_SIK_PATH or pin.get("sha256")!=WEST_SIK_RAW_SHA or pin.get("triangles_in_padded_roi")!=0 or pin.get("triangles")!=100296 or pin.get("source_proof_sha256")!="6be2ba80c0497989ce00f0f341115ea0cdd2a44de5d977821b5932aad0ca3455":return false
+	var ids:Dictionary={};var paths:Dictionary={};var seen:=false
+	var box:Array=meta.padded_roi_xz
+	for r:Variant in rows:
+		if not r is Dictionary or not r.get("id") is String or not r.get("path") is String or not r.get("bounds_xz") is Array or r.bounds_xz.size()!=4:return false
+		if ids.has(r.id) or paths.has(r.path):return false
+		ids[r.id]=true;paths[r.path]=true
+		var b:Array=r.bounds_xz
+		for n:Variant in b:
+			if not (n is int or n is float) or not is_finite(float(n)):return false
+		if b[0]>b[2] or b[1]>b[3]:return false
+		var intersects:bool=b[0]<box[2] and b[2]>box[0] and b[1]<box[3] and b[3]>box[1]
+		if r.id=="sik" or r.path==WEST_SIK_PATH:
+			if seen or not intersects:return false
+			for k:String in ["id","path","sha256","bounds_xz","status","collision","ride_admitted"]:
+				if r.get(k)!=pin.get(k):return false
+			seen=true
+		elif intersects:return false
+	return seen
+
+static func _west_plaza_base_guard(base:PackedByteArray,raw:PackedByteArray)->bool:
+	if base.size()!=961*993*4 or raw.size()!=35*26:return false
+	var cells:=0
+	for y:int in 26:
+		for x:int in 35:
+			var v:=raw[y*35+x]
+			if v==0:continue
+			if v!=255 or x==0 or x==34 or y==0 or y==25:return false
+			cells+=1
+			for dz:float in [0.,.125,.25]:
+				for dx:float in [0.,.125,.25]:
+					var gx:=int(floor(-21.75+x*.25+dx+400));var gz:=int(floor(37.5+y*.25+dz+392))
+					for iy:int in 2:
+						for ix:int in 2:
+							if base[((gz+iy)*961+gx+ix)*4+2]!=0:return false
+	return cells==505
+
+static func _attach_west_plaza_exposed(out:ShaderMaterial)->void:
+	if out.get_shader_parameter("p71_metropolis_hub_enabled")!=true:return
+	var path:=DIR+"west_plaza_exposed_meta.json"
+	if FileAccess.get_sha256(path)!=WEST_PLAZA_META_SHA:return
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not m is Dictionary or m.get("schema")!=1 or m.get("collision_changed")!=false or m.get("height_geometry_changed")!=false or m.get("physical_walk_admitted")!=false or m.get("physical_path_changed")!=false or m.get("base_mask_changed")!=false:return
+	for p:String in m.pins:
+		if FileAccess.get_sha256("res://"+p)!=m.pins[p]:return
+	# P71 already verified exact all actual model IDs/raw when present and the parent atlas.
+	# This new exception is only the uniquely pinned SIK preview, with zero source ROI triangles.
+	var pm:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"))
+	if not pm is Dictionary or not pm.get("models") is Array or not _west_plaza_preview_guard(pm.models,m) or not _west_plaza_sik_current():return
+	var old:Texture2D=out.get_shader_parameter("swoosh_paving_mask")
+	var ev:Texture2D=out.get_shader_parameter("evidence_mask")
+	if old==null or old.get_width()!=124 or old.get_height()!=684 or ev==null or ev.get_width()!=961 or ev.get_height()!=993:return
+	var raw:=FileAccess.get_file_as_bytes(DIR+"west_plaza_exposed_mask.bin")
+	if not _west_plaza_base_guard(ev.get_image().get_data(),raw):return
+	var atlas:=_west_plaza_atlas_candidate(old.get_image().get_data(),raw)
+	if atlas.is_empty():return
+	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(124,710,false,Image.FORMAT_R8,atlas)))
+	out.set_shader_parameter("velocity_atlas_size",Vector2(124,710))
+	out.set_shader_parameter("west_plaza_exposed_enabled",true)
+	print("WEST_PLAZA_EXPOSED_READY 31.5625m2 approximate source-relative visual hardstanding; no walk admission")

@@ -47,6 +47,7 @@ uniform bool p62_dino_apron_enabled = false;
 uniform bool p63_west_exposed_enabled = false;
 uniform bool p67_picnic_seam_enabled = false;
 uniform bool p71_metropolis_hub_enabled = false;
+uniform bool west_plaza_exposed_enabled = false;
 uniform bool ornamental_bed_enabled = false;
 uniform vec2 velocity_atlas_size = vec2(96.0,56.0);
 uniform sampler2D swoosh_paving_mask : hint_default_black, filter_nearest, repeat_disable;
@@ -214,6 +215,12 @@ void fragment(){
 			float p=texture(swoosh_paving_mask,(vec2(86.0,540.0)+p71b*vec2(34.0,144.0))/velocity_atlas_size).r*(1.0-mask.b);
 			mask=mix(mask,vec3(1.0,0.0,1.0),p);
 		}
+	}
+	// Source-relative approximate pale west hardstanding: same PBR and atlas, no geometry.
+	vec2 west_plaza_uv=(world_xz-vec2(-21.75,37.5))/vec2(8.75,6.5);
+	if(west_plaza_exposed_enabled && all(greaterThanEqual(west_plaza_uv,vec2(0.0))) && all(lessThan(west_plaza_uv,vec2(1.0)))) {
+		float west_weight=texture(swoosh_paving_mask,(vec2(0.0,684.0)+west_plaza_uv*vec2(35.0,26.0))/velocity_atlas_size).r*(1.0-mask.b);
+		mask=mix(mask,vec3(1.0,0.0,1.0),west_weight);
 	}
 	float coverage=mask.b;
 	vec2 arrival_uv=(world_xz-arrival_min)/arrival_span;
