@@ -198,3 +198,8 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 ### P69 Metropolis seating kiosk candidate
 
 - Source-relative visual recreation of the identifiable timber kiosk and tiled roof, calibrated from stable aerial/terrain roof and existing paving-ring evidence, plus 2021 and 2026 visual references. Original 883-triangle static visual asset, no service interior, copied signage or operation claim. Existing paving ring and all guide/collision data remain unchanged; nearest verified guide over 1.8 m from the visual hull. Merged streaming and package checks pending.
+
+
+### P70 Metropolis picnic seating candidate
+
+- Eleven representative timber A-frame picnic tables at independently source-supported historical low-return group cores, corroborated by aerial signatures and recent ground-level group appearance. Source-relative approximate fixtures, not a surveyed inventory or exact current individual positions. Original 2,112-triangle single static visual mesh, close contact with actual paving, no new collision or route admission. Merged streaming and package checks pending.

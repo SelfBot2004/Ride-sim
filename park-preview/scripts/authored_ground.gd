@@ -707,7 +707,7 @@ static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
 
 
 # Source-only tiny buried actual path face material seam; no route admission.
-const P67_PICNIC_META_SHA="16fbec5fa42a53b4920a3bf1c13cf099b9cff6a274ab5cf3ee96f3e22bbe372b"
+const P67_PICNIC_META_SHA="f1281f6a2ec24e4bf2c59e76e3cb3c4570affb788600166000e96cf0bf51451d"
 static func _p67_picnic_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*499 or _p49_sha(old)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
 	if raw.size()!=41*41 or _p49_sha(raw)!="700bc068e037030fd570f6e903ab334a3c6a5069b46f3b10d267444347354e15":return PackedByteArray()
