@@ -1,7 +1,7 @@
 extends SceneTree
 ## Decorative white cover is independent of the exact old fence mesh/collision.
 const SHA="88885b09dfab5e00a95774c3af61ddc059858365ab8267e3f8a0041c5180b97a"
-const FENCE="5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc"
+const FENCE="98683c9402f496b7a1467587b3c4462b2637c509db29d5bbfb9eaff0c66834e6"
 const PATH="res://scenic_previews/helitoys_timber_cover.glb"
 func _initialize()->void:call_deferred("run")
 func run()->void:
@@ -22,5 +22,5 @@ func run()->void:
  var mesh:ArrayMesh=ms[0].mesh;assert(mesh.get_surface_count()==1 and mesh.surface_get_array_index_len(0)==5348*3)
  var mat:StandardMaterial3D=mesh.surface_get_material(0);assert(mat!=null and mat.albedo_texture!=null and mat.albedo_texture.get_width()==2048 and mat.albedo_texture.get_height()==2048)
  assert(mat.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED and absf(mat.roughness-.86)<.001 and absf(mat.metallic)<.001)
- print("P50_HELITOYS_TIMBER_COVER_PASS 5348 static tris 1 mesh/material 2K atlas; original fence and collision source exact")
+ print("P50_HELITOYS_TIMBER_COVER_PASS 5348 static tris 1 mesh/material 2K atlas; current scoped fence material derivative and original collision exact")
  quit()

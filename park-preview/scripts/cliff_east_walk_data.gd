@@ -1,7 +1,7 @@
 extends RefCounted
 ## Connected Cliff-east branch. Distinguish original paving triangle and source-covered terrain support. Game route only.
 const PATH:="res://data/cliff_east_walk.json"
-const SHA:="ef190a6c89ee7e7d97fc0693a7ef1b8bb4fbaa499c8fba023a0b346570889c2a"
+const SHA:="760e49b9360b5719271200ad4ce3b3cdb22dc44ce40446b47db33ab13e34237f"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","hub_context","fences","hub_f1","navigator","cliff","water","scenic","vegetation"]
 const POINT_COUNT:=1102

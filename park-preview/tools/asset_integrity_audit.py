@@ -95,6 +95,16 @@ def binding(id,src,visual):
     if id not in ids:return False
     r=ids[id];h=r['asset_sha256']; remap=r.get('spatial_remap',{})
     return h==src or (h==visual and remap.get('source_sha256')==src and remap.get('verified_exact_topology_and_nonposition_attributes') is True and remap.get('world_roundtrip_max_m',1)<=.000031)
+def fences_binding(md):
+    if 'fences' not in ids:return False
+    row=ids['fences']; visual=row.get('asset_sha256'); derivative=row.get('p68_scoped_kumali_fence_material_derivative')
+    if md.get('source_sha256')!='44328b0b185c29c9d4821bfcedeed80d386e263646c1c1463d18e9ac69909d89' or md.get('sha256')!='45dd7959ff90844be383bc30c595ace1e5ece7cb47a13a3866fdf6a3a73b7056':return False
+    raw=root/row['path'][6:]
+    if not raw.exists() or sha(raw.read_bytes())!=visual:return False
+    if not binding('fences',md['source_sha256'],md.get('visual_sha256')):return False
+    if visual=='5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc':return derivative is None
+    if visual!='98683c9402f496b7a1467587b3c4462b2637c509db29d5bbfb9eaff0c66834e6' or not isinstance(derivative,dict):return False
+    return (derivative.get('source_visual_sha256')=='5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc' and derivative.get('spatial_remap_certifies_source_visual_sha256')=='5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc' and derivative.get('derivative_visual_sha256')==visual and derivative.get('source_collision_sha256')==md['sha256'] and derivative.get('source_triangle_count')==70644 and derivative.get('material_partition_triangles')==1236 and derivative.get('source_geometry_exact') is True and derivative.get('original_position_normal_accessor_and_binary_prefix_exact') is True and derivative.get('new_uv_attribute_only_on_material_partition') is True and derivative.get('default_native_position_quantization_max_m',1.0)<.001)
 def hash_and_len(path,h,size):
     b=path.read_bytes()
     ck(sha(b)==h and len(b)==size,path.name+' hash/length')
@@ -110,7 +120,7 @@ for r in f['chunks']:
     cursor+=count*36;keys.add(k)
 ck(cursor==len(b)==f['triangles']*36 and finite(b),'paving full finite triangle payload')
 f=readj(a/'fence_collision.json'); b=hash_and_len(a/'fence_collision.bin',f['sha256'],f['bytes'])
-ck(binding('fences',f['source_sha256'],f['visual_sha256']),'fences collision visual binding')
+ck(fences_binding(f),'fences collision exact source/material derivative visual binding')
 cursor=0;keys=set()
 for r in f['tiles']:
     k=tuple(r['tile']);count=r['triangles']

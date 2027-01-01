@@ -1,7 +1,7 @@
 extends RefCounted
 ## First source-pinned game-only footway from admitted western junction to exact mapped node. No onward route/access claim.
 const PATH:="res://data/metropolis_west_walk.json"
-const SHA:="f69ec4952359c7989cde8c88d2d3665130b88990ec8d6f13b1c95ee44d6a7532"
+const SHA:="f4b131836b2a62eaa52af63a79f3509a71588d475e9b0744154577f766912fae"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const PARENT=preload("res://scripts/inner_west_walk_data.gd")
 const REQUIRED:=PARENT.REQUIRED

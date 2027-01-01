@@ -187,3 +187,9 @@ Kumali multi-epoch profile: original coarse approximate .23m/.48m tube diameters
 - The nearby elevated section and full 150.47 m walking loop are held: available native terrain returns and authored visual/collision separation indicate possible raised infrastructure. The visual seam is not a walkability claim or a new route.
 
 - Source-to-export guide integrity: the Android exporter omits imported raw GLBs. Four exact path-guide validators and the P67 mask now use a narrow, source-pinned paving remap fallback only if raw source is absent. It requires the approved exact paving raw provenance, caller-pinned current manifest, exact importer type/version/UID/path and exact imported PackedScene bytes; wrong present raw bytes, missing source metadata or unknown paths fail closed. Actual exported-pack validation is required before mobile delivery.
+
+
+### P68 Kumali south fence material candidate
+
+- The source-mapped 22.72 m south fence section was visible as weathered timber in the 2021 walkthrough and independently corroborated in May 2025 footage. The material-only change is limited to 1,236 source triangles (103 complete existing components); all original 70,644 oriented fence triangles, raw position and normal geometry and original physical collision remain unchanged. Original 2K timber base/normal textures are scoped to those faces; default native import quantisation is under 0.95 mm. Actual palisade dimensions, spacing and complete current appearance remain unverified.
+- Current source guard rebinds preserve historic evidence and strictly reject unknown or stale derivative provenance. Full merged native/package checks pending.

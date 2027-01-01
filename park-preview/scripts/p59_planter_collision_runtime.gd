@@ -3,14 +3,14 @@ extends Node3D
 ## Independent of approximate scenic mesh subtree and the four existing world loaders.
 const META="res://data/p59_planter_ring.json"
 const DATA="res://data/p59_planter_ring.bin"
-const META_SHA="69a4e4ca36823d35d686ff528bcb0fe613a5bc753cea9a0dea18d771295b1972"
+const META_SHA="ba4010c8fe2f7b7047f6f4cbf05de683f11f7b8ff93416a7a31d46082041cdbf"
 const DATA_SHA="cdb553e1299264022187af6e01c89445e50eddffc3f0bec68d75f217701f0d1d"
 const SOURCE_PINS={
  "res://actual_assets/paving_collision.bin":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83",
  "res://actual_assets/paving_collision.json":"ce397bc26d607c4007b99969f6f358a55c42445f671b0a6666672ddd06194418",
  "res://data/terrain_heights.bin":"b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
  "res://data/terrain_meta.json":"0c8eb83caafaa17cc84edb33d44fde670979410a3d79a2d77b22c3ac103cf8ec",
- "res://data/cliff_east_walk.json":"ef190a6c89ee7e7d97fc0693a7ef1b8bb4fbaa499c8fba023a0b346570889c2a"
+ "res://data/cliff_east_walk.json":"760e49b9360b5719271200ad4ce3b3cdb22dc44ce40446b47db33ab13e34237f"
 }
 const PLANTER="res://scenic_previews/lost_kingdom_planting_island.glb"
 const PAVING="res://actual_assets/paving.glb"

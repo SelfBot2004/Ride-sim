@@ -12,6 +12,21 @@ var _last:=Vector2.INF
 var shape_cache:=preload("res://scripts/collision_shape_cache.gd").new()
 var shape_builds:=0
 
+static func source_binding(row:Dictionary,md:Dictionary,raw_path:String="res://actual_assets/fences.glb")->bool:
+	if row.get("id")!="fences" or row.get("kind")!="authored_actual_recreation" or md.get("source_sha256")!="44328b0b185c29c9d4821bfcedeed80d386e263646c1c1463d18e9ac69909d89" or md.get("sha256")!="45dd7959ff90844be383bc30c595ace1e5ece7cb47a13a3866fdf6a3a73b7056":return false
+	var visual:String=str(row.get("asset_sha256",""))
+	if FileAccess.file_exists(raw_path) and FileAccess.get_sha256(raw_path)!=visual:return false
+	var derivative:Variant=row.get("p68_scoped_kumali_fence_material_derivative")
+	if visual!=md.get("visual_sha256"):return false
+	var remap:Dictionary=row.get("spatial_remap",{})
+	var old_remap_ok:bool=remap.get("source_sha256")==md.get("source_sha256") and remap.get("verified_exact_topology_and_nonposition_attributes")==true and float(remap.get("world_roundtrip_max_m",1.0))<=0.000031
+	if not old_remap_ok:return false
+	if visual=="5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc":return derivative==null
+	if visual!="98683c9402f496b7a1467587b3c4462b2637c509db29d5bbfb9eaff0c66834e6" or not derivative is Dictionary:return false
+	# Old spatial-remap certifies ORIGINAL source visual only; new UV finish
+	# preserves all raw positions, normals and triangle winding exactly.
+	return derivative.get("source_visual_sha256")=="5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc" and derivative.get("spatial_remap_certifies_source_visual_sha256")=="5626fcf402d8a783dc2f6526d2e97c13a90958626d22300f2c4cf435d0c5f7fc" and derivative.get("derivative_visual_sha256")==visual and derivative.get("source_collision_sha256")==md.get("sha256") and derivative.get("source_triangle_count")==70644 and derivative.get("material_partition_triangles")==1236 and derivative.get("source_geometry_exact")==true and derivative.get("original_position_normal_accessor_and_binary_prefix_exact")==true and derivative.get("new_uv_attribute_only_on_material_partition")==true and float(derivative.get("default_native_position_quantization_max_m",1.0))<0.001
+
 func _ready() -> void:
 	if not FileAccess.file_exists(META): return
 	var md: Variant=JSON.parse_string(FileAccess.get_file_as_string(META))
@@ -19,12 +34,12 @@ func _ready() -> void:
 	if not md is Dictionary or not manifest is Dictionary: return
 	if md.get("schema")!=1 or md.get("model_id")!="fences" or md.get("format")!="float32-le-world-triangle-xyz": return
 	var matches:=false
-	for row: Variant in manifest.get("models",[]):
-		if not row is Dictionary or row.get("id")!="fences": continue
-		if row.get("asset_sha256")==md.get("source_sha256"): matches=true
-		elif md.get("visual_sha256")==row.get("asset_sha256"):
-			var remap: Dictionary=row.get("spatial_remap",{})
-			matches=remap.get("source_sha256")==md.get("source_sha256") and remap.get("verified_exact_topology_and_nonposition_attributes")==true and float(remap.get("world_roundtrip_max_m",1.0))<=0.000031
+	var found:=0
+	for row:Variant in manifest.get("models",[]):
+		if not row is Dictionary or row.get("id")!="fences":continue
+		found+=1
+		matches=source_binding(row,md)
+	if found!=1:matches=false
 	if not matches or not FileAccess.file_exists(DATA): return
 	raw=FileAccess.get_file_as_bytes(DATA)
 	var sha:=HashingContext.new()
