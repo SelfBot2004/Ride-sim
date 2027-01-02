@@ -44,6 +44,16 @@ func run():
   assert(not loader.loaded_model_ids.has("hub_context") and not loader._link_prefetched.has("hub_context"))
   print("P35_LOCAL_PREFETCH_RELEASE_PASS")
   # Cold local re-entry requests exactly one existing model. Leave before completion to catch stale request.
+  # P85 shared lane: remain outside the link radius until any existing scenic/actual
+  # request drains, rather than assuming actual can preempt a live scenic request.
+  var scenery=w.get_node("ApproximateScenery")
+  var lane_deadline=Time.get_ticks_msec()+40000
+  while (not scenery.pending.is_empty() or not loader._pending.is_empty()) and Time.get_ticks_msec()<lane_deadline:
+   await create_timer(.1).timeout
+  assert(scenery.pending.is_empty() and loader._pending.is_empty())
+  assert(not loader.loaded_model_ids.has("hub_context") and not loader._link_prefetched.has("hub_context"))
+  print("P35_SHARED_LANE_DRAIN_BEFORE_COLD_REENTRY_PASS")
+  # Set reentry and issue actual tick synchronously, before any other loader processing.
   player.position=w.ground_spawn(seq[0])
   loader._process(.25)
   assert(loader._pending.get("id","")=="hub_context" and loader._pending_link_prefetch)

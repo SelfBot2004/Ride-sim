@@ -70,15 +70,15 @@ func _forget(id:String)->void:
  resident_counts.erase(id);resident_dependencies.erase(id)
 func _process(delta:float)->void:
  var player:=get_parent().get_node_or_null("Player") as Node3D
- if player==null:return
- var at:=Vector2(player.global_position.x,player.global_position.z)
+ # Drain a pending request even if Player disappeared; never instantiate a stale result.
+ var at:=Vector2.ZERO if player==null else Vector2(player.global_position.x,player.global_position.z)
  for id:Variant in resident_dependencies.keys():
   if not dependency_ready(str(resident_dependencies[id])):_forget(str(id))
  if not pending.is_empty():
   var p:=str(pending.path);var state:=ResourceLoader.load_threaded_get_status(p)
   if state==ResourceLoader.THREAD_LOAD_LOADED:
    var scene:=ResourceLoader.load_threaded_get(p) as PackedScene
-   if scene!=null and distance(at,pending.box)<=UNLOAD_DISTANCE and dependency_ready(str(pending.get("requires_actual",""))):
+   if player!=null and scene!=null and distance(at,pending.box)<=UNLOAD_DISTANCE and dependency_ready(str(pending.get("requires_actual",""))):
     var node:=scene.instantiate()
     if node is Node3D and safe_static(node):
      node.name="Approximate_"+str(pending.id);add_child(node);loaded[pending.id]=node
@@ -89,6 +89,7 @@ func _process(delta:float)->void:
    pending={}
   elif state==ResourceLoader.THREAD_LOAD_FAILED or state==ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
    rows.erase(pending);pending={}
+ if player==null:return
  elapsed+=delta
  if elapsed<0.35:return
  elapsed=0
@@ -102,5 +103,6 @@ func _process(delta:float)->void:
  if pending.is_empty() and not best.is_empty():
   var actual:=get_parent().get_node_or_null("ActualModels")
   if actual!=null and actual.get("_pending") is Dictionary and not actual.get("_pending").is_empty():return
+  if actual!=null and actual.has_method("has_priority_candidate") and actual.call("has_priority_candidate",at):return
   if ResourceLoader.load_threaded_request(str(best.path),"PackedScene")==OK:pending=best
   else:rows.erase(best)

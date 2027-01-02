@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 			# A fast-travel target can change during an asynchronous import. Do not
 			# instantiate an old zone after the player has left its actual bounds.
 			var current:=get_parent().get_node_or_null("Player") as Node3D
-			var still_near:=true
+			var still_near:=current!=null
 			if current!=null:
 				var at0:=Vector2(current.global_position.x,current.global_position.z)
 				var current_dist:=distance_to_box(at0,_pending["bounds_rect"])
@@ -117,9 +117,25 @@ func _process(delta: float) -> void:
 			best_distance=dist
 			best=row;best_prefetch=prefetch
 	if not best.is_empty():
+		# Shared single-flight lane: an existing scenic request must finish/drain first.
+		# Both loaders run on the main thread; claiming pending is synchronous.
+		var scenic:=get_parent().get_node_or_null("ApproximateScenery")
+		if scenic!=null and scenic.get("pending") is Dictionary and not scenic.get("pending").is_empty():return
 		var err:=ResourceLoader.load_threaded_request(str(best["path"]),"PackedScene",true)
 		if err==OK:_pending=best;_pending_link_prefetch=best_prefetch
 		else:missing_model_ids.append(str(best["id"]))
+
+# Scenic must yield to an eligible actual request even between actual's .25s ticks.
+# Do not hold the lane for unavailable, already resident, or test-disabled actuals.
+func has_priority_candidate(at:Vector2)->bool:
+	if _test_mode or not manifest_valid:return false
+	if not _pending.is_empty():return true
+	for row:Dictionary in records:
+		var id:=str(row["id"])
+		if model_nodes.has(id) or missing_model_ids.has(id):continue
+		var d:=distance_to_box(at,row["bounds_rect"])
+		if d<=LOAD_DISTANCE or _link_prefetch_eligible(at,id):return true
+	return false
 
 static func distance_to_box(at: Vector2, box: Rect2) -> float:
 	return at.distance_to(Vector2(clampf(at.x,box.position.x,box.end.x),clampf(at.y,box.position.y,box.end.y)))
