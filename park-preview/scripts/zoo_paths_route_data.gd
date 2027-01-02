@@ -1,7 +1,7 @@
 extends RefCounted
 ## Independent zoo customer-footway game walk. No other path connection or actual public access claim.
 const PATH:="res://data/zoo_paths_walk.json"
-const SHA:="c4e6fa6fe0599dcf97f29eb000b1850b2a21dbb33f38d56dfbf5347bfaf44f7d"
+const SHA:="76619aa9d1fcf14397254742d683aa1e3ad1fb2f865f6402429ebafe8dca1f0e"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=2672

@@ -5,12 +5,12 @@ const H=preload("res://scripts/exact_pack_source_pin.gd")
 const F=preload("res://scripts/farm_nature_side_loop_pack_pin.gd")
 const AM="res://actual_assets/manifest.json"
 const SM="res://data/scenic_preview_manifest.json"
-const AM_SHA="2b0f720f697a02405880b7387fab191f0727606e0c28e111e9ad774ffd786dde"
-const SM_SHA="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6"
+const AM_SHA="2d74d0677f0695c6b3452deefa4c5f34623bd445d99f40c4df2c9b303bd7b2b2"
+const SM_SHA="4f500a04f188e651e2b49b24544d22b0cdeb06221999a31b2d3d52512e027f24"
 const PARENT="res://scripts/zoo_paths_route_data.gd"
-const PARENT_RAW="53b790660df725ffa35462ac67f3c8cf95464f9a7026992ec28e5cf9c97dbcfe"
+const PARENT_RAW="c30f39e53acba33e7b3b2b0a8e28b3bc7f4c809e228521e7af98406373540c45"
 const PARENT_PACK="res://scripts/zoo_paths_route_data.gdc"
-const PARENT_PACK_SHA="10436b558b4fa02e6538a14fdf5b2f7f196e05e904b52ef43dae79842af97207"
+const PARENT_PACK_SHA="a9f92ddbbaec81875cfa1ebd172301a8ed8c13f82332154b55fad297335d1ffa"
 const PARENT_REMAP_SHA="1f9378d55624db190d6618cb29d5bd6f25cd0626725714f726743124ae7622b1"
 const EXTRA={
  "res://actual_assets/hub_f1.glb":{

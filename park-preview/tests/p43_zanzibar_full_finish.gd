@@ -37,6 +37,6 @@ func run()->void:
   if "K10 brown-tan rope" in name:tan+=n
   if "P43 Zanzibar observed dark front boundary rope" in name:boundary_rope+=n
   if "P43 Zanzibar observed weathered front boundary timber posts" in name:boundary_posts+=n
- assert(m.get_surface_count()==17 and tris==16631 and rocks==1080 and mast==44 and hull==152 and rail==560 and net==1808 and tan==560 and boundary_rope==440 and boundary_posts==336)
+ assert(m.get_surface_count()==18 and tris==16631 and rocks==1080 and mast==44 and hull==152 and rail==560 and net==1808 and tan==560 and boundary_rope==440 and boundary_posts==336)
  print("P43_ZANZIBAR_FULL_FINISH_PASS ",tris," original triangles, ",m.get_surface_count()," surfaces, ",rocks," textured rock faces, ",mast," mast faces, prior hull/rail/net exact, 440 front rope and 336 posts, no collision")
  quit()

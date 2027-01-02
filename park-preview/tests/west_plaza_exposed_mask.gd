@@ -9,15 +9,17 @@ func run()->void:
  var raw:=FileAccess.get_file_as_bytes("res://data/terrain_surface/west_plaza_exposed_mask.bin");assert(G._p49_sha(raw)=="0fa2ba16197e55b721fd812ba10c0651fe6b504543ad43a25fae1eef5ed432a6" and G._west_plaza_atlas_candidate(old,raw)==atlas)
  var bad:=old.duplicate();bad[0]^=1;assert(G._west_plaza_atlas_candidate(bad,raw).is_empty())
  bad=raw.duplicate();bad[0]^=1;assert(G._west_plaza_atlas_candidate(old,bad).is_empty() and G._west_plaza_atlas_candidate(old,raw.slice(0,909)).is_empty())
- var meta_path:="res://data/terrain_surface/west_plaza_exposed_meta.json";assert(FileAccess.get_sha256(meta_path)=="913d24edadaabc759e21c830680ffd6c4a4defbcb8f48ce7fce5fbafb1049358")
+ var meta_path:="res://data/terrain_surface/west_plaza_exposed_meta.json";assert(FileAccess.get_sha256(meta_path)=="cbdbd4e9863ebe32d032159add3d3faf2a88d1174c5d41adfe0bb988cc418d29")
  var meta:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(meta_path));assert(meta.cells==505 and meta.area_m2==31.5625 and meta.collision_changed==false and meta.height_geometry_changed==false and meta.physical_walk_admitted==false and meta.physical_path_changed==false and meta.base_mask_changed==false)
  for p:String in meta.pins:assert(FileAccess.get_sha256("res://"+p)==meta.pins[p])
  var pm:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/scenic_preview_manifest.json"));assert(G._west_plaza_preview_guard(pm.models,meta) and G._west_plaza_sik_current())
- assert(pm.models.size()==45 and meta.scenic_count==45)
+ assert(pm.models.size()==48 and meta.scenic_count==48)
  var old_rows:Array=pm.models.slice(0,43);assert(not G._west_plaza_preview_guard(old_rows,meta))
+ var prior_rows:Array=pm.models.slice(0,45);assert(not G._west_plaza_preview_guard(prior_rows,meta))
+ var prior_meta:=meta.duplicate(true);prior_meta.scenic_count=45;assert(not G._west_plaza_preview_guard(pm.models,prior_meta))
  var stale_meta:=meta.duplicate(true);stale_meta.scenic_count=43;assert(not G._west_plaza_preview_guard(pm.models,stale_meta))
  var stale:Array=pm.models.duplicate(true);stale[0].bounds_xz=meta.padded_roi_xz;assert(not G._west_plaza_preview_guard(stale,meta))
- for i:int in [43,44]:
+ for i:int in [43,44,45,46,47]:
   stale=pm.models.duplicate(true);stale[i].bounds_xz=meta.padded_roi_xz;assert(not G._west_plaza_preview_guard(stale,meta))
  stale=pm.models.duplicate(true);stale[1].path=stale[0].path;assert(not G._west_plaza_preview_guard(stale,meta))
  stale=pm.models.duplicate(true);forbidden_sik(stale);assert(not G._west_plaza_preview_guard(stale,meta))
@@ -25,7 +27,7 @@ func run()->void:
  assert(G._west_plaza_sik_binding(false,"",cfg,G.WEST_SIK_IMPORTED_SHA,true,false))
  assert(not G._west_plaza_sik_binding(true,"wrong",cfg,G.WEST_SIK_IMPORTED_SHA,true,false) and not G._west_plaza_sik_binding(false,"",cfg,"wrong",true,false) and not G._west_plaza_sik_binding(false,"",cfg,G.WEST_SIK_IMPORTED_SHA,true,true))
  cfg.set_value("remap","path.etc2",G.WEST_SIK_IMPORTED);assert(not G._west_plaza_sik_remap(cfg));cfg.erase_section_key("remap","path.etc2");cfg.set_value("remap","uid","uid://wrong");assert(not G._west_plaza_sik_remap(cfg))
- var ev:Texture2D=m.get_shader_parameter("evidence_mask");var base:=ev.get_image().get_data();assert(G._p49_sha(base)=="b0b930282d9dc8ebd6e990b20b5a76354689b6b0d58ddfe29000b33f2cef22ae" and G._west_plaza_base_guard(base,raw))
+ var ev:Texture2D=m.get_shader_parameter("evidence_mask");var base:=ev.get_image().get_data();assert(G._p49_sha(base)=="5d5c6132d939bef056bc807b9b37bab8cccff01708a2216f888e3fb1cdc53112" and G._west_plaza_base_guard(base,raw))
  var cells:=0
  for y:int in 26:
   for x:int in 124:

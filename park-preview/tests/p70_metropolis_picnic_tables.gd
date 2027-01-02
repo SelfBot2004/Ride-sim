@@ -18,7 +18,7 @@ func pump(s:Node,pred:Callable)->bool:
   await process_frame
  return false
 func run()->void:
- assert(FileAccess.get_sha256("res://data/scenic_preview_manifest.json")=="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6")
+ assert(FileAccess.get_sha256("res://data/scenic_preview_manifest.json")=="4f500a04f188e651e2b49b24544d22b0cdeb06221999a31b2d3d52512e027f24")
  var mf:=FileAccess.get_sha256("res://actual_assets/manifest.json")
  var coll:=FileAccess.get_sha256("res://actual_assets/paving_collision.bin")
  assert(coll=="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83")
@@ -27,7 +27,7 @@ func run()->void:
  var player:=Node3D.new();player.name="Player";player.position=Vector3(-20,.4,90);w.add_child(player)
  var actual:=ActualStub.new();actual.name="ActualModels";w.add_child(actual)
  var s:=Node3D.new();s.set_script(load("res://scripts/scenic_preview_models.gd"));w.add_child(s);s.set_process(false)
- assert(s.rows.size()==45)
+ assert(s.rows.size()==48)
  var keep:Array[Dictionary]=[]
  for row:Dictionary in s.rows:
   if row.id==ID:keep.append(row)

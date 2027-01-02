@@ -30,6 +30,8 @@ const FARM_NATURE_SIDE_LOOP=preload("res://scripts/farm_nature_side_loop_data.gd
 var farm_nature_side_loop_mode:=false
 const MUDDY_DUCK_POND=preload("res://scripts/muddy_duck_pond_loop_data.gd")
 var muddy_duck_pond_loop_mode:=false
+const BROAD=preload("res://scripts/broad_park_walk_data.gd")
+var broad_walk_id:=""
 var toward_park:=true
 
 func _build()->void:
@@ -38,9 +40,9 @@ func _build()->void:
 
 func _read_route()->void:
 	route_valid=false;points.clear();stations.clear();total_m=0.0;authored_m=0.0
-	title_label.text="MUDDY DUCK POND-SIDE WALK" if muddy_duck_pond_loop_mode else "NATURE DISCOVERY SIDE LOOP" if farm_nature_side_loop_mode else "ZOO MAIN–NORTH JUNCTION" if zoo_main_north_mode else "WESTERN PLAZA FOOTWAY" if metropolis_west_mode else "AQUARIUM SHORTCUT" if aquarium_shortcut_mode else "ARRIVAL PICNIC-PLAZA WALK" if metropolis_arrival_mode else "AQUARIUM EAST LOOP" if aquarium_east_mode else "AQUARIUM-SIDE WALK" if aquarium_walk_mode else "WESTERN JUNCTION WALK" if inner_west_mode else "INNER JUNCTION LINK" if underpass_link_mode else "NATURE DISCOVERY-SIDE WALK" if zoo_nature_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
+	title_label.text=BROAD.title(broad_walk_id).to_upper() if not broad_walk_id.is_empty() else "MUDDY DUCK POND-SIDE WALK" if muddy_duck_pond_loop_mode else "NATURE DISCOVERY SIDE LOOP" if farm_nature_side_loop_mode else "ZOO MAIN–NORTH JUNCTION" if zoo_main_north_mode else "WESTERN PLAZA FOOTWAY" if metropolis_west_mode else "AQUARIUM SHORTCUT" if aquarium_shortcut_mode else "ARRIVAL PICNIC-PLAZA WALK" if metropolis_arrival_mode else "AQUARIUM EAST LOOP" if aquarium_east_mode else "AQUARIUM-SIDE WALK" if aquarium_walk_mode else "WESTERN JUNCTION WALK" if inner_west_mode else "INNER JUNCTION LINK" if underpass_link_mode else "NATURE DISCOVERY-SIDE WALK" if zoo_nature_mode else "ZOO NORTH JUNCTION WALK" if zoo_branch_mode else "ZOO PATHS WALK" if zoo_mode else ("INNER PARK JUNCTION WALK" if inner_mode else "ENTRANCE APPROACH WALK")
 	streaming_pos=Vector3.INF;prior_stream_phase=""
-	var d:=MUDDY_DUCK_POND.verified() if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.verified() if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.verified() if zoo_main_north_mode else METROPOLIS_WEST.verified() if metropolis_west_mode else AQUARIUM_SHORTCUT.verified() if aquarium_shortcut_mode else METROPOLIS_ARRIVAL.verified() if metropolis_arrival_mode else AQUARIUM_EAST.verified() if aquarium_east_mode else AQUARIUM_WALK.verified() if aquarium_walk_mode else INNER_WEST.verified() if inner_west_mode else UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_NATURE.verified() if zoo_nature_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
+	var d:=BROAD.verified(broad_walk_id) if not broad_walk_id.is_empty() else MUDDY_DUCK_POND.verified() if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.verified() if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.verified() if zoo_main_north_mode else METROPOLIS_WEST.verified() if metropolis_west_mode else AQUARIUM_SHORTCUT.verified() if aquarium_shortcut_mode else METROPOLIS_ARRIVAL.verified() if metropolis_arrival_mode else AQUARIUM_EAST.verified() if aquarium_east_mode else AQUARIUM_WALK.verified() if aquarium_walk_mode else INNER_WEST.verified() if inner_west_mode else UNDERPASS_LINK.verified() if underpass_link_mode else ZOO_NATURE.verified() if zoo_nature_mode else ZOO_BRANCH.verified() if zoo_branch_mode else ZOO.verified() if zoo_mode else (INNER.verified() if inner_mode else ENTRANCE.verified())
 	if d.is_empty() or not is_instance_valid(world):return
 	var terrain_node:Variant=world.get("terrain")
 	if not is_instance_valid(terrain_node) or not terrain_node.has_method("height_at"):return
@@ -57,7 +59,7 @@ func _read_route()->void:
 		var distance:=_horizontal(points[i-1],points[i])
 		if distance<=0.00001:return
 		total_m+=distance;stations.append(total_m)
-	if absf(total_m-(MUDDY_DUCK_POND.LENGTH_M if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.LENGTH_M if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.LENGTH_M if zoo_main_north_mode else METROPOLIS_WEST.LENGTH_M if metropolis_west_mode else AQUARIUM_SHORTCUT.LENGTH_M if aquarium_shortcut_mode else METROPOLIS_ARRIVAL.LENGTH_M if metropolis_arrival_mode else AQUARIUM_EAST.LENGTH_M if aquarium_east_mode else AQUARIUM_WALK.LENGTH_M if aquarium_walk_mode else INNER_WEST.LENGTH_M if inner_west_mode else UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_NATURE.LENGTH_M if zoo_nature_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
+	if absf(total_m-(BROAD.length_m(broad_walk_id) if not broad_walk_id.is_empty() else MUDDY_DUCK_POND.LENGTH_M if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.LENGTH_M if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.LENGTH_M if zoo_main_north_mode else METROPOLIS_WEST.LENGTH_M if metropolis_west_mode else AQUARIUM_SHORTCUT.LENGTH_M if aquarium_shortcut_mode else METROPOLIS_ARRIVAL.LENGTH_M if metropolis_arrival_mode else AQUARIUM_EAST.LENGTH_M if aquarium_east_mode else AQUARIUM_WALK.LENGTH_M if aquarium_walk_mode else INNER_WEST.LENGTH_M if inner_west_mode else UNDERPASS_LINK.LENGTH_M if underpass_link_mode else ZOO_NATURE.LENGTH_M if zoo_nature_mode else ZOO_BRANCH.LENGTH_M if zoo_branch_mode else ZOO.LENGTH_M if zoo_mode else (INNER.LENGTH_M if inner_mode else ENTRANCE.LENGTH_M)))>0.003:return
 	authored_m=total_m
 	route_valid=true
 
@@ -69,7 +71,7 @@ func _navigator_resident()->bool:
 	if not is_instance_valid(loader) or not is_instance_valid(world):return false
 	var resident:Variant=loader.get("loaded_model_ids")
 	if not resident is Array:return false
-	for id:String in (MUDDY_DUCK_POND.REQUIRED if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.REQUIRED if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.REQUIRED if zoo_main_north_mode else AQUARIUM_SHORTCUT.REQUIRED if aquarium_shortcut_mode else AQUARIUM_EAST.REQUIRED if aquarium_east_mode else AQUARIUM_WALK.REQUIRED if aquarium_walk_mode else ZOO.REQUIRED if zoo_mode else ENTRANCE.REQUIRED):
+	for id:String in (BROAD.REQUIRED if not broad_walk_id.is_empty() else MUDDY_DUCK_POND.REQUIRED if muddy_duck_pond_loop_mode else FARM_NATURE_SIDE_LOOP.REQUIRED if farm_nature_side_loop_mode else ZOO_MAIN_NORTH.REQUIRED if zoo_main_north_mode else AQUARIUM_SHORTCUT.REQUIRED if aquarium_shortcut_mode else AQUARIUM_EAST.REQUIRED if aquarium_east_mode else AQUARIUM_WALK.REQUIRED if aquarium_walk_mode else ZOO.REQUIRED if zoo_mode else ENTRANCE.REQUIRED):
 		if not resident.has(id):return false
 	if inner_mode:
 		if not is_instance_valid(player):return false
@@ -87,14 +89,14 @@ func _navigator_resident()->bool:
 	return active_models is Dictionary and active_models.has("paving")
 
 func _notify_completion()->void:
-	if muddy_duck_pond_loop_mode or farm_nature_side_loop_mode or zoo_main_north_mode or metropolis_west_mode or aquarium_shortcut_mode or metropolis_arrival_mode or aquarium_east_mode or aquarium_walk_mode or inner_mode or zoo_mode or underpass_link_mode or inner_west_mode:return # Preserve P12 journal-count semantics.
+	if not broad_walk_id.is_empty() or muddy_duck_pond_loop_mode or farm_nature_side_loop_mode or zoo_main_north_mode or metropolis_west_mode or aquarium_shortcut_mode or metropolis_arrival_mode or aquarium_east_mode or aquarium_walk_mode or inner_mode or zoo_mode or underpass_link_mode or inner_west_mode:return # Preserve P12 journal-count semantics.
 	var journal:Variant=world.get("visit_session") if is_instance_valid(world) else null
 	if is_instance_valid(journal) and journal.has_method("record_entrance_walk_completed"):
 		journal.call("record_entrance_walk_completed",self,completion_serial)
 
 # Only the newly tested segment holds progress on a local streaming interruption.
 func _update_live(delta:float)->void:
-	if not muddy_duck_pond_loop_mode and not farm_nature_side_loop_mode and not zoo_main_north_mode and not metropolis_west_mode and not aquarium_shortcut_mode and not metropolis_arrival_mode and not aquarium_east_mode and not aquarium_walk_mode and not inner_mode and not zoo_mode and not underpass_link_mode and not inner_west_mode:
+	if broad_walk_id.is_empty() and not muddy_duck_pond_loop_mode and not farm_nature_side_loop_mode and not zoo_main_north_mode and not metropolis_west_mode and not aquarium_shortcut_mode and not metropolis_arrival_mode and not aquarium_east_mode and not aquarium_walk_mode and not inner_mode and not zoo_mode and not underpass_link_mode and not inner_west_mode:
 		super._update_live(delta);return
 	if not route_valid:
 		phase="UNAVAILABLE";_update_hud();return
@@ -113,6 +115,7 @@ func _update_live(delta:float)->void:
 	_update_hud()
 
 func _update_hud()->void:
+	if not broad_walk_id.is_empty():_update_broad_walk_hud();return
 	if muddy_duck_pond_loop_mode:
 		_update_muddy_duck_pond_hud();return
 	if farm_nature_side_loop_mode:
@@ -346,4 +349,17 @@ func _update_muddy_duck_pond_hud()->void:
 		"WAITING":status_label.text="Go to first pond junction" if toward_park else "Go to second pond junction";detail_label.text="Game walk • real access unverified"
 		"TRACKING":status_label.text="Return to walk line" if off_route else ("Walk toward second pond junction" if toward_park else "Walk toward first pond junction");detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
 		"ARRIVED":status_label.text="Pond-side walk complete";detail_label.text="%.2f m • game walk only" % total_m
+	arrow.queue_redraw()
+
+func _update_broad_walk_hud()->void:
+	var target:=target_point()
+	arrow.active=target.is_finite() and is_instance_valid(player) and phase!="STREAMING"
+	if arrow.active:arrow.heading=heading_for(player.global_position,target,player.global_rotation.y)
+	progress_bar.value=clampf(station_m/total_m,0.0,1.0) if total_m>0 else 0.0
+	match phase:
+		"UNAVAILABLE":status_label.text="Source walk unavailable";detail_label.text="No route generated."
+		"STREAMING":status_label.text="Wait for local source models";detail_label.text="Stay here • game route only"
+		"WAITING":status_label.text="Go to tested walk endpoint";detail_label.text="On foot • no attraction entry"
+		"TRACKING":status_label.text="Return to walk line" if off_route else "Follow the tested route";detail_label.text="%.1f / %.1f m • game walk" % [station_m,total_m]
+		"ARRIVED":status_label.text="Walk complete";detail_label.text="%.2f m • this game walk only" % total_m
 	arrow.queue_redraw()

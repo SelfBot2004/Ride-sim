@@ -1,7 +1,7 @@
 extends RefCounted
 ## Connected Nature Discovery-side zoo footway from exact parent junction. Game route only.
 const PATH:="res://data/zoo_nature_walk.json"
-const SHA:="6a1f25b0df9a008299a72b1cf7489b856fd27d8fa82485088db1be343133977f"
+const SHA:="2b2f7abd21b7ca14f2046183a5870e46fe456652fb5cd4977c70c9d144bcf6ea"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED:=["paving","fences","water","vegetation"]
 const POINT_COUNT:=444

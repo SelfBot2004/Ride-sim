@@ -1,12 +1,14 @@
 extends SceneTree
-const EXPECTED_SHA:="bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c"
+func _p87_digest(v:Variant)->String:
+ var h:=HashingContext.new();h.start(HashingContext.HASH_SHA256);h.update(var_to_bytes(v));return h.finish().hex_encode()
+const EXPECTED_SHA:="2001938d26fe62a1d8df819ffc2ad62e6542b4b5e0fc2703a517a911810ba879"
 const COLLIDER_SHA:="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83"
 func _initialize()->void:call_deferred("run")
 func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned:=false
  for row:Dictionary in manifest.models:
-  if row.id=="paving":pinned=row.asset_sha256==EXPECTED_SHA and row.metrics.sha256==EXPECTED_SHA and row.bytes==71795384 and row.metrics.bytes==71795384 and row.metrics.triangles==80929 and row.metrics.primitives==135 and row.metrics.mesh_instances==37 and row.metrics.materials==20 and row.metrics.images==22
+  if row.id=="paving":pinned=row.asset_sha256==EXPECTED_SHA and row.metrics.sha256==EXPECTED_SHA and row.bytes==71832776 and row.metrics.bytes==71832776 and row.metrics.triangles==80929 and row.metrics.primitives==135 and row.metrics.mesh_instances==37 and row.metrics.materials==20 and row.metrics.images==22
  assert(pinned)
  if FileAccess.file_exists("res://actual_assets/paving.glb"):assert(FileAccess.get_sha256("res://actual_assets/paving.glb")==EXPECTED_SHA)
  assert(FileAccess.get_sha256("res://actual_assets/paving_collision.bin")==COLLIDER_SHA)
@@ -38,7 +40,8 @@ func run()->void:
      if name.ends_with("edge"):
       assert(i==4 and count==86 and not found.has("edge"));found["edge"]=count
      else:
-      assert(name.ends_with("main") and i==5 and count==62 and not found.has("main"));found["main"]=count
+      assert(name.ends_with("main") and i==5 and count==162 and not found.has("main"));found["main"]=count
+      assert(_p87_digest(a[Mesh.ARRAY_VERTEX])=="a8e340be935ce5ac43f88b2965064c8318473a29d3109bca574a7da923493cf2" and _p87_digest(a[Mesh.ARRAY_NORMAL])=="829473f509ce0bf937cab81d0496106cc50bc4a1fb7133a4444bee2ec4926397" and _p87_digest(a[Mesh.ARRAY_INDEX])=="a937ca9f867b1d11dbd1914dc89ac34bf6595a4e29fbb959bda8eb4ecba737c5" and _p87_digest(a[Mesh.ARRAY_TEX_UV])=="e4d7a5393a8eceb651cf69b8ed62d96d1ff21942d2233386039d8b09862890b6")
     var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX];var uv:PackedVector2Array=a[Mesh.ARRAY_TEX_UV];assert(v.size()==uv.size())
     for k in a[Mesh.ARRAY_INDEX]:
      var w:Vector3=n.transform*v[k]
@@ -48,10 +51,10 @@ func run()->void:
       assert(w.x>=53.198 and w.x<=64.202 and w.z>=384.998 and w.z<=397.802)
       err_edge=maxf(err_edge,uv[k].distance_to(Vector2(w.x,w.z+1.0)))
      else:
-      assert(w.x>=53.198 and w.x<=64.202 and w.z>=384.998 and w.z<=397.802)
+      assert((w.x>=53.198 and w.x<=64.202 and w.z>=384.998 and w.z<=397.802) or (w.x>=50.971 and w.x<=61.002 and w.z>=396.998 and w.z<=411.002))
       err_main=maxf(err_main,uv[k].distance_to(Vector2(w.x/6.0,w.z/6.0+1.0)))
   for c:Node in n.get_children():stack.append(c)
- assert(mesh_count==37 and surfaces==135 and faces==80929 and found=={"fan":594,"edge":86,"main":62})
+ assert(mesh_count==37 and surfaces==135 and faces==80929 and found=={"fan":594,"edge":86,"main":162})
  assert(err_fan<.005 and err_edge<.018 and err_main<.004)
- print("P65_DUAL_GREY_PASS fan594 farm148 2K surface classes, max_native_UV=",Vector3(err_fan,err_edge,err_main),"; 80929 tris 135 surfaces 37 meshes unchanged collision")
+ print("P65_DUAL_GREY_PASS fan594 farm248 2K surface classes, max_native_UV=",Vector3(err_fan,err_edge,err_main),"; 80929 tris 135 surfaces 37 meshes unchanged collision")
  scene.free();quit()

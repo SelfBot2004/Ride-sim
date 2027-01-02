@@ -14,6 +14,9 @@ func run()->void:
  assert(tex.get_width()==961 and tex.get_height()==993)
  var derived:=tex.get_image().get_data()
  var gravel:=0
+ var sik:=0
+ var sik_raw:=FileAccess.get_file_as_bytes(ROOT+"sik_southwest_gravel_mask.bin")
+ assert(GROUND._p49_sha(sik_raw)==GROUND.SIK_GRAVEL_RAW_SHA)
  var grass:=0
  assert(src.size()==derived.size())
  for i:int in range(0,src.size(),4):
@@ -22,11 +25,14 @@ func run()->void:
   if not changed:continue
   assert(src[i]==0 and src[i+1]==0 and src[i+2]==0 and src[i+3]==derived[i+3])
   assert(derived[i]==0 and derived[i+2]==255)
-  if derived[i+1]==255:gravel+=1
+  if derived[i+1]==255:
+   var n:=int(i/4);var x:=n%961-224;var z:=int(n/961)-432
+   if x>=0 and x<15 and z>=0 and z<4 and sik_raw[z*15+x]==255:sik+=1
+   else:gravel+=1
   else:
    assert(derived[i+1]==0)
    grass+=1
- assert(gravel==694 and grass==220)
+ assert(gravel==694 and grass==220 and sik==46 and GROUND._p49_sha(derived)==GROUND.SIK_GRAVEL_NEW_SHA)
  var atlas:Texture2D=m.get_shader_parameter("swoosh_paving_mask")
  assert(atlas.get_width()==124 and atlas.get_height()>=301)
  var a:=atlas.get_image().get_data()
@@ -45,5 +51,5 @@ func run()->void:
  var g:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/terrain_meta.json"))
  GROUND._attach_velocity_surfaces(bad,src,{"mask_sha256":"bad"},g)
  assert(bad.get_shader_parameter("velocity_north_enabled")!=true)
- print("P41_VELOCITY_SURFACE_MASKS_PASS 694 gravel,220 grass,364 fractional north cells; 3136 Swoosh cells exact; source base bytes unchanged")
+ print("P41_VELOCITY_SURFACE_MASKS_PASS 694 Velocity gravel,46 SIK gravel,220 grass,364 fractional north cells; 3136 Swoosh cells exact; source base bytes unchanged")
  quit()

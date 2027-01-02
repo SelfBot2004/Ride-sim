@@ -4,7 +4,7 @@ func run()->void:
  var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://actual_assets/manifest.json"))
  var pinned=false
  for row:Dictionary in manifest.models:
-  if row.id=="scenic":pinned=row.asset_sha256=="7ea31893171c57f1e3951486fdfe2da1f38b95eb3873445ed5b88d5908299847" and row.metrics.triangles==16631
+  if row.id=="scenic":pinned=row.asset_sha256=="bb024fe1708a81d2b20a9be77c843c89184bb05e470755b112f84bd456c79142" and row.metrics.triangles==16631
  assert(pinned)
  var ps=load("res://actual_assets/scenic.glb") as PackedScene
  assert(ps!=null)
@@ -25,7 +25,7 @@ func run()->void:
    if mat.resource_name=="K10 brown-tan rope":tan+=count
    if mat.resource_name=="P43 Zanzibar observed dark front boundary rope":front_rope+=count
    if mat.resource_name=="P28 Zanzibar evidenced weathered longitudinal hull timber 2K":wood+=count
- assert(meshes==1 and surfaces==17 and triangles==16631 and rigging==1808 and tan==560 and front_rope==440 and wood==152)
+ assert(meshes==1 and surfaces==18 and triangles==16631 and rigging==1808 and tan==560 and front_rope==440 and wood==152)
  print("P29_ZANZIBAR_RIGGING_PASS ",meshes," mesh ",triangles," tris; 1808 dark net, 560 original tan rope + 440 observed dark front rope, 152 P28 textured hull triangles")
  n.free()
  quit()

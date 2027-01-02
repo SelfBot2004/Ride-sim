@@ -4,7 +4,7 @@ extends SceneTree
 const KIOSK_ID:="metropolis_seating_kiosk"
 const KIOSK_PATH:="res://scenic_previews/metropolis_seating_kiosk.glb"
 const KIOSK_SHA:="c5efc973b8e8c192f3cf39cd50b6e26051bf1cb7b7bd7db266a22e02910bac98"
-const SCENIC_SHA:="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6"
+const SCENIC_SHA:="4f500a04f188e651e2b49b24544d22b0cdeb06221999a31b2d3d52512e027f24"
 class ActualStub extends Node3D:
  var model_nodes:Dictionary={}
  var _pending:Dictionary={}
@@ -33,7 +33,7 @@ func run()->void:
  var p:=Node3D.new();p.name="Player";p.position=Vector3(-17.5,.4,69.4);w.add_child(p)
  var actual:=ActualStub.new();actual.name="ActualModels";w.add_child(actual)
  var s:=Node3D.new();s.set_script(load("res://scripts/scenic_preview_models.gd"));w.add_child(s);s.set_process(false)
- assert(s.rows.size()==45)
+ assert(s.rows.size()==48)
  var keep:Array[Dictionary]=[]
  for row:Dictionary in s.rows:
   if row.id==KIOSK_ID:keep.append(row)
@@ -80,5 +80,5 @@ func run()->void:
  await process_frame
  assert(s.get_child_count()==0 and s.residency_report().triangles==0 and s.resident_dependencies.is_empty())
  assert(FileAccess.get_sha256("res://actual_assets/manifest.json")==before and FileAccess.get_sha256("res://actual_assets/paving_collision.bin")==collision)
- print("P69_METROPOLIS_KIOSK_PASS 45 scenic rows; kiosk parent-only residency/stale request/unload; 883 visual-only tris, 10 surfaces, 2 original 2K PBR surfaces, exact bounds; actual manifest and collision unchanged")
+ print("P69_METROPOLIS_KIOSK_PASS 48 scenic rows; kiosk parent-only residency/stale request/unload; 883 visual-only tris, 10 surfaces, 2 original 2K PBR surfaces, exact bounds; actual manifest and collision unchanged")
  quit()

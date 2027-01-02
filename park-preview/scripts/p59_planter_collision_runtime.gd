@@ -3,20 +3,20 @@ extends Node3D
 ## Independent of approximate scenic mesh subtree and the four existing world loaders.
 const META="res://data/p59_planter_ring.json"
 const DATA="res://data/p59_planter_ring.bin"
-const META_SHA="4033349971a83d3ed5583109283f7a657bfc31b0a0d4b13f896c5d56161684ad"
+const META_SHA="4112a805040fbdbab5b3e8318e219102b15d587c0d707ac2fae7558c6447c15b"
 const DATA_SHA="cdb553e1299264022187af6e01c89445e50eddffc3f0bec68d75f217701f0d1d"
 const SOURCE_PINS={
  "res://actual_assets/paving_collision.bin":"2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83",
- "res://actual_assets/paving_collision.json":"87ae427b323a05859a68e08f2577f279828b23fa31e57a2f6b23f98ac04da23a",
+ "res://actual_assets/paving_collision.json":"9418af99798ad9ea8ceefd4bc4f96f67e7780875604c1c226958672e14b6b30d",
  "res://data/terrain_heights.bin":"b708319a1f48e061a777ee72d06c15deac47b45617e634c1c85422fddefb3a76",
  "res://data/terrain_meta.json":"0c8eb83caafaa17cc84edb33d44fde670979410a3d79a2d77b22c3ac103cf8ec",
- "res://data/cliff_east_walk.json":"bef7560328c05185de19c3dc7ae3b6a873d4bd0992bd3296014713be77e22135"
+ "res://data/cliff_east_walk.json":"af463a7ca869c28885f4c93785cae435090751f5929cb63d5bcb4a0ee669b88a"
 }
 const PLANTER="res://scenic_previews/lost_kingdom_planting_island.glb"
 const PAVING="res://actual_assets/paving.glb"
 const MODEL_PINS={
  PLANTER:{"source_sha256":"560ebc3aca8322c65d6d352eebd8767c3b4967113e21bb36f927a619868450a8","imported_path":"res://.godot/imported/lost_kingdom_planting_island.glb-1827b5ffe649cdb342111c8169e841a5.scn","imported_sha256":"e7f017f49c46869829b4d7d646f851c081995e66facbcffc72c4d228e16ba593"},
- PAVING:{"source_sha256":"bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c","imported_path":"res://.godot/imported/paving.glb-9ab219fb2bd868cf88ce44f0c1e83e56.scn","imported_sha256":"54f6bfae1dbb109a84fc959bc244fc6159be24600a4d8e12d798397f4c89c808"}
+ PAVING:{"source_sha256":"2001938d26fe62a1d8df819ffc2ad62e6542b4b5e0fc2703a517a911810ba879","imported_path":"res://.godot/imported/paving.glb-9ab219fb2bd868cf88ce44f0c1e83e56.scn","imported_sha256":"78746043536db6f14808fa939070274fa835d9f439b0385f528a1b1e24af9392"}
 }
 const VISUAL_ID="lost_kingdom_planting_island"
 const SCENIC_MANIFEST="res://data/scenic_preview_manifest.json"

@@ -7,7 +7,7 @@ func run()->void:
  var pinned:=false
  for r:Dictionary in manifest.models:
   if r.id=="paving":
-   pinned=r.asset_sha256=="bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c" and r.metrics.triangles==80929 and r.metrics.primitives==135 and r.metrics.materials==20 and r.metrics.images==22
+   pinned=r.asset_sha256=="2001938d26fe62a1d8df819ffc2ad62e6542b4b5e0fc2703a517a911810ba879" and r.metrics.triangles==80929 and r.metrics.primitives==135 and r.metrics.materials==20 and r.metrics.images==22
  assert(pinned)
  assert(FileAccess.get_sha256("res://actual_assets/paving_collision.bin")=="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83")
  var ps=load("res://actual_assets/paving.glb") as PackedScene

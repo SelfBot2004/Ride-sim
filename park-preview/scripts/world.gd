@@ -363,7 +363,11 @@ func request_farm_nature_side_loop_guide()->bool:
 func request_muddy_duck_pond_loop_guide()->bool:
 	return request_entrance_walk_guide(false,true,false,false,false,false,false,false,false,false,false,false,false,true)
 
-func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false,metropolis_west_mode:bool=false,aquarium_shortcut_mode:bool=false,metropolis_arrival_mode:bool=false,zoo_main_north_mode:bool=false,farm_nature_side_loop_mode:bool=false,muddy_duck_pond_loop_mode:bool=false) -> bool:
+func request_broad_park_walk_guide(route_id:String)->bool:
+	if route_id not in ["arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:return false
+	return request_entrance_walk_guide(false, false, false, false, false, false, false, false, false, false, false, false, false, false, route_id)
+
+func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_branch_mode:bool=false,underpass_link_mode:bool=false,zoo_nature_mode:bool=false,inner_west_mode:bool=false,aquarium_walk_mode:bool=false,aquarium_east_mode:bool=false,metropolis_west_mode:bool=false,aquarium_shortcut_mode:bool=false,metropolis_arrival_mode:bool=false,zoo_main_north_mode:bool=false,farm_nature_side_loop_mode:bool=false,muddy_duck_pond_loop_mode:bool=false,broad_walk_id:String="") -> bool:
 	close_underpass_walk_guide()
 	if not is_instance_valid(player) or player.operator_modal or player.park_map_modal or player.map_open:return false
 	if not is_instance_valid(entrance_walk_guide):
@@ -389,6 +393,7 @@ func request_entrance_walk_guide(inner_mode:bool=false,zoo_mode:bool=false,zoo_b
 	entrance_walk_guide.zoo_main_north_mode=zoo_main_north_mode
 	entrance_walk_guide.farm_nature_side_loop_mode=farm_nature_side_loop_mode
 	entrance_walk_guide.muddy_duck_pond_loop_mode=muddy_duck_pond_loop_mode
+	entrance_walk_guide.broad_walk_id=broad_walk_id
 	entrance_walk_guide.open_guide(player,layers["ActualModels"],self)
 	if not entrance_walk_guide.route_valid:
 		entrance_walk_guide.close_guide()

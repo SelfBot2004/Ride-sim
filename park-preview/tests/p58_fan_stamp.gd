@@ -1,5 +1,5 @@
 extends SceneTree
-const EXPECTED_SHA:="bc7001bcbd9d49c52b80858d5b05b51e1b76a517081dcb6c51cbeb2450bfa03c"
+const EXPECTED_SHA:="2001938d26fe62a1d8df819ffc2ad62e6542b4b5e0fc2703a517a911810ba879"
 const COLLIDER_SHA:="2b3fd848e0c8c23ad9f0dcb659b3f2fe1d6d53bbd3ddde26c0579eca37e16f83"
 const ASSET:="res://actual_assets/paving.glb"
 func _initialize()->void:
@@ -9,7 +9,7 @@ func run()->void:
  var admitted:=false
  for row:Dictionary in manifest.models:
   if row.id=="paving":
-   admitted=row.asset_sha256==EXPECTED_SHA and row.bytes==71795384 and row.metrics.sha256==EXPECTED_SHA and row.metrics.bytes==71795384 and row.metrics.images==22 and row.metrics.materials==20 and row.metrics.triangles==80929 and row.metrics.primitives==135
+   admitted=row.asset_sha256==EXPECTED_SHA and row.bytes==71832776 and row.metrics.sha256==EXPECTED_SHA and row.metrics.bytes==71832776 and row.metrics.images==22 and row.metrics.materials==20 and row.metrics.triangles==80929 and row.metrics.primitives==135
  assert(admitted)
  if FileAccess.file_exists(ASSET):assert(FileAccess.get_sha256(ASSET)==EXPECTED_SHA)
  assert(FileAccess.get_sha256("res://actual_assets/paving_collision.bin")==COLLIDER_SHA)

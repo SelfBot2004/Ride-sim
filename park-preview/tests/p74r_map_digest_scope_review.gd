@@ -5,8 +5,9 @@ const Z=preload("res://scripts/zoo_main_north_link_data.gd")
 const C=preload("res://scripts/cliff_facilities_loop_data.gd")
 const F=preload("res://scripts/farm_nature_side_loop_data.gd")
 const POND=preload("res://scripts/muddy_duck_pond_loop_data.gd")
-const MH="2b0f720f697a02405880b7387fab191f0727606e0c28e111e9ad774ffd786dde"
-const ATTACH=["_attach_hub_west_route","_attach_hub_cliff_route","_attach_cliff_east_route","_attach_cliff_facilities_route","_attach_cliff_facilities_loop","_attach_splosh_east_route","_attach_entrance_approach_route","_attach_entrance_inner_route","_attach_metropolis_arrival_walk","_attach_inner_underpass_link","_attach_inner_west_walk","_attach_metropolis_west_walk","_attach_zoo_paths_route","_attach_zoo_north_branch","_attach_zoo_main_north_link","_attach_zoo_nature_walk","_attach_farm_nature_side_loop","_attach_aquarium_west_walk","_attach_aquarium_east_loop","_attach_aquarium_shortcut_walk","_attach_muddy_duck_pond_loop"]
+const BROAD=preload("res://scripts/broad_park_walk_data.gd")
+const MH="2d74d0677f0695c6b3452deefa4c5f34623bd445d99f40c4df2c9b303bd7b2b2"
+const ATTACH=["_attach_hub_west_route","_attach_hub_cliff_route","_attach_cliff_east_route","_attach_cliff_facilities_route","_attach_cliff_facilities_loop","_attach_splosh_east_route","_attach_entrance_approach_route","_attach_entrance_inner_route","_attach_metropolis_arrival_walk","_attach_inner_underpass_link","_attach_inner_west_walk","_attach_metropolis_west_walk","_attach_zoo_paths_route","_attach_zoo_north_branch","_attach_zoo_main_north_link","_attach_zoo_nature_walk","_attach_farm_nature_side_loop","_attach_aquarium_west_walk","_attach_aquarium_east_loop","_attach_aquarium_shortcut_walk","_attach_muddy_duck_pond_loop","_attach_broad_park_walk_group"]
 var checks:=0
 var failures:=0
 func ck(ok:bool,msg:String)->void:
@@ -54,6 +55,7 @@ func run()->void:
   scope.close()
   ck(F.verified("res://data/park_map_data.json",scope).is_empty(),"closed scope rejects new farm route")
   ck(POND.verified("res://data/park_map_data.json",scope).is_empty(),"closed scope rejects pond route")
+  for id:String in BROAD.IDS:ck(BROAD.verified(id,"res://data/park_map_data.json",scope).is_empty(),"closed scope rejects broad source walk "+id)
   ck(S.hash_file(H.MANIFEST,scope)=="","closed scope cannot be reused")
   var again:Variant=S.new()
   ck(S.hash_file(H.MANIFEST,again)==MH and again.physical_reads==1,"new scope rereads actual bytes")
@@ -70,7 +72,20 @@ func run()->void:
  var expected:Dictionary={}
  for row:Dictionary in m.route_rows:expected[row.id]=row.points
  ck(expected.has("zoo_main_north_link") and expected.has("cliff_facilities_loop") and expected.has("farm_nature_side_loop") and expected.has("muddy_duck_pond_loop"),"all prior routes and new pond route present")
- ck(expected.size()==22 and expected.has("navigator_queue") and expected.has("zoo_nature_walk"),"actual 22 authored rows including original navigator and farm parent")
+ ck(expected.size()==25 and expected.has("navigator_queue") and expected.has("zoo_nature_walk"),"actual 25 authored rows including all previous routes and three actual source walks")
+ for id:String in BROAD.IDS:
+  ck(expected.has(id) and expected[id].size()==BROAD.ROUTES[id].count,"actual new source guide rows present "+id)
+ var npoints:=0
+ for id:String in expected:npoints+=expected[id].size()
+ ck(npoints==11403,"all old11064 plus new339 native map coordinates")
+ for id:String in BROAD.IDS:
+  var d:Dictionary=BROAD.verified(id)
+  ck(not d.is_empty() and d.get("points",[]).size()==BROAD.ROUTES[id].count,"new source route exact file, proof, parent and visual role bindings "+id)
+  ck(BROAD.verified(id,"res://data/missing-map.json").is_empty(),"new route rejects wrong map source")
+ ck(BROAD.verified("unlisted_route").is_empty(),"unlisted route denied")
+ var binding:Dictionary=BROAD.BINDINGS.values()[0].duplicate(true)
+ binding.scene_sha256="0".repeat(64)
+ ck(not BROAD._binding(binding),"new exact role rejects wrong imported scene digest without loading corrupt data")
  var sample_rows:=[]
  if expect_packed:
   for round:int in 4:

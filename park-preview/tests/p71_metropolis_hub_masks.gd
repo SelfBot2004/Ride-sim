@@ -40,7 +40,7 @@ func run()->void:
  var ev:Texture2D=m.get_shader_parameter("evidence_mask");var base:=ev.get_image().get_data()
  assert(FileAccess.get_sha256("res://data/terrain_surface/authored_surface_mask.bin")=="283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f")
  # Runtime P41 original gravel/grass classifications deliberately derive an in-memory evidence texture.
- assert(G._p49_sha(base)=="b0b930282d9dc8ebd6e990b20b5a76354689b6b0d58ddfe29000b33f2cef22ae")
+ assert(G._p49_sha(base)=="5d5c6132d939bef056bc807b9b37bab8cccff01708a2216f888e3fb1cdc53112")
  var ca:=0;var cb:=0
  for y:int in 144:
   for x:int in 124:

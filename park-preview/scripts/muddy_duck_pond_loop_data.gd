@@ -1,7 +1,7 @@
 extends RefCounted
 ## Existing source-relative pond-side connection only. Model capsule proof, not real access.
 const PATH="res://data/muddy_duck_pond_loop.json"
-const SHA="28e7a34bbda8d645c966055362e7da436a9ad479059cc498e8aeef48f45d380e"
+const SHA="511698640440f8e0a68f9e06d7f2e3ccc8ab5c0ee724035750a8c64afdcb44e7"
 const ORIGIN=[477811.6840217991,480005.8051896143,23.0]
 const REQUIRED=["paving","fences","water","vegetation"]
 const POINT_COUNT=303
@@ -9,7 +9,7 @@ const LENGTH_M=59.52109226063866
 const MAP_PATH="res://data/park_map_data.json"
 const MAP_SHA="104f7a1b2f2265bae1a0a1426be215e898d60519a3368c3deea84129bb95c20c"
 const PARENT_PATH="res://data/zoo_paths_walk.json"
-const PARENT_SHA="c4e6fa6fe0599dcf97f29eb000b1850b2a21dbb33f38d56dfbf5347bfaf44f7d"
+const PARENT_SHA="76619aa9d1fcf14397254742d683aa1e3ad1fb2f865f6402429ebafe8dca1f0e"
 const PARENT_RAW_ID="farm_pond_west_south_connection"
 const D=preload("res://scripts/route_digest_scope.gd")
 const PIN=preload("res://scripts/muddy_duck_pond_pack_pin.gd")

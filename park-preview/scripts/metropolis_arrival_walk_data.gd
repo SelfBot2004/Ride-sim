@@ -1,7 +1,7 @@
 extends RefCounted
 ## Exact tested customer footway branch from existing inner guide sample100 to mapped picnic-plaza node.
 const PATH:="res://data/metropolis_arrival_walk.json"
-const SHA:="9eeac3efba20d5a915e28d17ca24d21e9d21a5eadc90ec48df7f5599fbeaca56"
+const SHA:="67891776e4fe0c22750594bb94fa3b7b948584ce0bcc6b4990b5355896c20d76"
 const ORIGIN:=[477811.6840217991,480005.8051896143,23.0]
 const PARENT=preload("res://scripts/entrance_inner_route_data.gd")
 const REQUIRED:=["cliff","paving","water","fences","scenic","hub_context","velocity_track","velocity_station","hub_f1","navigator","velocity_train","vegetation"]

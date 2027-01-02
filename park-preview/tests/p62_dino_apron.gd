@@ -24,7 +24,7 @@ func run()->void:
  var base:=FileAccess.get_file_as_bytes("res://data/terrain_surface/authored_surface_mask.bin")
  assert(G._p62_dino_base_class_guard(base,raw) and G._p49_sha(base)=="283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f")
  var source:Texture2D=m.get_shader_parameter("evidence_mask")
- assert(G._p49_sha(source.get_image().get_data())=="b0b930282d9dc8ebd6e990b20b5a76354689b6b0d58ddfe29000b33f2cef22ae")
+ assert(G._p49_sha(source.get_image().get_data())=="5d5c6132d939bef056bc807b9b37bab8cccff01708a2216f888e3fb1cdc53112")
  var checked:=0;var nz:=0;var weight:=0;var bad_index:=-1;var mixchecks:=0
  for y:int in 25:
   for x:int in 124:
@@ -46,6 +46,6 @@ func run()->void:
  bad=base.duplicate();bad[bad_index+1]=127;assert(not G._p62_dino_base_class_guard(bad,raw))
  bad=base.duplicate();bad[bad_index+2]=254;assert(not G._p62_dino_base_class_guard(bad,raw))
  assert(m.shader.code.contains("mask.rg=mix(mask.rg,vec2(1.0,0.0),p62_weight);"))
- assert(G._p49_sha(base)=="283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f" and G._p49_sha(source.get_image().get_data())=="b0b930282d9dc8ebd6e990b20b5a76354689b6b0d58ddfe29000b33f2cef22ae")
+ assert(G._p49_sha(base)=="283c4748cb6f907b535085ab448e4ef7f59698cd2b1452a29448f080a29f198f" and G._p49_sha(source.get_image().get_data())=="5d5c6132d939bef056bc807b9b37bab8cccff01708a2216f888e3fb1cdc53112")
  print("P62_DINO_APRON_PASS 675 exact mask bytes; 176 cells; ",checked," base RGB corner checks + ",mixchecks," scoped RG corrections; exact P61 prefix, raw base immutable; route HOLD")
  quit()

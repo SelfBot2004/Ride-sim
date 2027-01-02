@@ -274,6 +274,8 @@ static func _attach_velocity_surfaces(out:ShaderMaterial,base_raw:PackedByteArra
 			for x:int in range(56):atlas[y*96+x]=old[y*56+x]
 	for y:int in range(56):
 		for x:int in range(40):atlas[y*96+56+x]=north[y*40+x]
+	var sik_candidate:=_sik_gravel_current_candidate(derived,base,terrain)
+	if not sik_candidate.is_empty():derived=sik_candidate
 	out.set_shader_parameter("evidence_mask",ImageTexture.create_from_image(Image.create_from_data(961,993,false,Image.FORMAT_RGBA8,derived)))
 	out.set_shader_parameter("swoosh_paving_mask",ImageTexture.create_from_image(Image.create_from_data(96,56,false,Image.FORMAT_R8,atlas)))
 	out.set_shader_parameter("velocity_surface_atlas_enabled",true)
@@ -324,7 +326,7 @@ static func _attach_broad_paths(out:ShaderMaterial)->void:
 
 
 # P49 exact source-backed SIK east/south promenade; extend existing nearest sampler only.
-const P49_PROMENADE_META_SHA="3f1b4ac8a3120cf79d444ad034cf4d6573e7c4ddee7e6cf117901af84c653894"
+const P49_PROMENADE_META_SHA="6815ed96254f9f396b8749767475172e847c8f1a132c039c9829972cadeaf28b"
 static func _p49_sha(b:PackedByteArray)->String:
 	var c:=HashingContext.new();c.start(HashingContext.HASH_SHA256);c.update(b)
 	return c.finish().hex_encode()
@@ -370,7 +372,7 @@ static func _attach_p49_east_walk(out:ShaderMaterial)->void:
 
 
 # Separate exact source-backed Navigator south / Velocity north forecourt.
-const P50_FORECOURT_META_SHA="11c8849022b4ab9b77537ee514bb77f66e500811fdeb7fb3a9b7a3e0764bcbc4"
+const P50_FORECOURT_META_SHA="643f035fa9c04be206e7869238fa5e39491e9828f21bee70d822642df1fc3332"
 static func _p50_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*177 or _p49_sha(old)!="5af43d5cc5f6cf533b4d8044086bc96d584458b4f9ddab4dadafcbfc62b583b4":return PackedByteArray()
 	if raw.size()!=103*34 or _p49_sha(raw)!="5593ac5b000bbd053d1a995bbf2712d3c6160a7942d8fc0c99df35687dd64c40":return PackedByteArray()
@@ -412,7 +414,7 @@ static func _attach_p50_forecourt(out:ShaderMaterial)->void:
 
 
 # Two small, independently traced source-supported hardstanding gaps (P51).
-const P51_PATHS_META_SHA="83f094f0bcc348b5a734512c7e617f4673fda18ee4d36a1097401056ef3121d7"
+const P51_PATHS_META_SHA="259652d720cd2653ad1eaf28cce4ec017874ee06b30a543f1114c0670df22b1a"
 static func _p51_atlas_candidate(old:PackedByteArray,a:PackedByteArray,b:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*211 or _p49_sha(old)!="d0fa35e4704daab556f836f1bfbaa80a0c18523969e55102c16721e8f25b7a8a":return PackedByteArray()
 	if a.size()!=17*26 or _p49_sha(a)!="8754f5b7e9bac2acb35d2ec48d53f4ce604bddb891ab9bbb0165dfefc676e9e8":return PackedByteArray()
@@ -456,7 +458,7 @@ static func _attach_p51_path_patches(out:ShaderMaterial)->void:
 
 # P57 west Azur Games public-side visual hardstanding, independent 2021 walk and 2023 georeferenced aerial.
 # Exact old atlas retained; no added mobile sampler, no collision or route changes.
-const P57_WEST_META_SHA="ef1694645cc897938efef2f0c2fc56b6c7e27a26fe0b601c99a6edc092e3bcce"
+const P57_WEST_META_SHA="2800ada511226204310c933fa04dabfa5d8f1c7b77862d5c8f05853079b31e7e"
 static func _p57_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*237 or _p49_sha(old)!="bc331ab74eb310ec6357f711788ce5206fb0d4056747799a68ade121cc0d3e99":return PackedByteArray()
 	if raw.size()!=42*64 or _p49_sha(raw)!="dc9c8d768285616df4b4ab6cc5f4f23077722f3687bce1138f9ca075261a8d9d":return PackedByteArray()
@@ -491,7 +493,7 @@ static func _attach_p57_west_hardstanding(out:ShaderMaterial)->void:
 
 # P60 conservative unobstructed south Azur approach hardstanding; exact finish/cutline HOLD.
 # Reuses nearest atlas sampler, exact P57 prefix, independent 2021 walk/current aerial/native DTM.
-const P60_AZUR_SOUTH_META_SHA="6d6fbbb1d5ebdee8e408113954a837fb120af063f316bcf5b50338dd02d83b45"
+const P60_AZUR_SOUTH_META_SHA="a61fa2974fe02b52f0bc3d51bb13af51a6d85243b00ea7f295d267dab5f7f82c"
 static func _p60_azur_south_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*301 or _p49_sha(old)!="6c149b6aa17f9b112cbe46a1f678dd5962173b04f16f1b73328b363e72eb5a71":return PackedByteArray()
 	if raw.size()!=20*10 or _p49_sha(raw)!="d57b6439a9c2ef23f99c67be675646ddf94df094eb8ba0cfcc2239aa31637454":return PackedByteArray()
@@ -529,7 +531,7 @@ static func _attach_p60_azur_south_gap(out:ShaderMaterial)->void:
 # stop before unresolved Azur hut/shadow edge. Only exact current SIK preview
 # may have an overlapping AABB because its transformed mesh has zero triangles
 # in this padded ROI. Revalidate if any protected source changes.
-const P61_WEST_LINK_META_SHA="6319d6e24c53398ac7856e510ed0c9a1f26e6e62cf63396ae18e9be665bfa5ee"
+const P61_WEST_LINK_META_SHA="ead3affac277f51f0bb1befe369ab16469be8139cb8dfe384d7542b236d77471"
 static func _p61_west_link_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*311 or _p49_sha(old)!="5ed41f2fb2b3c7198c95a1739241db147debe3d10305d8d009864065cde5b343":return PackedByteArray()
 	if raw.size()!=60*53 or _p49_sha(raw)!="6c3fbd48f4dac11acddc614fd54a08cf01becd15a2ec24d92dc60a64fdfb1679":return PackedByteArray()
@@ -582,7 +584,7 @@ static func _attach_p61_west_link_hardstanding(out:ShaderMaterial)->void:
 
 # P62 exact covered-base material correction (gravel -> locally confirmed concrete).
 # Preserve source coverage B and untouched base bytes; no new texture sampler/collider/route.
-const P62_DINO_META_SHA="c36534429608002a1dc9115e35500ec000c99079d8336d2bf881863162616c1c"
+const P62_DINO_META_SHA="0005867a6d8a09c7fd0b8e30a41c3c7d4715e7c6b88c527ea9aabf8b5884ccdd"
 static func _p62_dino_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*364 or _p49_sha(old)!="b24dcb29727b94d3abb6bc57d195438a94464355599ce067748e8cea35e09525":return PackedByteArray()
 	if raw.size()!=27*25 or _p49_sha(raw)!="529fddb797505c26e9c67e4f0db696b15dbd06052228b1f89b606df7a4d2dc35":return PackedByteArray()
@@ -648,7 +650,7 @@ static func _attach_p62_dino_apron(out:ShaderMaterial)->void:
 	print("P62_DINO_APRON_READY 42.1431 m2 covered gravel to source concrete; no geometry/collision/route change")
 
 # P63 independent exposed source hardstanding, west walkway remains HOLD.
-const P63_WEST_EXPOSED_META_SHA="85875a0c17fd85e4fee7f7bae28f4002d11d31b3d73d0a72052cddb2bcf1895e"
+const P63_WEST_EXPOSED_META_SHA="a1a5b3e20b3170d31a6c59022e8885e556ed24d2987bd1097b5c168853f03ecd"
 static func _p63_atlas_candidate(old:PackedByteArray,south:PackedByteArray,middle:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*389 or _p49_sha(old)!="ad4b6e71bcb3da89ec245f72f104a90330f9d71fd120819f8405c7b29aa06e71":return PackedByteArray()
 	if south.size()!=33*70 or _p49_sha(south)!="b56ab17d7339ba2f04a91818dcea66c1e2ffe3d937a334016f8e5f6d0191756d" or middle.size()!=78*110 or _p49_sha(middle)!="b636ccc64ddbe506248b4963b44374b20dbd1c607d08d9e06f9512854ec0f079":return PackedByteArray()
@@ -709,7 +711,7 @@ static func _attach_p63_west_exposed(out:ShaderMaterial)->void:
 
 
 # Source-only tiny buried actual path face material seam; no route admission.
-const P67_PICNIC_META_SHA="81b6b1851fafbc51377b934fb19fa0dae4f23c407332cd03dade551fd8d55fce"
+const P67_PICNIC_META_SHA="5e64d407e6b913533cd498e78fe4360d75722604de5b0badab62dc4a6bc4fc5e"
 static func _p67_picnic_atlas_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*499 or _p49_sha(old)!="f7ef738ffff4eae4a7cc3650d2df89c7b711b6b81a88002ab6ee0e304ac8d6c2":return PackedByteArray()
 	if raw.size()!=41*41 or _p49_sha(raw)!="700bc068e037030fd570f6e903ab334a3c6a5069b46f3b10d267444347354e15":return PackedByteArray()
@@ -743,7 +745,7 @@ static func _attach_p67_picnic_seam(out:ShaderMaterial)->void:
 
 
 # P71 source-exposed Metropolis-Hub visual hardstanding only; no route admission.
-const P71_METROPOLIS_HUB_META_SHA="755f19d121cbd0e025623aeeec2360855b9365fa3e91fdae690498913f275a60"
+const P71_METROPOLIS_HUB_META_SHA="4d3a49b2f09942d652fac8137683783315ffda451a7384554b454528b671344a"
 static func _p71_metropolis_hub_atlas_candidate(old:PackedByteArray,corner:PackedByteArray,shop:PackedByteArray)->PackedByteArray:
 	if old.size()!=124*540 or _p49_sha(old)!="1fff8df5451c7e498a3d4a0bda37efb0c1cd3e11f66edc41e220763c3f94ddbb":return PackedByteArray()
 	if corner.size()!=86*50 or _p49_sha(corner)!="c96448a38188f45e8e14c89155b94e8c55396f4cee1f3aa67f09af4aa83a48a4":return PackedByteArray()
@@ -779,7 +781,7 @@ static func _attach_p71_metropolis_hub(out:ShaderMaterial)->void:
 	print("P71_METROPOLIS_HUB_READY 60.4375m2 source-exposed hardstanding visual only; route HOLD")
 
 # Source-relative exposed west plaza finish; no walk admission or surveyed boundary.
-const WEST_PLAZA_META_SHA="913d24edadaabc759e21c830680ffd6c4a4defbcb8f48ce7fce5fbafb1049358"
+const WEST_PLAZA_META_SHA="cbdbd4e9863ebe32d032159add3d3faf2a88d1174c5d41adfe0bb988cc418d29"
 const WEST_SIK_PATH="res://scenic_previews/sik.glb"
 const WEST_SIK_RAW_SHA="f8d1f201deee5af8f4f72f6246f870195db93a1970bf253941d6c4124a2e7c30"
 const WEST_SIK_IMPORTED="res://.godot/imported/sik.glb-10536fcd3401a2d7a4162549496b5f18.scn"
@@ -816,7 +818,7 @@ static func _west_plaza_sik_current()->bool:
 	return _west_plaza_sik_binding(false,"",cfg,FileAccess.get_sha256(WEST_SIK_IMPORTED),ResourceLoader.exists(WEST_SIK_PATH,"PackedScene"),FileAccess.file_exists(WEST_SIK_PATH+".remap"))
 
 static func _west_plaza_preview_guard(rows:Array,meta:Dictionary)->bool:
-	if rows.size()!=45 or meta.get("scenic_count")!=45 or meta.get("padded_roi_xz")!=[-21.875,37.375,-12.875,44.125]:return false
+	if rows.size()!=48 or meta.get("scenic_count")!=48 or meta.get("padded_roi_xz")!=[-21.875,37.375,-12.875,44.125]:return false
 	var pin:Variant=meta.get("allowed_preview")
 	if not pin is Dictionary or pin.get("id")!="sik" or pin.get("path")!=WEST_SIK_PATH or pin.get("sha256")!=WEST_SIK_RAW_SHA or pin.get("triangles_in_padded_roi")!=0 or pin.get("triangles")!=100296 or pin.get("source_proof_sha256")!="6be2ba80c0497989ce00f0f341115ea0cdd2a44de5d977821b5932aad0ca3455":return false
 	var ids:Dictionary={};var paths:Dictionary={};var seen:=false
@@ -878,3 +880,69 @@ static func _attach_west_plaza_exposed(out:ShaderMaterial)->void:
 	out.set_shader_parameter("velocity_atlas_size",Vector2(124,710))
 	out.set_shader_parameter("west_plaza_exposed_enabled",true)
 	print("WEST_PLAZA_EXPOSED_READY 31.5625m2 approximate source-relative visual hardstanding; no walk admission")
+
+
+# Source-backed SIK southwest interior gravel, exact current model/terrain scope.
+# Reuses P41's existing in-memory RGBA texture; no extra texture/sampler/geometry.
+const SIK_GRAVEL_META_SHA="1df9feb35e706f1e83c588f532ac0ed04de862cb6da4fbf822246e2190e4c38e"
+const SIK_GRAVEL_RAW_SHA="e19a6c90e0916678c51fd02be98abb0315961ada255752503ca1bde12d5e6e84"
+const SIK_GRAVEL_OLD_SHA="b0b930282d9dc8ebd6e990b20b5a76354689b6b0d58ddfe29000b33f2cef22ae"
+const SIK_GRAVEL_NEW_SHA="5d5c6132d939bef056bc807b9b37bab8cccff01708a2216f888e3fb1cdc53112"
+
+static func _sik_gravel_candidate(old:PackedByteArray,raw:PackedByteArray)->PackedByteArray:
+	if old.size()!=961*993*4 or _p49_sha(old)!=SIK_GRAVEL_OLD_SHA:return PackedByteArray()
+	if raw.size()!=60 or _p49_sha(raw)!=SIK_GRAVEL_RAW_SHA:return PackedByteArray()
+	var derived:=old.duplicate()
+	var n:=0
+	for j:int in 4:
+		for i:int in 15:
+			var value:=int(raw[j*15+i])
+			if value==0:continue
+			if value!=255:return PackedByteArray()
+			var x:=224+i;var z:=432+j
+			for zz:int in range(z-2,z+3):
+				for xx:int in range(x-2,x+3):
+					var k:=(zz*961+xx)*4
+					if old[k]!=0 or old[k+1]!=0 or old[k+2]!=0:return PackedByteArray()
+			var k:=(z*961+x)*4
+			derived[k+1]=255;derived[k+2]=255;n+=1
+	if n!=46 or _p49_sha(derived)!=SIK_GRAVEL_NEW_SHA:return PackedByteArray()
+	return derived
+
+static func _sik_gravel_scene_binding(raw_exists:bool,raw_sha:String,cfg:ConfigFile,scene_sha:String,resource_exists:bool,competing_remap:bool,row:Dictionary)->bool:
+	if raw_exists:return raw_sha==row.raw_sha256
+	if not resource_exists or competing_remap or scene_sha!=row.imported_scene_sha256:return false
+	if cfg.get_value("remap","importer","")!="scene" or cfg.get_value("remap","importer_version",0)!=1 or cfg.get_value("remap","type","")!="PackedScene" or cfg.get_value("remap","uid","")!=row.uid or cfg.get_value("remap","path","")!=row.imported_path:return false
+	for key:String in cfg.get_section_keys("remap"):
+		if key.begins_with("path."):return false
+	if cfg.has_section_key("deps","source_file") and cfg.get_value("deps","source_file")!=row.path:return false
+	if cfg.has_section_key("deps","dest_files"):
+		var dest:Variant=cfg.get_value("deps","dest_files")
+		if not (dest is Array or dest is PackedStringArray) or dest.size()!=1 or str(dest[0])!=row.imported_path:return false
+	return true
+
+static func _sik_gravel_current_candidate(old:PackedByteArray,base:Dictionary,terrain:Dictionary)->PackedByteArray:
+	var path:=DIR+"sik_southwest_gravel_meta.json"
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=SIK_GRAVEL_META_SHA:return PackedByteArray()
+	var m:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not m is Dictionary or m.get("schema")!=1 or m.get("collision_changed")!=false or m.get("height_geometry_changed")!=false or m.get("physical_walk_admitted")!=false or m.get("base_mask_changed")!=false:return PackedByteArray()
+	if m.get("base_mask_sha256")!=base.get("mask_sha256") or m.get("terrain_sha256")!=terrain.get("data_sha256") or m.get("origin_bng_odn_m")!=terrain.get("origin_bng_odn_m"):return PackedByteArray()
+	var origin:Variant=m.get("origin_xz")
+	if not origin is Array or origin.size()!=2:return PackedByteArray()
+	for value:Variant in origin:
+		if not (value is int or value is float) or not is_finite(float(value)):return PackedByteArray()
+	if origin[0]!=-176 or origin[1]!=40 or m.get("width")!=15 or m.get("depth")!=4 or m.get("spacing_m")!=1 or m.get("nodes")!=46:return PackedByteArray()
+	if SHADER.code.sha256_text()!=m.get("shader_code_sha256"):return PackedByteArray()
+	for p:String in m.pins:
+		if not FileAccess.file_exists("res://"+p) or FileAccess.get_sha256("res://"+p)!=m.pins[p]:return PackedByteArray()
+	if m.intersecting_visual_roles.size()!=3:return PackedByteArray()
+	for row:Dictionary in m.intersecting_visual_roles:
+		var raw_path:=str(row.path);var cfg:=ConfigFile.new()
+		if FileAccess.file_exists(raw_path):
+			if not _sik_gravel_scene_binding(true,FileAccess.get_sha256(raw_path),cfg,"",false,false,row):return PackedByteArray()
+		else:
+			if not FileAccess.file_exists(raw_path+".import") or cfg.load(raw_path+".import")!=OK:return PackedByteArray()
+			if not _sik_gravel_scene_binding(false,"",cfg,FileAccess.get_sha256(row.imported_path),ResourceLoader.exists(raw_path,"PackedScene"),FileAccess.file_exists(raw_path+".remap"),row):return PackedByteArray()
+	var candidate:=_sik_gravel_candidate(old,FileAccess.get_file_as_bytes(DIR+"sik_southwest_gravel_mask.bin"))
+	if not candidate.is_empty():print("SIK_SOUTHWEST_GRAVEL_READY 46 source-relative visual nodes; no walk admission")
+	return candidate

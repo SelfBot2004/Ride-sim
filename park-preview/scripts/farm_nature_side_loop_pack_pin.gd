@@ -43,14 +43,14 @@ const BINDINGS:={
  "scenic": {
   "id": "scenic",
   "path": "res://actual_assets/scenic.glb",
-  "raw_sha256": "7ea31893171c57f1e3951486fdfe2da1f38b95eb3873445ed5b88d5908299847",
+  "raw_sha256": "bb024fe1708a81d2b20a9be77c843c89184bb05e470755b112f84bd456c79142",
   "imported_scene": "res://.godot/imported/scenic.glb-fb44a29d278c11cedb108d8e7804a134.scn",
-  "imported_sha256": "50657d458df76c7cae483a1baf008d3423f4782a096828982cfd928012358b5d",
+  "imported_sha256": "e4ebc382847a60129fa4beb47ec8be05121f48af21eb0fc28b2bf4696f74a96f",
   "uid": "uid://cwco58s0vin05",
   "triangles": 16631,
   "mesh_instances": 1,
-  "primitives": 17,
-  "materials": 18
+  "primitives": 18,
+  "materials": 19
  }
 }
 const Shared=preload("res://scripts/exact_pack_source_pin.gd")

@@ -4,7 +4,7 @@ extends SceneTree
 const SKULL_ID:="metropolis_pirate_skull_landmark"
 const SKULL_PATH:="res://scenic_previews/metropolis_pirate_skull_landmark.glb"
 const SKULL_SHA:="2f501e2ba028ce603b96d16ff004cd4aebc3aa40d604fdb78eafbc4d4cc60d87"
-const SCENIC_SHA:="264bb9d5d27dd941e809d797d037e5f55bc834e4b41e4c23f9bd81cb4bfce7e6"
+const SCENIC_SHA:="4f500a04f188e651e2b49b24544d22b0cdeb06221999a31b2d3d52512e027f24"
 class ActualStub extends Node3D:
  var model_nodes:Dictionary={}
  var _pending:Dictionary={}
@@ -33,7 +33,7 @@ func run()->void:
  var p:=Node3D.new();p.name="Player";p.position=Vector3(-20.1,.46,94.0);w.add_child(p)
  var actual:=ActualStub.new();actual.name="ActualModels";w.add_child(actual)
  var s:=Node3D.new();s.set_script(load("res://scripts/scenic_preview_models.gd"));w.add_child(s);s.set_process(false)
- assert(s.rows.size()==45)
+ assert(s.rows.size()==48)
  var keep:Array[Dictionary]=[]
  for row:Dictionary in s.rows:
   if row.id==SKULL_ID:keep.append(row)
@@ -80,5 +80,5 @@ func run()->void:
  await process_frame
  assert(s.get_child_count()==0 and s.residency_report().triangles==0 and s.resident_dependencies.is_empty())
  assert(FileAccess.get_sha256("res://actual_assets/manifest.json")==before and FileAccess.get_sha256("res://actual_assets/paving_collision.bin")==collision)
- print("P72R_METROPOLIS_SKULL_PASS 45 scenic rows; new rebuilt R3 not lost V5; parent-only residency/stale request/unload; 29369 visual-only tris, 10 surfaces, 3 original 2K PBR surfaces, exact bounds; actual manifest and collision unchanged")
+ print("P72R_METROPOLIS_SKULL_PASS 48 scenic rows; new rebuilt R3 not lost V5; parent-only residency/stale request/unload; 29369 visual-only tris, 10 surfaces, 3 original 2K PBR surfaces, exact bounds; actual manifest and collision unchanged")
  quit()

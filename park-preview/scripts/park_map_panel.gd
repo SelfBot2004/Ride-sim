@@ -3,6 +3,7 @@ extends CanvasLayer
 ## reprojected OSM geometry. No implied surveyed ride shape or public access.
 signal closed
 
+const BROAD=preload("res://scripts/broad_park_walk_data.gd")
 const ORIGIN := [477811.6840217991,480005.8051896143,23.0]
 var data_path := "res://data/park_map_data.json"
 var relief_path := "res://data/park_map_relief.png"
@@ -538,7 +539,7 @@ func _read_map() -> void:
 	var scope:Variant=preload("res://scripts/route_digest_scope.gd").open_for_map(data_path)
 	if scope!=null:
 		var pin=preload("res://scripts/exact_pack_source_pin.gd")
-		if not pin.verified_imported_paving("2b0f720f697a02405880b7387fab191f0727606e0c28e111e9ad774ffd786dde",scope) or not pin.verified_imported_hub_context("2b0f720f697a02405880b7387fab191f0727606e0c28e111e9ad774ffd786dde",scope):
+		if not pin.verified_imported_paving("2d74d0677f0695c6b3452deefa4c5f34623bd445d99f40c4df2c9b303bd7b2b2",scope) or not pin.verified_imported_hub_context("2d74d0677f0695c6b3452deefa4c5f34623bd445d99f40c4df2c9b303bd7b2b2",scope):
 			scope.close();scope=null
 	_attach_hub_west_route(scope)
 	_attach_hub_cliff_route(scope)
@@ -561,6 +562,7 @@ func _read_map() -> void:
 	_attach_aquarium_east_loop(scope)
 	_attach_aquarium_shortcut_walk(scope)
 	_attach_muddy_duck_pond_loop(scope)
+	_attach_broad_park_walk_group(scope)
 	if scope!=null:scope.close()
 	if ResourceLoader.exists(relief_path):canvas.relief=load(relief_path) as Texture2D
 	elif FileAccess.file_exists(relief_path):
@@ -691,7 +693,7 @@ func _attach_saki_lake()->void:
 	var path:="res://data/saki_lake_mesh.json"
 	var meta_path:="res://data/saki_lake_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="88c62cf9d5e42369a72ab61968ee6c313d55a0785a4765d605da7f311dfc941f":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="99626b613159f4c99977e4d2bb7131d0ee333ee56c8b46018986c804ca0b07b5":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="f9fbf9cc40721da573e5a7708e186df5ab3c9cf89d2c89995f0a8cafde2c971d":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=41 or d.get("indices",[]).size()!=123:return
@@ -725,7 +727,7 @@ func _attach_east_pond()->void:
 	var path:="res://data/east_zoo_pond_mesh.json"
 	var meta_path:="res://data/east_zoo_pond_meta.json"
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!="df88a90a9d19ae05c9c5d7bf81152e99fff9be3bc4f39219d67606f4b4d00bdc":return
-	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="9f0041f38d24be23ec31fda1a49393c2c0d6f097f23e48061f5d828f24c2d802":return
+	if not FileAccess.file_exists(meta_path) or FileAccess.get_sha256(meta_path)!="b8a0c25587c2abf485861e6694606ad3b3d85b51f12b090d3009e27fbb76efd8":return
 	var md:Variant=JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 	var d:Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary or not md is Dictionary or d.get("origin_bng_odn_m")!=ORIGIN or d.get("vertices_xz",[]).size()!=21 or d.get("indices",[]).size()!=57:return
@@ -1307,7 +1309,7 @@ func _can_inspect_hub(v:Dictionary)->bool:
 	return v.get("id","")=="hub_f1" and _inspection_action(v)!=""
 
 func _selected_hub_walk() -> Dictionary:
-	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:return {}
+	if selected not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:return {}
 	for route in canvas.authored_routes:
 		if route.id==selected:return route
 	return {}
@@ -1344,12 +1346,12 @@ func _update_selection_content() -> void:
 		canvas.selected="";canvas.selected_ride="";canvas.selected_place=selected_place
 		canvas.queue_redraw();return
 	var walk:=_selected_hub_walk()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:
 		travel_button.text="GUIDE WALK"
 		travel_button.disabled=walk.is_empty() or not is_instance_valid(player)
-		var route_name:="Muddy Duck pond-side walk" if selected=="muddy_duck_pond_loop" else "Nature Discovery side loop" if selected=="farm_nature_side_loop" else "Zoo main to north junction" if selected=="zoo_main_north_link" else "Cliff viewpoint to facilities loop" if selected=="cliff_facilities_loop" else "Western plaza footway" if selected=="metropolis_west_walk" else "Zoo main to Aquarium East shortcut" if selected=="aquarium_shortcut_walk" else "Arrival picnic-plaza footway" if selected=="metropolis_arrival_walk" else "Zoo main to Aquarium-side loop" if selected=="aquarium_east_loop" else "Zoo north to Aquarium-side path" if selected=="aquarium_west_walk" else "Inner junction to western junction" if selected=="inner_to_west_junction" else "Splish Splosh-side path" if selected=="splosh_east_walk" else "Nature Discovery-side zoo footway" if selected=="zoo_nature_walk" else "Eastern path to facilities-side footway" if selected=="cliff_facilities_walk" else "Cliff junction to eastern path" if selected=="cliff_east_walk" else "Inner junction to underpass" if selected=="inner_underpass_link" else "Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
+		var route_name:=BROAD.title(selected) if selected in BROAD.IDS else "Muddy Duck pond-side walk" if selected=="muddy_duck_pond_loop" else "Nature Discovery side loop" if selected=="farm_nature_side_loop" else "Zoo main to north junction" if selected=="zoo_main_north_link" else "Cliff viewpoint to facilities loop" if selected=="cliff_facilities_loop" else "Western plaza footway" if selected=="metropolis_west_walk" else "Zoo main to Aquarium East shortcut" if selected=="aquarium_shortcut_walk" else "Arrival picnic-plaza footway" if selected=="metropolis_arrival_walk" else "Zoo main to Aquarium-side loop" if selected=="aquarium_east_loop" else "Zoo north to Aquarium-side path" if selected=="aquarium_west_walk" else "Inner junction to western junction" if selected=="inner_to_west_junction" else "Splish Splosh-side path" if selected=="splosh_east_walk" else "Nature Discovery-side zoo footway" if selected=="zoo_nature_walk" else "Eastern path to facilities-side footway" if selected=="cliff_facilities_walk" else "Cliff junction to eastern path" if selected=="cliff_east_walk" else "Inner junction to underpass" if selected=="inner_underpass_link" else "Zoo north junction branch" if selected=="zoo_north_branch" else "Zoo paths walk" if selected=="zoo_paths_walk" else "Entrance to inner junction" if selected=="entrance_inner_walk" else ("Entrance approach walk" if selected=="entrance_approach" else ("Hub to Cliff viewpoint walk" if selected=="hub_cliff_walk" else "Hub plaza walk"))
 		status.text=message if not message.is_empty() else ("%s • %.2f m" % [route_name,float(walk.get("route_length_m",0))] if not walk.is_empty() else route_name+" unavailable")
-		detail.text="On foot • connects two Zoo path junctions • game route only; no teleport" if selected=="muddy_duck_pond_loop" else "On foot • connects two Nature Discovery path junctions • no teleport or attraction entry" if selected=="farm_nature_side_loop" else "On foot • connects Zoo main and north junction • no teleport or enclosure entry" if selected=="zoo_main_north_link" else "On foot • connects Cliff viewpoint and facilities-side paths • no teleport or facility entry" if selected=="cliff_facilities_loop" else "On foot • from verified western junction • no teleport or onward route" if selected=="metropolis_west_walk" else "On foot • connects Zoo main and Aquarium East • no teleport or enclosure entry" if selected=="aquarium_shortcut_walk" else "On foot • starts on existing inner walk • no teleport or onward route" if selected=="metropolis_arrival_walk" else "On foot • connects Zoo main and Aquarium-side paths • no teleport or Aquarium entry" if selected=="aquarium_east_loop" else "On foot • starts on Zoo north walk • no teleport or Aquarium entry" if selected=="aquarium_west_walk" else "On foot • verified western junction only • no teleport or onward route" if selected=="inner_to_west_junction" else "On foot • starts on Cliff-east path • no teleport or water play access" if selected=="splosh_east_walk" else "On foot • starts on zoo walk • no teleport or attraction entry" if selected=="zoo_nature_walk" else "On foot • starts on eastern path • no teleport or facility entry claim" if selected=="cliff_facilities_walk" else "On foot • starts on Hub–Cliff walk • no teleport or onward ride claim" if selected=="cliff_east_walk" else "On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else ("On foot • existing inner junction to tunnel south • no teleport" if selected=="inner_underpass_link" else "Follow the tested game walk on foot • no teleport")))
+		detail.text="On foot • source-proved game connection only; no teleport or attraction access" if selected in BROAD.IDS else "On foot • connects two Zoo path junctions • game route only; no teleport" if selected=="muddy_duck_pond_loop" else "On foot • connects two Nature Discovery path junctions • no teleport or attraction entry" if selected=="farm_nature_side_loop" else "On foot • connects Zoo main and north junction • no teleport or enclosure entry" if selected=="zoo_main_north_link" else "On foot • connects Cliff viewpoint and facilities-side paths • no teleport or facility entry" if selected=="cliff_facilities_loop" else "On foot • from verified western junction • no teleport or onward route" if selected=="metropolis_west_walk" else "On foot • connects Zoo main and Aquarium East • no teleport or enclosure entry" if selected=="aquarium_shortcut_walk" else "On foot • starts on existing inner walk • no teleport or onward route" if selected=="metropolis_arrival_walk" else "On foot • connects Zoo main and Aquarium-side paths • no teleport or Aquarium entry" if selected=="aquarium_east_loop" else "On foot • starts on Zoo north walk • no teleport or Aquarium entry" if selected=="aquarium_west_walk" else "On foot • verified western junction only • no teleport or onward route" if selected=="inner_to_west_junction" else "On foot • starts on Cliff-east path • no teleport or water play access" if selected=="splosh_east_walk" else "On foot • starts on zoo walk • no teleport or attraction entry" if selected=="zoo_nature_walk" else "On foot • starts on eastern path • no teleport or facility entry claim" if selected=="cliff_facilities_walk" else "On foot • starts on Hub–Cliff walk • no teleport or onward ride claim" if selected=="cliff_east_walk" else "On foot • stops at inner junction • no Hub connection" if selected=="entrance_inner_walk" else ("On foot • Mansion House vicinity to eastern zoo path • no teleport" if selected=="zoo_paths_walk" else ("On foot • starts on zoo walk • no arrival connection" if selected=="zoo_north_branch" else ("On foot • existing inner junction to tunnel south • no teleport" if selected=="inner_underpass_link" else "Follow the tested game walk on foot • no teleport")))
 		canvas.selected=selected;canvas.selected_ride=""
 		canvas.queue_redraw()
 		return
@@ -1397,7 +1399,7 @@ func _select_at(p:Vector2) -> void:
 	else:
 		selected="";selected_ride=""
 		for route in canvas.authored_routes:
-			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:continue
+			if route.id not in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:continue
 			for i in range(1,route.points.size()):
 				var a:=canvas.screen_from_world(route.points[i-1])
 				var b:=canvas.screen_from_world(route.points[i])
@@ -1440,7 +1442,7 @@ func _next_view() -> void:
 	for v in candidates:
 		if v.get("available",false):valid.append(v)
 	for route in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:valid.append({"id":route.id,"point":route.points[0]})
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:valid.append({"id":route.id,"point":route.points[0]})
 	if valid.is_empty():message="No valid game viewpoints available.";_update_selection();return
 	var index:=-1
 	for i in range(valid.size()):
@@ -1453,15 +1455,15 @@ func _travel() -> void:
 	# Map heritage pin never reaches a teleport, viewpoint or guide branch.
 	if selected_place in [HERITAGE_ID,KUMALI_STATION_ID]:_update_selection();return
 	_refresh_models()
-	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:
+	if selected in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:
 		var walk:=_selected_hub_walk()
 		if walk.is_empty() or not is_instance_valid(player):message="Walk unavailable.";_update_selection();return
 		var walk_world:=player.get_parent()
-		var method:="request_muddy_duck_pond_loop_guide" if selected=="muddy_duck_pond_loop" else "request_farm_nature_side_loop_guide" if selected=="farm_nature_side_loop" else "request_zoo_main_north_link_guide" if selected=="zoo_main_north_link" else "request_cliff_facilities_loop_guide" if selected=="cliff_facilities_loop" else "request_metropolis_west_walk_guide" if selected=="metropolis_west_walk" else "request_aquarium_shortcut_guide" if selected=="aquarium_shortcut_walk" else "request_metropolis_arrival_walk_guide" if selected=="metropolis_arrival_walk" else "request_aquarium_east_loop_guide" if selected=="aquarium_east_loop" else "request_aquarium_west_walk_guide" if selected=="aquarium_west_walk" else "request_inner_west_walk_guide" if selected=="inner_to_west_junction" else "request_splosh_east_walk_guide" if selected=="splosh_east_walk" else "request_zoo_nature_walk_guide" if selected=="zoo_nature_walk" else "request_cliff_facilities_walk_guide" if selected=="cliff_facilities_walk" else "request_cliff_east_walk_guide" if selected=="cliff_east_walk" else "request_underpass_link_guide" if selected=="inner_underpass_link" else "request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
+		var method:="request_broad_park_walk_guide" if selected in BROAD.IDS else "request_muddy_duck_pond_loop_guide" if selected=="muddy_duck_pond_loop" else "request_farm_nature_side_loop_guide" if selected=="farm_nature_side_loop" else "request_zoo_main_north_link_guide" if selected=="zoo_main_north_link" else "request_cliff_facilities_loop_guide" if selected=="cliff_facilities_loop" else "request_metropolis_west_walk_guide" if selected=="metropolis_west_walk" else "request_aquarium_shortcut_guide" if selected=="aquarium_shortcut_walk" else "request_metropolis_arrival_walk_guide" if selected=="metropolis_arrival_walk" else "request_aquarium_east_loop_guide" if selected=="aquarium_east_loop" else "request_aquarium_west_walk_guide" if selected=="aquarium_west_walk" else "request_inner_west_walk_guide" if selected=="inner_to_west_junction" else "request_splosh_east_walk_guide" if selected=="splosh_east_walk" else "request_zoo_nature_walk_guide" if selected=="zoo_nature_walk" else "request_cliff_facilities_walk_guide" if selected=="cliff_facilities_walk" else "request_cliff_east_walk_guide" if selected=="cliff_east_walk" else "request_underpass_link_guide" if selected=="inner_underpass_link" else "request_zoo_north_branch_guide" if selected=="zoo_north_branch" else "request_zoo_paths_walk_guide" if selected=="zoo_paths_walk" else "request_entrance_inner_walk_guide" if selected=="entrance_inner_walk" else ("request_entrance_walk_guide" if selected=="entrance_approach" else ("request_hub_cliff_walk_guide" if selected=="hub_cliff_walk" else "request_hub_walk_guide"))
 		if not is_instance_valid(walk_world) or not walk_world.has_method(method):
 			message="Walk guide unavailable.";_update_selection();return
 		close_panel()
-		if not bool(walk_world.call(method)):
+		if not (bool(walk_world.call(method,selected)) if selected in BROAD.IDS else bool(walk_world.call(method))):
 			# Reopen the same map on failed source admission; leave the player alone.
 			walk_world.request_park_map()
 			message="Walk source unavailable.";_update_selection()
@@ -1531,8 +1533,8 @@ func _rebuild_directory()->void:
 		if not v.get("available",false) or not str(v.get("ride_id","")).is_empty():continue
 		directory_rows.append({"id":v.id,"ride":"","candidate":v.id,"point":v.point,"name":v.name,"available":true,"status":"Game viewpoint available"})
 	for route:Dictionary in canvas.authored_routes:
-		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop"]:
-			var title:="Muddy Duck pond-side walk" if route.id=="muddy_duck_pond_loop" else "Nature Discovery side loop" if route.id=="farm_nature_side_loop" else "Zoo main to north junction" if route.id=="zoo_main_north_link" else "Cliff viewpoint to facilities loop" if route.id=="cliff_facilities_loop" else "Western plaza footway" if route.id=="metropolis_west_walk" else "Zoo main to Aquarium East shortcut" if route.id=="aquarium_shortcut_walk" else "Arrival picnic-plaza footway" if route.id=="metropolis_arrival_walk" else "Zoo main to Aquarium-side loop" if route.id=="aquarium_east_loop" else "Zoo north to Aquarium-side path" if route.id=="aquarium_west_walk" else "Inner junction to western junction" if route.id=="inner_to_west_junction" else "Splish Splosh-side path" if route.id=="splosh_east_walk" else "Nature Discovery-side zoo footway" if route.id=="zoo_nature_walk" else "Eastern path to facilities-side footway" if route.id=="cliff_facilities_walk" else "Cliff junction to eastern path" if route.id=="cliff_east_walk" else "Inner junction to underpass" if route.id=="inner_underpass_link" else "Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
+		if route.id in ["hub_west_plaza","entrance_approach","hub_cliff_walk","entrance_inner_walk","zoo_paths_walk","zoo_north_branch","aquarium_west_walk","aquarium_east_loop","aquarium_shortcut_walk","inner_underpass_link","cliff_east_walk","splosh_east_walk","cliff_facilities_walk","zoo_nature_walk","inner_to_west_junction","metropolis_west_walk","metropolis_arrival_walk","zoo_main_north_link","cliff_facilities_loop","farm_nature_side_loop","muddy_duck_pond_loop","arrival_approach_continuation","cliff_eastern_plaza_loop","zoo_far_east_spur"]:
+			var title:=BROAD.title(route.id) if route.id in BROAD.IDS else "Muddy Duck pond-side walk" if route.id=="muddy_duck_pond_loop" else "Nature Discovery side loop" if route.id=="farm_nature_side_loop" else "Zoo main to north junction" if route.id=="zoo_main_north_link" else "Cliff viewpoint to facilities loop" if route.id=="cliff_facilities_loop" else "Western plaza footway" if route.id=="metropolis_west_walk" else "Zoo main to Aquarium East shortcut" if route.id=="aquarium_shortcut_walk" else "Arrival picnic-plaza footway" if route.id=="metropolis_arrival_walk" else "Zoo main to Aquarium-side loop" if route.id=="aquarium_east_loop" else "Zoo north to Aquarium-side path" if route.id=="aquarium_west_walk" else "Inner junction to western junction" if route.id=="inner_to_west_junction" else "Splish Splosh-side path" if route.id=="splosh_east_walk" else "Nature Discovery-side zoo footway" if route.id=="zoo_nature_walk" else "Eastern path to facilities-side footway" if route.id=="cliff_facilities_walk" else "Cliff junction to eastern path" if route.id=="cliff_east_walk" else "Inner junction to underpass" if route.id=="inner_underpass_link" else "Zoo north junction branch" if route.id=="zoo_north_branch" else "Zoo paths walk" if route.id=="zoo_paths_walk" else "Entrance to inner junction" if route.id=="entrance_inner_walk" else ("Entrance approach walk" if route.id=="entrance_approach" else ("Hub to Cliff viewpoint walk" if route.id=="hub_cliff_walk" else "Hub plaza walk"))
 			directory_rows.append({"id":route.id,"ride":"","candidate":route.id,"point":route.points[0],"name":title,"available":true,"status":"Game-tested walking guide"})
 	directory_rows.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return str(a.name).naturalnocasecmp_to(str(b.name))<0)
 	canvas.directory_rows=directory_rows
@@ -1820,3 +1822,21 @@ func _attach_muddy_duck_pond_loop(scope:Variant=null)->void:
 		if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):return
 	route_rows.append(parsed[0])
 	print("MUDDY_DUCK_POND_LOOP_READY ",source.LENGTH_M,"m connected game-only footway; no new checkpoint")
+
+func _attach_broad_park_walk_group(scope:Variant=null)->void:
+	for id:String in BROAD.IDS:
+		var data:=BROAD.verified(id,data_path,scope)
+		if data.is_empty():continue
+		var parents:=0;var duplicate:=false
+		for row:Dictionary in route_rows:
+			if row.id==BROAD.ROUTES[id].parent:parents+=1
+			if row.id==id:duplicate=true
+		if parents!=1 or duplicate:continue
+		var parsed:=_load_geometry([data])
+		if parsed.size()!=1 or parsed[0].points.size()!=BROAD.ROUTES[id].count:continue
+		var finite:=true
+		for point:Vector2 in parsed[0].points:
+			if not is_instance_valid(terrain) or not is_finite(float(terrain.call("height_at",point.x,point.y))):finite=false;break
+		if not finite:continue
+		route_rows.append(parsed[0])
+		print("BROAD_PARK_WALK_READY ",id," ",BROAD.length_m(id),"m connected game-only path")
